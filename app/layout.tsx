@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from 'next';
+import { Mukta_Mahee } from 'next/font/google';
+import { cookies } from 'next/headers';
+import type { ReactNode } from 'react';
+import { Shell } from '@/components/Shell';
+import { LanguageProvider, type Lang } from '@/lib/i18n';
+import './globals.css';
+
+// One face for both scripts: Mukta Mahee is drawn for Gurmukhi and Latin together.
+const font = Mukta_Mahee({ subsets: ['latin', 'gurmukhi'], weight: ['400', '600', '700'], display: 'swap' });
+
+export const metadata: Metadata = {
+  title: 'Khet Saathi',
+  description: 'Crop calendar and advice for Punjab farmers',
+};
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1f3d2b' };
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lang: Lang = (await cookies()).get('lang')?.value === 'pa' ? 'pa' : 'en';
+  return (
+    <html lang={lang} className={font.className}>
+      <body>
+        <LanguageProvider initial={lang}>
+          <Shell>{children}</Shell>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}

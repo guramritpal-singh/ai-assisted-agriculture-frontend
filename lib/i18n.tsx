@@ -1,0 +1,167 @@
+'use client';
+
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+
+// English and Punjabi. The Punjabi is a first draft: have a native speaker check it before farmers see it.
+const en = {
+  appName: 'Khet Saathi',
+  tagline: 'Crop calendar and advice',
+  navToday: 'Today', navFields: 'Fields', navGuide: 'Crop guide', navExpert: 'Expert',
+  switchLanguage: 'ਪੰਜਾਬੀ',
+  draftNotice: 'Crop dates are a draft and have not yet been checked by PAU. Follow PAU advice where it differs.',
+  loading: 'Loading…', offline: 'Cannot reach the server. Check your connection and try again.', retry: 'Try again',
+  save: 'Save', saving: 'Saving…', saved: 'Saved', cancel: 'Cancel', optional: 'optional',
+  todayTitle: 'What to do today', noCrops: 'No crops yet. Add a field, then start a crop on it.',
+  addFirstField: 'Add a field', dueNow: 'Due now', overdue: 'Overdue', comingUp: 'Coming up',
+  nothingDue: 'Nothing due right now.', openCrop: 'Open crop',
+  day: 'Day {n}', beforeSowing: 'Before sowing', afterHarvest: 'Past the last stage',
+  harvestAround: 'Harvest around {date}',
+  taskDone: 'Done', taskSkip: 'Skip', taskUndo: 'Undo', taskAddPhoto: 'Add photo',
+  statusPending: 'To do', statusDone: 'Done', statusSkipped: 'Skipped', statusOverdue: 'Overdue',
+  windowRange: '{from} – {to}', source: 'Source', photoGuide: 'How to take the photo',
+  fieldsTitle: 'Your fields', addField: 'Add a field', fieldName: 'Field name', district: 'District',
+  village: 'Village', area: 'Area (acres)', soilType: 'Soil type', irrigation: 'Irrigation',
+  noFields: 'No fields yet.', fieldNotFound: 'This field was not found.',
+  cropsOnField: 'Crops on this field', noCyclesOnField: 'No crops recorded on this field yet.',
+  startCrop: 'Start a crop', crop: 'Crop', variety: 'Variety', chooseVariety: 'Not sure / not listed',
+  sowingDate: 'Sowing date', sowingMethod: 'Sowing method', seedRate: 'Seed rate (kg/acre)',
+  previousCrop: 'Previous crop', residueHandling: 'Residue handling', sown: 'Sown {date}',
+  statusActive: 'Growing', statusHarvested: 'Harvested',
+  recordTitle: 'Record what you see', forTask: 'For task', noTask: 'General',
+  note: 'Note', notePlaceholder: 'What do you see? e.g. yellow stripes on lower leaves',
+  photo: 'Photo', askExpert: 'Ask an expert to look at this', sendRecord: 'Send',
+  needPhotoOrNote: 'Add a photo or a note.',
+  recordsTitle: 'Records', noRecords: 'No records yet.',
+  waitingExpert: 'Waiting for an expert', expertSays: 'Expert: {label}', advice: 'Advice',
+  product: 'Product', dose: 'Dose',
+  didYouFollow: 'Did you follow this advice?', yes: 'Yes', no: 'No', notSure: 'Not sure',
+  didItHelp: 'Did it help?', feedbackThanks: 'Thank you. Your answer helps other farmers.',
+  tasksTitle: 'All tasks', earlierStages: 'Earlier stages ({n} tasks)', varietiesTitle: 'Varieties', productsTitle: 'Products', changeSowing: 'Correct the sowing date', changeSowingHelp: 'Open tasks move with it. Done tasks keep their dates.',
+  harvestTitle: 'Harvest', harvestDate: 'Harvest date', yield: 'Yield (quintal/acre)',
+  problems: 'Problems faced', problemsHelp: 'Separate with commas', inputCost: 'Input cost (₹)',
+  salePrice: 'Sale price (₹/quintal)', notes: 'Notes', saveHarvest: 'Save harvest and close crop',
+  guideTitle: 'Crop guide', guideIntro: 'Stages and work for {crop}, in days after sowing.',
+  days: 'Days {from}–{to}', dayOffset: 'Day {n}',
+  shareTip: 'Share a tip', shareTipHelp: 'An expert checks every tip before other farmers see it.',
+  stage: 'Stage', tipSign: 'What you noticed', tipAdvice: 'What you do about it', tipSent: 'Thank you. Your tip is waiting for an expert.',
+  expertTitle: 'Expert desk', tabQueue: 'Waiting', tabTips: 'Tips', tabAlerts: 'Alerts', tabCatalog: 'Varieties & products',
+  queueEmpty: 'Nothing is waiting.', diagnosisLabel: 'What it is', comment: 'Comment for the farmer',
+  adviceText: 'Advice', noProduct: 'No product', sourceRef: 'Source (e.g. PAU Package of Practices, page)',
+  sendAnswer: 'Send answer', onlyApproved: 'Only PAU-approved products are listed.',
+  tipStatusReview: 'Waiting', tipStatusLive: 'Live', tipStatusRetired: 'Retired', tipStatusDraft: 'Draft',
+  makeLive: 'Make live', backToReview: 'Back to review', retire: 'Retire', from: 'From: {origin}',
+  when: 'When', then: 'Then', noTips: 'No tips yet.',
+  newAlert: 'New alert', alertTitle: 'Title', alertBody: 'Message', severity: 'Severity',
+  sevInfo: 'Info', sevWarning: 'Warning', sevUrgent: 'Urgent', validFrom: 'From', validTo: 'Until',
+  allDistricts: 'All districts', allCrops: 'All crops', noAlerts: 'No alerts.', publish: 'Publish',
+  addVariety: 'Add a variety', varietyName: 'Name', duration: 'Duration (days)',
+  windowStart: 'Sowing from', windowEnd: 'Sowing until', noVarieties: 'No varieties yet.',
+  addProduct: 'Add a product', productName: 'Name', activeIngredient: 'Active ingredient', category: 'Category',
+  labelDose: 'Label dose', pauApproved: 'PAU-approved', restrictions: 'Restrictions', noProducts: 'No products yet.',
+  approved: 'Approved', notApproved: 'Not approved',
+};
+
+type Key = keyof typeof en;
+
+const pa: Record<Key, string> = {
+  appName: 'ਖੇਤ ਸਾਥੀ',
+  tagline: 'ਫ਼ਸਲ ਕੈਲੰਡਰ ਅਤੇ ਸਲਾਹ',
+  navToday: 'ਅੱਜ', navFields: 'ਖੇਤ', navGuide: 'ਫ਼ਸਲ ਗਾਈਡ', navExpert: 'ਮਾਹਿਰ',
+  switchLanguage: 'English',
+  draftNotice: 'ਫ਼ਸਲ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਅਜੇ ਖਰੜਾ ਹਨ ਅਤੇ PAU ਵੱਲੋਂ ਜਾਂਚੀਆਂ ਨਹੀਂ ਗਈਆਂ। ਜਿੱਥੇ ਫ਼ਰਕ ਹੋਵੇ, PAU ਦੀ ਸਲਾਹ ਮੰਨੋ।',
+  loading: 'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…', offline: 'ਸਰਵਰ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', retry: 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+  save: 'ਸੰਭਾਲੋ', saving: 'ਸੰਭਾਲ ਰਹੇ ਹਾਂ…', saved: 'ਸੰਭਾਲਿਆ ਗਿਆ', cancel: 'ਰੱਦ ਕਰੋ', optional: 'ਜ਼ਰੂਰੀ ਨਹੀਂ',
+  todayTitle: 'ਅੱਜ ਕੀ ਕਰਨਾ ਹੈ', noCrops: 'ਅਜੇ ਕੋਈ ਫ਼ਸਲ ਨਹੀਂ। ਪਹਿਲਾਂ ਖੇਤ ਜੋੜੋ, ਫਿਰ ਉਸ ਵਿੱਚ ਫ਼ਸਲ ਸ਼ੁਰੂ ਕਰੋ।',
+  addFirstField: 'ਖੇਤ ਜੋੜੋ', dueNow: 'ਹੁਣ ਕਰਨਾ ਹੈ', overdue: 'ਸਮਾਂ ਲੰਘ ਗਿਆ', comingUp: 'ਆਉਣ ਵਾਲੇ ਕੰਮ',
+  nothingDue: 'ਇਸ ਵੇਲੇ ਕੋਈ ਕੰਮ ਨਹੀਂ।', openCrop: 'ਫ਼ਸਲ ਖੋਲ੍ਹੋ',
+  day: 'ਦਿਨ {n}', beforeSowing: 'ਬਿਜਾਈ ਤੋਂ ਪਹਿਲਾਂ', afterHarvest: 'ਆਖ਼ਰੀ ਪੜਾਅ ਲੰਘ ਗਿਆ',
+  harvestAround: 'ਵਾਢੀ ਲਗਭਗ {date}',
+  taskDone: 'ਹੋ ਗਿਆ', taskSkip: 'ਛੱਡੋ', taskUndo: 'ਵਾਪਸ ਕਰੋ', taskAddPhoto: 'ਫ਼ੋਟੋ ਪਾਓ',
+  statusPending: 'ਕਰਨਾ ਹੈ', statusDone: 'ਹੋ ਗਿਆ', statusSkipped: 'ਛੱਡਿਆ', statusOverdue: 'ਸਮਾਂ ਲੰਘ ਗਿਆ',
+  windowRange: '{from} – {to}', source: 'ਸਰੋਤ', photoGuide: 'ਫ਼ੋਟੋ ਕਿਵੇਂ ਖਿੱਚਣੀ ਹੈ',
+  fieldsTitle: 'ਤੁਹਾਡੇ ਖੇਤ', addField: 'ਖੇਤ ਜੋੜੋ', fieldName: 'ਖੇਤ ਦਾ ਨਾਮ', district: 'ਜ਼ਿਲ੍ਹਾ',
+  village: 'ਪਿੰਡ', area: 'ਰਕਬਾ (ਏਕੜ)', soilType: 'ਮਿੱਟੀ ਦੀ ਕਿਸਮ', irrigation: 'ਸਿੰਚਾਈ',
+  noFields: 'ਅਜੇ ਕੋਈ ਖੇਤ ਨਹੀਂ।', fieldNotFound: 'ਇਹ ਖੇਤ ਨਹੀਂ ਮਿਲਿਆ।',
+  cropsOnField: 'ਇਸ ਖੇਤ ਦੀਆਂ ਫ਼ਸਲਾਂ', noCyclesOnField: 'ਇਸ ਖੇਤ ਵਿੱਚ ਅਜੇ ਕੋਈ ਫ਼ਸਲ ਦਰਜ ਨਹੀਂ।',
+  startCrop: 'ਫ਼ਸਲ ਸ਼ੁਰੂ ਕਰੋ', crop: 'ਫ਼ਸਲ', variety: 'ਕਿਸਮ', chooseVariety: 'ਪਤਾ ਨਹੀਂ / ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ',
+  sowingDate: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼', sowingMethod: 'ਬਿਜਾਈ ਦਾ ਤਰੀਕਾ', seedRate: 'ਬੀਜ ਦੀ ਮਾਤਰਾ (ਕਿਲੋ/ਏਕੜ)',
+  previousCrop: 'ਪਿਛਲੀ ਫ਼ਸਲ', residueHandling: 'ਪਰਾਲੀ ਦਾ ਪ੍ਰਬੰਧ', sown: 'ਬਿਜਾਈ {date}',
+  statusActive: 'ਖੜ੍ਹੀ ਫ਼ਸਲ', statusHarvested: 'ਵੱਢੀ ਗਈ',
+  recordTitle: 'ਜੋ ਦਿਸਦਾ ਹੈ ਦਰਜ ਕਰੋ', forTask: 'ਕਿਸ ਕੰਮ ਲਈ', noTask: 'ਆਮ',
+  note: 'ਨੋਟ', notePlaceholder: 'ਤੁਹਾਨੂੰ ਕੀ ਦਿਸਦਾ ਹੈ? ਜਿਵੇਂ ਹੇਠਲੇ ਪੱਤਿਆਂ ਉੱਤੇ ਪੀਲੀਆਂ ਧਾਰੀਆਂ',
+  photo: 'ਫ਼ੋਟੋ', askExpert: 'ਮਾਹਿਰ ਨੂੰ ਦਿਖਾਓ', sendRecord: 'ਭੇਜੋ',
+  needPhotoOrNote: 'ਫ਼ੋਟੋ ਜਾਂ ਨੋਟ ਪਾਓ।',
+  recordsTitle: 'ਰਿਕਾਰਡ', noRecords: 'ਅਜੇ ਕੋਈ ਰਿਕਾਰਡ ਨਹੀਂ।',
+  waitingExpert: 'ਮਾਹਿਰ ਦੀ ਉਡੀਕ', expertSays: 'ਮਾਹਿਰ: {label}', advice: 'ਸਲਾਹ',
+  product: 'ਦਵਾਈ', dose: 'ਮਾਤਰਾ',
+  didYouFollow: 'ਕੀ ਤੁਸੀਂ ਇਹ ਸਲਾਹ ਮੰਨੀ?', yes: 'ਹਾਂ', no: 'ਨਹੀਂ', notSure: 'ਪਤਾ ਨਹੀਂ',
+  didItHelp: 'ਕੀ ਫ਼ਾਇਦਾ ਹੋਇਆ?', feedbackThanks: 'ਧੰਨਵਾਦ। ਤੁਹਾਡਾ ਜਵਾਬ ਹੋਰ ਕਿਸਾਨਾਂ ਦੀ ਮਦਦ ਕਰਦਾ ਹੈ।',
+  tasksTitle: 'ਸਾਰੇ ਕੰਮ', earlierStages: 'ਪਿਛਲੇ ਪੜਾਅ ({n} ਕੰਮ)', varietiesTitle: 'ਕਿਸਮਾਂ', productsTitle: 'ਦਵਾਈਆਂ', changeSowing: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਠੀਕ ਕਰੋ', changeSowingHelp: 'ਬਾਕੀ ਕੰਮ ਨਾਲ ਹਿੱਲ ਜਾਣਗੇ। ਹੋ ਚੁੱਕੇ ਕੰਮਾਂ ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਨਹੀਂ ਬਦਲਣਗੀਆਂ।',
+  harvestTitle: 'ਵਾਢੀ', harvestDate: 'ਵਾਢੀ ਦੀ ਤਾਰੀਖ਼', yield: 'ਝਾੜ (ਕੁਇੰਟਲ/ਏਕੜ)',
+  problems: 'ਆਈਆਂ ਸਮੱਸਿਆਵਾਂ', problemsHelp: 'ਕੌਮੇ ਨਾਲ ਵੱਖ ਕਰੋ', inputCost: 'ਲਾਗਤ (₹)',
+  salePrice: 'ਵਿਕਰੀ ਭਾਅ (₹/ਕੁਇੰਟਲ)', notes: 'ਨੋਟ', saveHarvest: 'ਵਾਢੀ ਸੰਭਾਲੋ ਅਤੇ ਫ਼ਸਲ ਬੰਦ ਕਰੋ',
+  guideTitle: 'ਫ਼ਸਲ ਗਾਈਡ', guideIntro: '{crop} ਦੇ ਪੜਾਅ ਅਤੇ ਕੰਮ, ਬਿਜਾਈ ਤੋਂ ਬਾਅਦ ਦੇ ਦਿਨਾਂ ਵਿੱਚ।',
+  days: 'ਦਿਨ {from}–{to}', dayOffset: 'ਦਿਨ {n}',
+  shareTip: 'ਆਪਣਾ ਤਜਰਬਾ ਸਾਂਝਾ ਕਰੋ', shareTipHelp: 'ਹੋਰ ਕਿਸਾਨਾਂ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਮਾਹਿਰ ਹਰ ਸੁਝਾਅ ਜਾਂਚਦਾ ਹੈ।',
+  stage: 'ਪੜਾਅ', tipSign: 'ਤੁਸੀਂ ਕੀ ਦੇਖਿਆ', tipAdvice: 'ਤੁਸੀਂ ਕੀ ਕਰਦੇ ਹੋ', tipSent: 'ਧੰਨਵਾਦ। ਤੁਹਾਡਾ ਸੁਝਾਅ ਮਾਹਿਰ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।',
+  expertTitle: 'ਮਾਹਿਰ ਡੈਸਕ', tabQueue: 'ਉਡੀਕ ਵਿੱਚ', tabTips: 'ਸੁਝਾਅ', tabAlerts: 'ਚੇਤਾਵਨੀਆਂ', tabCatalog: 'ਕਿਸਮਾਂ ਅਤੇ ਦਵਾਈਆਂ',
+  queueEmpty: 'ਕੁਝ ਵੀ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ।', diagnosisLabel: 'ਇਹ ਕੀ ਹੈ', comment: 'ਕਿਸਾਨ ਲਈ ਟਿੱਪਣੀ',
+  adviceText: 'ਸਲਾਹ', noProduct: 'ਕੋਈ ਦਵਾਈ ਨਹੀਂ', sourceRef: 'ਸਰੋਤ (ਜਿਵੇਂ PAU ਸਿਫ਼ਾਰਸ਼ਾਂ, ਸਫ਼ਾ)',
+  sendAnswer: 'ਜਵਾਬ ਭੇਜੋ', onlyApproved: 'ਸਿਰਫ਼ PAU ਵੱਲੋਂ ਪ੍ਰਵਾਨਿਤ ਦਵਾਈਆਂ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
+  tipStatusReview: 'ਉਡੀਕ ਵਿੱਚ', tipStatusLive: 'ਚਾਲੂ', tipStatusRetired: 'ਬੰਦ', tipStatusDraft: 'ਖਰੜਾ',
+  makeLive: 'ਚਾਲੂ ਕਰੋ', backToReview: 'ਮੁੜ ਜਾਂਚ ਲਈ', retire: 'ਬੰਦ ਕਰੋ', from: 'ਕਿਸ ਵੱਲੋਂ: {origin}',
+  when: 'ਜਦੋਂ', then: 'ਤਦ', noTips: 'ਅਜੇ ਕੋਈ ਸੁਝਾਅ ਨਹੀਂ।',
+  newAlert: 'ਨਵੀਂ ਚੇਤਾਵਨੀ', alertTitle: 'ਸਿਰਲੇਖ', alertBody: 'ਸੁਨੇਹਾ', severity: 'ਗੰਭੀਰਤਾ',
+  sevInfo: 'ਜਾਣਕਾਰੀ', sevWarning: 'ਚੇਤਾਵਨੀ', sevUrgent: 'ਜ਼ਰੂਰੀ', validFrom: 'ਤੋਂ', validTo: 'ਤੱਕ',
+  allDistricts: 'ਸਾਰੇ ਜ਼ਿਲ੍ਹੇ', allCrops: 'ਸਾਰੀਆਂ ਫ਼ਸਲਾਂ', noAlerts: 'ਕੋਈ ਚੇਤਾਵਨੀ ਨਹੀਂ।', publish: 'ਜਾਰੀ ਕਰੋ',
+  addVariety: 'ਕਿਸਮ ਜੋੜੋ', varietyName: 'ਨਾਮ', duration: 'ਸਮਾਂ (ਦਿਨ)',
+  windowStart: 'ਬਿਜਾਈ ਤੋਂ', windowEnd: 'ਬਿਜਾਈ ਤੱਕ', noVarieties: 'ਅਜੇ ਕੋਈ ਕਿਸਮ ਨਹੀਂ।',
+  addProduct: 'ਦਵਾਈ ਜੋੜੋ', productName: 'ਨਾਮ', activeIngredient: 'ਮੁੱਖ ਤੱਤ', category: 'ਸ਼੍ਰੇਣੀ',
+  labelDose: 'ਲੇਬਲ ਮਾਤਰਾ', pauApproved: 'PAU ਪ੍ਰਵਾਨਿਤ', restrictions: 'ਪਾਬੰਦੀਆਂ', noProducts: 'ਅਜੇ ਕੋਈ ਦਵਾਈ ਨਹੀਂ।',
+  approved: 'ਪ੍ਰਵਾਨਿਤ', notApproved: 'ਪ੍ਰਵਾਨਿਤ ਨਹੀਂ',
+};
+
+export type Lang = 'en' | 'pa';
+
+// Written out rather than taken from Intl: many browsers have no Punjabi month names and print "M12".
+const MONTHS: Record<Lang, string[]> = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  pa: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
+};
+const messages: Record<Lang, Record<Key, string>> = { en, pa };
+
+type I18n = {
+  lang: Lang;
+  t: (key: Key, vars?: Record<string, string | number>) => string;
+  /** The Punjabi text when the language is Punjabi and there is one, otherwise the English. */
+  pick: (english: string, punjabi?: string | null) => string;
+  date: (iso: string | null | undefined) => string;
+  setLang: (lang: Lang) => void;
+};
+
+const Context = createContext<I18n | null>(null);
+
+export function LanguageProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initial);
+  const setLang = useCallback((next: Lang) => {
+    document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = next;
+    setLangState(next);
+  }, []);
+  const t = useCallback((key: Key, vars?: Record<string, string | number>) =>
+    messages[lang][key].replace(/\{(\w+)\}/g, (_, name) => String(vars?.[name] ?? '')), [lang]);
+  const pick = useCallback((english: string, punjabi?: string | null) =>
+    lang === 'pa' && punjabi ? punjabi : english, [lang]);
+  const date = useCallback((iso: string | null | undefined) => {
+    if (!iso) return '';
+    const [, month, day] = iso.slice(0, 10).split('-').map(Number);
+    return `${day} ${MONTHS[lang][month - 1]}`;
+  }, [lang]);
+  return <Context.Provider value={{ lang, t, pick, date, setLang }}>{children}</Context.Provider>;
+}
+
+export function useI18n(): I18n {
+  const value = useContext(Context);
+  if (!value) throw new Error('useI18n outside LanguageProvider');
+  return value;
+}

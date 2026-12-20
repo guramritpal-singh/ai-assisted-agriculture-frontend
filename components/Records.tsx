@@ -1,0 +1,162 @@
+'use client';
+
+import { useState } from 'react';
+import { api, send, type Advice, type Feedback, type Observation, type Task } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
+import { ErrorBox, Field, StatusChip, useSubmit } from './ui';
+
+/** Phone photos are often 4–8 MB. Send a 1600-pixel JPEG instead: plenty for a leaf, and quick on a rural connection. */
+async function shrink(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.85));
+    return blob ?? file;
+  } catch {
+    return file; // the server checks the type and says so if it cannot take it
+  }
+}
+
+export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
+  cycleId: string; tasks: Task[]; taskId?: string; onAdded: (o: Observation) => void;
+}) {
+  const { t, pick } = useI18n();
+  const [preview, setPreview] = useState<string>();
+  const [noInput, setNoInput] = useState(false);
+  const { busy, error, onSubmit } = useSubmit(async (form) => {
+    const data = new FormData(form);
+    const file = data.get('photo') as File | null;
+    const text = String(data.get('text') ?? '').trim();
+    if ((!file || file.size === 0) && !text) {
+      setNoInput(true);
+      throw undefined;
+    }
+    const body = new FormData();
+    if (data.get('taskId')) body.set('taskId', String(data.get('taskId')));
+    if (text) body.set('text', text);
+    if (file && file.size > 0) body.set('photo', await shrink(file), 'photo.jpg');
+    body.set('askExpert', data.get('askExpert') ? 'true' : 'false');
+    return api<Observation>(`/crop-cycles/${cycleId}/observations`, { method: 'POST', body });
+  }, (o, form) => {
+    form.reset();
+    setPreview(undefined);
+    onAdded(o);
+  });
+
+  return (
+    <form className="card stack" id="record" onSubmit={onSubmit} onChange={() => setNoInput(false)}>
+      <h2>{t('recordTitle')}</h2>
+      <Field label={t('forTask')}>
+        <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
+          <option value="">{t('noTask')}</option>
+          {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
+        </select>
+      </Field>
+      <Field label={t('photo')}>
+        <input type="file" name="photo" accept="image/*" capture="environment"
+               onChange={(e) => {
+                 const f = e.target.files?.[0];
+                 setPreview((old) => { if (old) URL.revokeObjectURL(old); return f ? URL.createObjectURL(f) : undefined; });
+               }} />
+      </Field>
+      {preview && <img className="preview" src={preview} alt="" />}
+      <Field label={t('note')}>
+        <textarea name="text" rows={3} placeholder={t('notePlaceholder')} />
+      </Field>
+      <label className="check">
+        <input type="checkbox" name="askExpert" defaultChecked /> {t('askExpert')}
+      </label>
+      {noInput && <div className="error" role="alert">{t('needPhotoOrNote')}</div>}
+      <ErrorBox error={error} />
+      <button className="btn" disabled={busy}>{busy ? t('saving') : t('sendRecord')}</button>
+    </form>
+  );
+}
+
+export function RecordList({ records, tasks }: { records: Observation[]; tasks: Task[] }) {
+  const { t, pick, date } = useI18n();
+  if (!records.length) return <p className="muted">{t('noRecords')}</p>;
+  return (
+    <ul className="records">
+      {records.map((o) => {
+        const task = tasks.find((x) => x.id === o.taskId);
+        return (
+          <li key={o.id} className="card record">
+            {o.photoUrl && <img src={o.photoUrl} alt={o.text ?? ''} loading="lazy" />}
+            <div className="stack">
+              <div className="row between">
+                <span className="muted">
+                  {date(o.observedAt)}{o.daysAfterSowing != null && ` · ${t('day', { n: o.daysAfterSowing })}`}
+                  {task && ` · ${pick(task.titleEn, task.titlePa)}`}
+                </span>
+                {o.reviewStatus === 'waiting' && <StatusChip status="waiting" />}
+              </div>
+              {o.text && <p>{o.text}</p>}
+              {o.label && (
+                <div className="verdict">
+                  <strong>{t('expertSays', { label: o.label })}</strong>
+                  {o.expertComment && <p>{o.expertComment}</p>}
+                </div>
+              )}
+              {o.advice.map((a) => <AdviceCard key={a.id} advice={a} />)}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function AdviceCard({ advice }: { advice: Advice }) {
+  const { t } = useI18n();
+  const [feedback, setFeedback] = useState<Feedback | null>(advice.feedback);
+  const [followed, setFollowed] = useState<boolean | null>(advice.feedback?.followed ?? null);
+  const [error, setError] = useState<unknown>();
+
+  async function answer(helped: Feedback['helped'], didFollow = followed ?? false) {
+    setError(undefined);
+    try {
+      setFeedback(await send<Feedback>('PUT', `/recommendations/${advice.id}/feedback`, { followed: didFollow, helped }));
+    } catch (e) {
+      setError(e);
+    }
+  }
+
+  return (
+    <div className="advice">
+      <span className="eyebrow">{t('advice')}</span>
+      <p>{advice.text}</p>
+      {advice.productName && (
+        <p><strong>{t('product')}:</strong> {advice.productName}{advice.productDose && ` · ${t('dose')}: ${advice.productDose}`}</p>
+      )}
+      {advice.sourceRef && <p className="source">{t('source')}: {advice.sourceRef}</p>}
+      <div className="feedback">
+        <span>{t('didYouFollow')}</span>
+        <div className="row">
+          <button type="button" className={followed === true ? 'pill on' : 'pill'} onClick={() => setFollowed(true)}>{t('yes')}</button>
+          <button type="button" className={followed === false ? 'pill on' : 'pill'}
+                  onClick={() => { setFollowed(false); answer('unsure', false); }}>{t('no')}</button>
+        </div>
+        {followed && (
+          <>
+            <span>{t('didItHelp')}</span>
+            <div className="row">
+              {(['yes', 'no', 'unsure'] as const).map((h) => (
+                <button key={h} type="button" className={feedback?.followed && feedback.helped === h ? 'pill on' : 'pill'}
+                        onClick={() => answer(h, true)}>
+                  {h === 'yes' ? t('yes') : h === 'no' ? t('no') : t('notSure')}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {feedback && <span className="ok">{t('feedbackThanks')}</span>}
+        <ErrorBox error={error} />
+      </div>
+    </div>
+  );
+}

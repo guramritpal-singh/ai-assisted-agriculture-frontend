@@ -1,0 +1,35 @@
+# ai-assist-agriculture-frontend
+
+Next.js web app for the crop calendar ("Khet Saathi"). It talks only to itself: `/api/*` is passed on to the
+Spring Boot backend in `../ai-assit-agriculture-backend`, so the backend needs no CORS setup.
+
+## Run
+
+Start the backend first (port 8100), then:
+
+```powershell
+npm install
+npm run dev
+```
+
+Open http://localhost:3003. To point at a backend elsewhere, set `BACKEND_URL` (default `http://localhost:8100`)
+before `npm run dev`, or before `npm run build` for a production build: the address is fixed at build time.
+
+## Screens
+
+| Page | For | What it does |
+|---|---|---|
+| `/` Today | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
+| `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
+| `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
+| `/guide` | Farmer | The crop's stages and work; share a tip for experts to check |
+| `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
+
+English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
+`lib/i18n.tsx` is a first draft for a native speaker to check.
+
+## Not done yet
+
+- No sign-in: anyone who can open the app can act as farmer or expert.
+- No AI diagnosis: every photo sent with "Ask an expert" waits for a person.
+- Task titles and stage names come from the crop timeline, which has Punjabi for only a few of them.
