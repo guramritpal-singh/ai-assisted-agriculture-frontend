@@ -1,17 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { api, type GuideStage } from '@/lib/api';
-import { useI18n } from '@/lib/i18n';
-
-// Each crop's stages are fetched once per page load and shared by every ruler that shows that crop.
-const guides = new Map<string, Promise<GuideStage[]>>();
-export function guideOf(cropCode: string): Promise<GuideStage[]> {
-  if (!guides.has(cropCode)) {
-    guides.set(cropCode, api<GuideStage[]>(`/crops/${cropCode}/guide`).catch((e) => { guides.delete(cropCode); throw e; }));
-  }
-  return guides.get(cropCode)!;
-}
+import { useI18n } from '@/common/i18n/i18n';
+import { guideOf } from '@/features/knowledge/api/knowledgeApi';
+import type { GuideStage } from '@/features/knowledge/model/types';
 
 /**
  * The season as one bar, coloured from bare soil through green growth to ripe grain, with a marker at today.

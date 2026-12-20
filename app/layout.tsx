@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Mukta_Mahee } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
-import { Shell } from '@/components/Shell';
-import { LanguageProvider, type Lang } from '@/lib/i18n';
+import { Shell } from '@/common/components/Shell';
+import { LanguageProvider, type Lang } from '@/common/i18n/i18n';
 import './globals.css';
 
 // One face for both scripts: Mukta Mahee is drawn for Gurmukhi and Latin together.

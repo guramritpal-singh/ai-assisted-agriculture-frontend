@@ -1,0 +1,12 @@
+import { send } from '@/common/api/client';
+import type { Calendar } from '../model/types';
+
+export const cropsPath = '/crops';
+/** Every crop now growing, newest sowing first. */
+export const activeCyclesPath = '/crop-cycles';
+export const cyclePath = (cycleId: string) => `/crop-cycles/${cycleId}`;
+export const cyclesOnPlotPath = (plotId: string) => `/plots/${plotId}/crop-cycles`;
+
+export const startCycle = (body: unknown) => send<Calendar>('POST', '/crop-cycles', body);
+export const changeSowingDate = (cycleId: string, body: unknown) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/sowing-date`, body);
+export const updateTask = (taskId: string, status: 'pending' | 'done' | 'skipped') => send<Calendar>('PATCH', `/tasks/${taskId}`, { status });

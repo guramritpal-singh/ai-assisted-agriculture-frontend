@@ -1,0 +1,28 @@
+import type { Stage } from '@/features/crop/model/types';
+
+export type Variety = {
+  id: number; cropId: number; name: string; durationDays: number | null;
+  sowingWindowStart: string | null; sowingWindowEnd: string | null;
+};
+
+export type Product = {
+  id: number; name: string; activeIngredient: string | null; category: string | null; labelDose: string | null;
+  pauApproved: boolean; restrictions: string | null;
+};
+
+export type GuideTask = {
+  code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
+  instructionsMd: string | null; sourceRef: string | null;
+};
+
+export type GuideStage = Stage & { tasks: GuideTask[] };
+
+export type Rule = {
+  id: number; cropCode: string | null; stageCode: string | null; condition: Record<string, unknown>;
+  action: Record<string, unknown>; origin: string; status: 'draft' | 'review' | 'live' | 'retired';
+};
+
+export type Alert = {
+  id: string; district: string | null; cropCode: string | null; title: string; body: string | null;
+  severity: 'info' | 'warning' | 'urgent'; validFrom: string; validTo: string | null;
+};

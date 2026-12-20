@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { send, type Calendar, type Task } from '@/lib/api';
-import { useI18n } from '@/lib/i18n';
-import { ErrorBox, StatusChip } from './ui';
+import { ErrorBox, StatusChip } from '@/common/components/ui';
+import { useI18n } from '@/common/i18n/i18n';
+import { updateTask } from '../api/cropApi';
+import type { Calendar, Task } from '../model/types';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
 export function TaskItem({ task, cycleId, onChange, photoHref }: {
@@ -19,7 +20,7 @@ export function TaskItem({ task, cycleId, onChange, photoHref }: {
     setBusy(true);
     setError(undefined);
     try {
-      onChange(await send<Calendar>('PATCH', `/tasks/${task.id}`, { status }));
+      onChange(await updateTask(task.id, status));
     } catch (e) {
       setError(e);
     } finally {

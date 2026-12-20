@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { api, send, type Advice, type Feedback, type Observation, type Task } from '@/lib/api';
-import { useI18n } from '@/lib/i18n';
-import { ErrorBox, Field, StatusChip, useSubmit } from './ui';
+import { ErrorBox, Field, StatusChip, useSubmit } from '@/common/components/ui';
+import { useI18n } from '@/common/i18n/i18n';
+import type { Task } from '@/features/crop/model/types';
+import { addObservation, giveFeedback } from '../api/recordApi';
+import type { Advice, Feedback, Observation } from '../model/types';
 
 /** Phone photos are often 4–8 MB. Send a 1600-pixel JPEG instead: plenty for a leaf, and quick on a rural connection. */
 async function shrink(file: File): Promise<Blob> {
@@ -40,7 +42,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
     if (text) body.set('text', text);
     if (file && file.size > 0) body.set('photo', await shrink(file), 'photo.jpg');
     body.set('askExpert', data.get('askExpert') ? 'true' : 'false');
-    return api<Observation>(`/crop-cycles/${cycleId}/observations`, { method: 'POST', body });
+    return addObservation(cycleId, body);
   }, (o, form) => {
     form.reset();
     setPreview(undefined);
@@ -120,7 +122,7 @@ function AdviceCard({ advice }: { advice: Advice }) {
   async function answer(helped: Feedback['helped'], didFollow = followed ?? false) {
     setError(undefined);
     try {
-      setFeedback(await send<Feedback>('PUT', `/recommendations/${advice.id}/feedback`, { followed: didFollow, helped }));
+      setFeedback(await giveFeedback(advice.id, { followed: didFollow, helped }));
     } catch (e) {
       setError(e);
     }

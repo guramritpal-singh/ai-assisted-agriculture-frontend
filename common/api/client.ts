@@ -1,0 +1,37 @@
+// Calls to the Spring Boot API. Every call goes to /api on this app, which passes it on (next.config.mjs).
+
+/** The server's RFC 7807 answer: a message, and for validation errors one message per field. */
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly fields: Record<string, string> = {}) {
+    super(message);
+  }
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch('/api' + path, { cache: 'no-store', ...init });
+  } catch {
+    throw new ApiError('offline', 0);
+  }
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new ApiError(problem.detail ?? response.statusText, response.status, problem.errors ?? {});
+  }
+  return response.status === 204 ? (undefined as T) : response.json();
+}
+
+export function send<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T> {
+  return api<T>(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+/** A form's filled-in fields: empty ones are left out, number inputs become numbers. */
+export function formBody(form: HTMLFormElement): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+    if (!el.name || el.disabled) continue;
+    if (el.type === 'checkbox') body[el.name] = el.checked;
+    else if (el.value.trim() !== '') body[el.name] = el.type === 'number' ? Number(el.value) : el.value.trim();
+  }
+  return body;
+}

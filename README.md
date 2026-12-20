@@ -26,7 +26,24 @@ before `npm run dev`, or before `npm run build` for a production build: the addr
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
-`lib/i18n.tsx` is a first draft for a native speaker to check.
+`common/i18n/i18n.tsx` is a first draft for a native speaker to check.
+
+## Code layout
+
+Grouped by feature first, then by type, the same way as the backend:
+
+```
+app/          Next.js routes only: each page.tsx points at a page in features/
+common/       api (fetch client), components (layout, form parts), hooks, i18n, lib (dates)
+features/
+  field/      fields
+  crop/       crops, crop records, task calendar, Today
+  record/     photos and notes, expert answers, advice feedback, harvest
+  knowledge/  crop guide, varieties, products, tips, alerts, expert desk
+```
+
+Each feature has `api/` (its server calls: names ending in `Path` are read with `useLoad`, the rest send changes),
+`model/` (types), `components/` and `pages/`.
 
 ## Not done yet
 

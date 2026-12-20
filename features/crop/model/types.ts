@@ -1,0 +1,22 @@
+export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
+
+export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
+
+export type Task = {
+  id: string; code: string; stage: string; kind: string; titleEn: string; titlePa: string | null;
+  windowStart: string; dueDate: string; windowEnd: string; status: TaskStatus; completedAt: string | null;
+  notes: string | null; instructionsMd: string | null; sourceRef: string | null; requiresPhoto: boolean;
+  photoGuide: string | null;
+};
+
+export type Calendar = {
+  cycleId: string; plotId: string; cropCode: string; sowingDate: string; expectedHarvest: string | null;
+  status: string; daysAfterSowing: number; currentStage: Stage | null; tasks: Task[];
+};
+
+export type CropCycle = {
+  id: string; plotId: string; cropId: number; varietyId: number | null; sowingDate: string; status: string;
+  expectedHarvest: string | null; sowingMethod: string | null;
+};
+
+export type Crop = { id: number; code: string; nameEn: string; namePa: string | null };

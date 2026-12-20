@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { ApiError } from '@/lib/api';
-import { useI18n } from '@/lib/i18n';
+import { ApiError } from '@/common/api/client';
+import { useI18n } from '@/common/i18n/i18n';
 
 export function Loading() {
   const { t } = useI18n();
