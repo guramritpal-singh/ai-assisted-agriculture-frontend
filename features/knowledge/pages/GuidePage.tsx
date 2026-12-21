@@ -6,6 +6,7 @@ import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
+import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Crop } from '@/features/crop/model/types';
 import { guidePath, shareTip } from '../api/knowledgeApi';
 import type { GuideStage } from '../model/types';
@@ -36,21 +37,21 @@ export default function GuidePage() {
       <p className="notice">{t('draftNotice')}</p>
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!guide.data && !guide.error && <Loading />}
-      {crop && guide.data && <p className="muted">{t('guideIntro', { crop: pick(crop.nameEn, crop.namePa) })}</p>}
+      {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
 
       <ol className="guide">
         {guide.data?.map((s, i) => (
           <li key={s.code} style={{ ['--dot' as string]: `var(--stage-${Math.min(i, 10)})` }}>
             <div className="guide-head">
               <h2>{pick(s.nameEn, s.namePa)}</h2>
-              <span className="muted">{t('days', { from: s.startDay, to: s.endDay })}</span>
+              <span className="muted">{s.endDay < 0 ? t('daysBefore', { from: -s.startDay, to: -s.endDay }) : t('days', { from: s.startDay, to: s.endDay })}</span>
             </div>
             <ul className="stack">
               {s.tasks.map((task) => (
                 <li key={task.code} className="guide-task">
                   <div className="row between">
                     <strong>{pick(task.titleEn, task.titlePa)}</strong>
-                    <span className="muted">{t('dayOffset', { n: task.offsetDay })}</span>
+                    <span className="muted">{task.offsetDay < 0 ? t('dayBefore', { n: -task.offsetDay }) : t('dayOffset', { n: task.offsetDay })}</span>
                   </div>
                   {task.instructionsMd && <p>{task.instructionsMd}</p>}
                   {task.sourceRef && <p className="source">{t('source')}: {task.sourceRef}</p>}

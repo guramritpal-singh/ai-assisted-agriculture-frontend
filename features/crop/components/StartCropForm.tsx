@@ -13,6 +13,7 @@ import type { Plot } from '@/features/field/model/types';
 import { varietiesPath } from '@/features/knowledge/api/knowledgeApi';
 import type { Variety } from '@/features/knowledge/model/types';
 import { cropsPath, startCycle } from '../api/cropApi';
+import { termsFor } from '../model/cropTerms';
 import type { Crop } from '../model/types';
 
 const NEW_FIELD = 'new';
@@ -32,6 +33,7 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
   const [cropCode, setCropCode] = useState<string>();
   const chosen = cropCode ?? crops.data?.[0]?.code;
   const varieties = useLoad<Variety[]>(chosen ? varietiesPath(chosen) : null);
+  const terms = termsFor(chosen);
   const known = plots ?? [];
   const [plotChoice, setPlotChoice] = useState(
     initialPlotId && known.some((p) => p.id === initialPlotId) ? initialPlotId : known[0]?.id ?? NEW_FIELD);
@@ -94,14 +96,13 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
             ))}
           </select>
         </Field>
-        <Field label={t('sowingDate')} error={start.fields.sowingDate}>
+        <Field label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
           <input name="sowingDate" type="date" required defaultValue={todayInPunjab()} />
         </Field>
-        <Field label={t('sowingMethod')} hint={t('optional')}>
-          <select name="sowingMethod" defaultValue="">
+        <Field label={t(terms.methodLabel)} hint={t('optional')}>
+          <select name="sowingMethod" defaultValue="" key={`method-${chosen}`}>
             <option value="" />
-            {['Seed drill', 'Happy Seeder', 'Super Seeder', 'Smart Seeder', 'Zero till drill', 'Broadcast'].map((m) =>
-              <option key={m}>{m}</option>)}
+            {terms.methods.map((m) => <option key={m}>{m}</option>)}
           </select>
         </Field>
         <Field label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
@@ -111,15 +112,14 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
           <input name="previousCrop" maxLength={50} list="previous-crops" />
         </Field>
         <Field label={t('residueHandling')} hint={t('optional')}>
-          <select name="residueHandling" defaultValue="">
+          <select name="residueHandling" defaultValue="" key={`residue-${chosen}`}>
             <option value="" />
-            {['Mulched with Happy Seeder', 'Incorporated', 'Baled and removed', 'Chopped and spread', 'Burnt', 'No residue'].map((r) =>
-              <option key={r}>{r}</option>)}
+            {terms.residue.map((r) => <option key={r}>{r}</option>)}
           </select>
         </Field>
       </div>
       <datalist id="previous-crops">
-        {['Paddy', 'Basmati', 'Cotton', 'Maize', 'Moong', 'Potato', 'Fallow'].map((c) => <option key={c} value={c} />)}
+        {terms.previousCrops.map((c) => <option key={c} value={c} />)}
       </datalist>
       <ErrorBox error={start.error} />
       <button className="btn" disabled={start.busy || !chosen}>{start.busy ? t('saving') : t('startCrop')}</button>

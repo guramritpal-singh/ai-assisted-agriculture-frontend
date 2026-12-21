@@ -26,6 +26,8 @@ const en = {
   cropsOnField: 'Crops on this field', noCyclesOnField: 'No crops recorded on this field yet.',
   startCrop: 'Start a crop', crop: 'Crop', variety: 'Variety', chooseVariety: 'Not sure / not listed',
   sowingDate: 'Sowing date', sowingMethod: 'Sowing method', seedRate: 'Seed rate (kg/acre)',
+  transplantDate: 'Transplanting date', transplantDateHint: 'nursery work is planned before it',
+  transplantMethod: 'Transplanting method', transplanted: 'Transplanted {date}', changeTransplant: 'Correct the transplanting date',
   previousCrop: 'Previous crop', residueHandling: 'Residue handling', sown: 'Sown {date}',
   statusActive: 'Growing', statusHarvested: 'Harvested',
   recordTitle: 'Record what you see', forTask: 'For task', noTask: 'General',
@@ -42,7 +44,8 @@ const en = {
   problems: 'Problems faced', problemsHelp: 'Separate with commas', inputCost: 'Input cost (₹)',
   salePrice: 'Sale price (₹/quintal)', notes: 'Notes', saveHarvest: 'Save harvest and close crop',
   guideTitle: 'Crop guide', guideIntro: 'Stages and work for {crop}, in days after sowing.',
-  days: 'Days {from}–{to}', dayOffset: 'Day {n}',
+  guideIntroTransplant: 'Stages and work for {crop}, in days after transplanting. Nursery work comes before day 0.',
+  days: 'Days {from}–{to}', dayOffset: 'Day {n}', daysBefore: '{from}–{to} days before', dayBefore: '{n} days before',
   shareTip: 'Share a tip', shareTipHelp: 'An expert checks every tip before other farmers see it.',
   stage: 'Stage', tipSign: 'What you noticed', tipAdvice: 'What you do about it', tipSent: 'Thank you. Your tip is waiting for an expert.',
   expertTitle: 'Expert desk', tabQueue: 'Waiting', tabTips: 'Tips', tabAlerts: 'Alerts', tabCatalog: 'Varieties & products',
@@ -62,7 +65,7 @@ const en = {
   approved: 'Approved', notApproved: 'Not approved',
 };
 
-type Key = keyof typeof en;
+export type Key = keyof typeof en;
 
 const pa: Record<Key, string> = {
   appName: 'ਖੇਤ ਸਾਥੀ',
@@ -87,6 +90,8 @@ const pa: Record<Key, string> = {
   cropsOnField: 'ਇਸ ਖੇਤ ਦੀਆਂ ਫ਼ਸਲਾਂ', noCyclesOnField: 'ਇਸ ਖੇਤ ਵਿੱਚ ਅਜੇ ਕੋਈ ਫ਼ਸਲ ਦਰਜ ਨਹੀਂ।',
   startCrop: 'ਫ਼ਸਲ ਸ਼ੁਰੂ ਕਰੋ', crop: 'ਫ਼ਸਲ', variety: 'ਕਿਸਮ', chooseVariety: 'ਪਤਾ ਨਹੀਂ / ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ',
   sowingDate: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼', sowingMethod: 'ਬਿਜਾਈ ਦਾ ਤਰੀਕਾ', seedRate: 'ਬੀਜ ਦੀ ਮਾਤਰਾ (ਕਿਲੋ/ਏਕੜ)',
+  transplantDate: 'ਲੁਆਈ ਦੀ ਤਾਰੀਖ਼', transplantDateHint: 'ਪਨੀਰੀ ਦੇ ਕੰਮ ਇਸ ਤੋਂ ਪਹਿਲਾਂ ਰੱਖੇ ਜਾਂਦੇ ਹਨ',
+  transplantMethod: 'ਲੁਆਈ ਦਾ ਤਰੀਕਾ', transplanted: 'ਲੁਆਈ {date}', changeTransplant: 'ਲੁਆਈ ਦੀ ਤਾਰੀਖ਼ ਠੀਕ ਕਰੋ',
   previousCrop: 'ਪਿਛਲੀ ਫ਼ਸਲ', residueHandling: 'ਪਰਾਲੀ ਦਾ ਪ੍ਰਬੰਧ', sown: 'ਬਿਜਾਈ {date}',
   statusActive: 'ਖੜ੍ਹੀ ਫ਼ਸਲ', statusHarvested: 'ਵੱਢੀ ਗਈ',
   recordTitle: 'ਜੋ ਦਿਸਦਾ ਹੈ ਦਰਜ ਕਰੋ', forTask: 'ਕਿਸ ਕੰਮ ਲਈ', noTask: 'ਆਮ',
@@ -103,7 +108,8 @@ const pa: Record<Key, string> = {
   problems: 'ਆਈਆਂ ਸਮੱਸਿਆਵਾਂ', problemsHelp: 'ਕੌਮੇ ਨਾਲ ਵੱਖ ਕਰੋ', inputCost: 'ਲਾਗਤ (₹)',
   salePrice: 'ਵਿਕਰੀ ਭਾਅ (₹/ਕੁਇੰਟਲ)', notes: 'ਨੋਟ', saveHarvest: 'ਵਾਢੀ ਸੰਭਾਲੋ ਅਤੇ ਫ਼ਸਲ ਬੰਦ ਕਰੋ',
   guideTitle: 'ਫ਼ਸਲ ਗਾਈਡ', guideIntro: '{crop} ਦੇ ਪੜਾਅ ਅਤੇ ਕੰਮ, ਬਿਜਾਈ ਤੋਂ ਬਾਅਦ ਦੇ ਦਿਨਾਂ ਵਿੱਚ।',
-  days: 'ਦਿਨ {from}–{to}', dayOffset: 'ਦਿਨ {n}',
+  guideIntroTransplant: '{crop} ਦੇ ਪੜਾਅ ਅਤੇ ਕੰਮ, ਲੁਆਈ ਤੋਂ ਬਾਅਦ ਦੇ ਦਿਨਾਂ ਵਿੱਚ। ਪਨੀਰੀ ਦੇ ਕੰਮ ਦਿਨ 0 ਤੋਂ ਪਹਿਲਾਂ ਹਨ।',
+  days: 'ਦਿਨ {from}–{to}', dayOffset: 'ਦਿਨ {n}', daysBefore: '{from}–{to} ਦਿਨ ਪਹਿਲਾਂ', dayBefore: '{n} ਦਿਨ ਪਹਿਲਾਂ',
   shareTip: 'ਆਪਣਾ ਤਜਰਬਾ ਸਾਂਝਾ ਕਰੋ', shareTipHelp: 'ਹੋਰ ਕਿਸਾਨਾਂ ਨੂੰ ਦਿਖਾਉਣ ਤੋਂ ਪਹਿਲਾਂ ਮਾਹਿਰ ਹਰ ਸੁਝਾਅ ਜਾਂਚਦਾ ਹੈ।',
   stage: 'ਪੜਾਅ', tipSign: 'ਤੁਸੀਂ ਕੀ ਦੇਖਿਆ', tipAdvice: 'ਤੁਸੀਂ ਕੀ ਕਰਦੇ ਹੋ', tipSent: 'ਧੰਨਵਾਦ। ਤੁਹਾਡਾ ਸੁਝਾਅ ਮਾਹਿਰ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।',
   expertTitle: 'ਮਾਹਿਰ ਡੈਸਕ', tabQueue: 'ਉਡੀਕ ਵਿੱਚ', tabTips: 'ਸੁਝਾਅ', tabAlerts: 'ਚੇਤਾਵਨੀਆਂ', tabCatalog: 'ਕਿਸਮਾਂ ਅਤੇ ਦਵਾਈਆਂ',

@@ -17,6 +17,7 @@ import type { Harvest, Observation } from '@/features/record/model/types';
 import { changeSowingDate, cropsPath, cyclePath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
+import { termsFor } from '../model/cropTerms';
 import type { Calendar, Crop, Task } from '../model/types';
 
 export default function CropPage({ params, searchParams }: {
@@ -49,6 +50,7 @@ export default function CropPage({ params, searchParams }: {
   const c = calendar.data;
   const plot = plots.data?.find((p) => p.id === c.plotId);
   const crop = crops.data?.find((x) => x.code === c.cropCode);
+  const terms = termsFor(c.cropCode);
 
   // Tasks grouped by stage, in the order they fall. Stages that are over and have nothing left to do fold away.
   const byStage = new Map<string, Task[]>();
@@ -83,7 +85,7 @@ export default function CropPage({ params, searchParams }: {
           <StatusChip status={c.status} />
         </div>
         <p className="muted">
-          {t('sown', { date: date(c.sowingDate) })}
+          {t(terms.startedOn, { date: date(c.sowingDate) })}
           {c.expectedHarvest && ` · ${t('harvestAround', { date: date(c.expectedHarvest) })}`}
         </p>
       </div>
@@ -116,10 +118,10 @@ export default function CropPage({ params, searchParams }: {
 
           {!harvested && (
             <details className="card">
-              <summary><strong>{t('changeSowing')}</strong></summary>
+              <summary><strong>{t(terms.correctDate)}</strong></summary>
               <form className="stack" onSubmit={resow.onSubmit}>
                 <p className="muted">{t('changeSowingHelp')}</p>
-                <Field label={t('sowingDate')} error={resow.fields.sowingDate}>
+                <Field label={t(terms.dateLabel)} error={resow.fields.sowingDate}>
                   <input name="sowingDate" type="date" required defaultValue={c.sowingDate} />
                 </Field>
                 <ErrorBox error={resow.error} />

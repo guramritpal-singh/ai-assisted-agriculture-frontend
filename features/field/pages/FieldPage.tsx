@@ -7,6 +7,7 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath, cyclesOnPlotPath } from '@/features/crop/api/cropApi';
 import { StartCropForm } from '@/features/crop/components/StartCropForm';
+import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Crop, CropCycle } from '@/features/crop/model/types';
 import { plotsPath } from '../api/fieldApi';
 import type { Plot } from '../model/types';
@@ -46,7 +47,7 @@ export default function FieldPage({ params }: { params: Promise<{ id: string }> 
               <li key={c.id}>
                 <Link href={`/crops/${c.id}`} className="list-item">
                   <strong>{crop ? pick(crop.nameEn, crop.namePa) : '—'}</strong>
-                  <span className="muted">{t('sown', { date: date(c.sowingDate) })}</span>
+                  <span className="muted">{t(termsFor(crop?.code).startedOn, { date: date(c.sowingDate) })}</span>
                   <StatusChip status={c.status} />
                 </Link>
               </li>
