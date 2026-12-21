@@ -17,17 +17,21 @@ Khet Saathi plans your crop's season from the day you sow, and tells you what to
 ### Check your profile {#profile}
 
 1. Press your name at the top, then **Profile**.
-2. Check your name, phone, village, district and language, and press **Save** if you change them.
-3. Your profile also lists your crops. If it says your profile is not set up, ask the administrator.
+2. Check your name, father's name and village, with its tehsil, district and PIN code. These come from the administrator: to change them, ask the administrator.
+3. You can change your **phone** and **language** yourself. Press **Save** after changing them.
+4. Your profile also lists your crops. If it says your profile is not set up, ask the administrator.
 
 ## Your fields {#fields}
 
 ### Add a field {#add-field}
 
 1. Press your name at the top, then **Fields**.
-2. Press **Add a field**.
-3. Give it a name you will recognise, e.g. *Canal field*, and fill in the district, village, area, soil type and irrigation.
-4. Press **Save**. You can also add a new field while starting a crop.
+2. Under **Add a field**, give it a name you will recognise, e.g. *Canal field*.
+3. Choose the **District**, then the **Tehsil**, then the **Village**. They start on your own village; change them if the field is in another village. The village's PIN code shows below it.
+4. Fill in the area, soil type and irrigation if you know them.
+5. Press **Add a field**. You can also add a new field while starting a crop.
+
+> If the field's village is not in the list, ask the administrator to add it.
 
 ### See what grew on a field {#field-history}
 
@@ -123,7 +127,10 @@ Nothing listed? Then nothing is due right now.
 
 - **Field name** {#field-name}: any name that tells you which field it is, e.g. *Canal field* or *Behind the tubewell*.
 - **District** {#district}: the Punjab district the field is in. Alerts are sent by district.
-- **Village** {#village}: the village the field is in or nearest to.
+- **Tehsil** {#tehsil}: the tehsil of the district the village is in. Choose it to see its villages.
+- **Village** {#village}: the village the field is in or nearest to. Choose it from the list; the administrator adds missing villages.
+- **PIN code** {#pin-code}: the village's postal code, shown once you choose the village.
+- **Father's name** {#father-name}: on your profile, with your name and village, so that two farmers with the same name can be told apart.
 - **Area (acres)** {#area}: the field's size in acres, e.g. *2.5*.
 - **Soil type** {#soil-type}: sandy, sandy loam, loam, clay loam or clay. Choose the nearest; leave it empty if you are not sure.
 - **Irrigation** {#irrigation}: where the field's water comes from: tubewell, canal, both, or rain only (rainfed).

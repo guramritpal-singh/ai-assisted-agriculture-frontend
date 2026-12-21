@@ -97,7 +97,7 @@ export function LocationPicker({ initialVillageId, onChange, canAdd = false, req
           </select>
         </label>
         <label className="field">
-          <span className="field-label">{t('tehsil')}</span>
+          <span className="field-label">{t('tehsil')}<HelpTip id="tehsil" /></span>
           <select value={tehsilId ?? ''} required={required} disabled={!district} onChange={(e) => pickTehsil(e.target.value)}>
             <option value="">—</option>
             {tehsils.map((x) => <option key={x.id} value={x.id}>{tehsilName(x)}</option>)}

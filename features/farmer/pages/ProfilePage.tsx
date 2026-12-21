@@ -60,7 +60,7 @@ export default function ProfilePage() {
         <h2>{t('editProfile')}</h2>
         <dl className="stack">
           <div><dt className="muted">{t('farmerName')}</dt><dd><strong>{p.name}</strong></dd></div>
-          <div><dt className="muted">{t('fatherName')}</dt><dd><strong>{p.fatherName ?? '—'}</strong></dd></div>
+          <div><dt className="muted">{t('fatherName')}<HelpTip id="father-name" /></dt><dd><strong>{p.fatherName ?? '—'}</strong></dd></div>
           <div>
             <dt className="muted">{t('village')}<HelpTip id="village" /></dt>
             <dd><strong>{p.village ? villageName(p.village, lang === 'pa') : '—'}</strong>
