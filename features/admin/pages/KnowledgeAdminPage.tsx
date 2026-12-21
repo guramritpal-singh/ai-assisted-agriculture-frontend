@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '@/common/api/client';
-import type { DocumentOutline, SectionOutline, SectionText } from '../model/types';
-import { knowledgeOutline, sectionText } from '../api/adminApi';
+import type { DocumentOutline, SearchHit, SectionOutline, SectionText } from '../model/types';
+import { knowledgeOutline, searchKnowledge, sectionText } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
 
 /**
  * Admin: the knowledge base as the uploaded PDFs were split into it. Each upload is a tree of its headings
  * (crop › part › topic); opening a section shows its text as stored, so a wrong split is easy to spot. The address
- * keeps the open upload and section (?doc=…&section=…), so a section can be linked to.
+ * keeps the open upload and section (?doc=…&section=…), so a section can be linked to. Search above the tree finds the
+ * passages that answer a question, as the chat will, so answer quality can be checked before farmers rely on it.
  */
 export default function KnowledgeAdminPage() {
   return <AdminGate title="Knowledge base" wide><Knowledge /></AdminGate>;
@@ -33,6 +34,7 @@ function Knowledge() {
     knowledgeOutline().then(setDocs).catch((e) => setError(e instanceof ApiError ? e.message : String(e)));
   }, []);
 
+  const textPane = useRef<HTMLElement>(null);
   const open = useCallback((section: SectionOutline) => {
     setSelected(section.id);
     setOpenDoc(section.jobId);
@@ -63,7 +65,16 @@ function Knowledge() {
     return <p className="muted">No sections yet. Upload a PDF on the Uploads page; its sections show here once it has been split.</p>;
   }
 
+  const openById = (sectionId: string) => {
+    const section = all.find((s) => s.id === sectionId);
+    if (!section) return;
+    open(section);
+    textPane.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
+    <div className="stack-lg">
+    <SearchPanel crops={crops} onOpen={openById} />
     <div className="kb">
       <aside className="kb-tree card stack" aria-label="Sections">
         <div className="row">
@@ -89,12 +100,81 @@ function Knowledge() {
         ))}
         {filtering && shown.every((s) => s.sections.length === 0) && <p className="muted">No heading matches.</p>}
       </aside>
-      <section className="kb-text">
+      <section className="kb-text" ref={textPane}>
         {selected ? <SectionPane id={selected} all={all} onOpen={open} />
           : <p className="muted card">Open a section on the left to read its text as it was stored.</p>}
       </section>
     </div>
+    </div>
   );
+}
+
+/**
+ * Asks the knowledge base a question and lists the passages found, best first, with why each was found: by meaning
+ * (its place and similarity) and by words (its place). Only uploads ticked "In search" are searched.
+ */
+function SearchPanel({ crops, onOpen }: { crops: string[]; onOpen: (sectionId: string) => void }) {
+  const [question, setQuestion] = useState('');
+  const [crop, setCrop] = useState('');
+  const [hits, setHits] = useState<SearchHit[]>();
+  const [asked, setAsked] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!question.trim()) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      setHits(await searchKnowledge(question.trim(), crop));
+      setAsked(question.trim());
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="card stack kb-search">
+      <form className="row" onSubmit={submit}>
+        <input type="search" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={1000}
+               placeholder="Ask a question, e.g. Which herbicide controls gulli danda in wheat?" aria-label="Question" />
+        <select value={crop} onChange={(e) => setCrop(e.target.value)} aria-label="Crop for search">
+          <option value="">Any crop</option>
+          {crops.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <button className="btn" disabled={busy}>{busy ? 'Searching…' : 'Search'}</button>
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
+      {hits && hits.length === 0 && <p className="muted">Nothing found for “{asked}”.</p>}
+      {hits && hits.length > 0 && (
+        <ol className="kb-hits">
+          {hits.map((h) => (
+            <li key={h.chunkId}>
+              <button type="button" className="kb-link kb-hit-path" onClick={() => onOpen(h.sectionId)}>{h.path || 'Introduction'}</button>
+              <small className="muted">
+                {' '}{h.documentTitle} · {h.pageLabel ? `p. ${h.pageLabel}` : `PDF p. ${h.pageFrom}`}
+              </small>
+              <p className="kb-hit-text">{excerpt(h)}</p>
+              <p className="kb-why muted">
+                {h.vectorRank ? <span>meaning #{h.vectorRank} ({h.similarity?.toFixed(2)})</span> : <span>not found by meaning</span>}
+                {' · '}
+                {h.keywordRank ? <span>words #{h.keywordRank}</span> : <span>no matching words</span>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** The passage without its first line (the path, shown above it), cut to about 400 characters. */
+function excerpt(h: SearchHit) {
+  const body = h.text.startsWith(h.path) ? h.text.slice(h.path.length).trim() : h.text;
+  return body.length > 400 ? body.slice(0, 400).replace(/\s+\S*$/, '') + ' …' : body;
 }
 
 /** Builds the heading tree of one upload's sections; a section without headings (before the first) is "Introduction". */

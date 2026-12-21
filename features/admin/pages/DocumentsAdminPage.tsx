@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ApiError } from '@/common/api/client';
 import type { IngestJob } from '../model/types';
-import { listJobs, pauseJob, resumeJob, uploadPdf } from '../api/adminApi';
+import { listJobs, pauseJob, resumeJob, setSearchable, uploadPdf } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
 
 const MAX_BYTES = 60 * 1024 * 1024;
@@ -52,7 +52,10 @@ function Library() {
         {actionError && <p className="error" role="alert">{actionError}</p>}
         {jobs?.length === 0 && <p className="muted">Nothing uploaded yet.</p>}
         <ul className="stack">
-          {jobs?.map((job) => <JobCard key={job.id} job={job} onResume={() => act(resumeJob, job.id)} onPause={() => act(pauseJob, job.id)} />)}
+          {jobs?.map((job) => (
+            <JobCard key={job.id} job={job} onResume={() => act(resumeJob, job.id)} onPause={() => act(pauseJob, job.id)}
+                     onSearchable={(on) => act((id) => setSearchable(id, on), job.id)} />
+          ))}
         </ul>
       </section>
     </>
@@ -104,7 +107,9 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
   );
 }
 
-function JobCard({ job, onResume, onPause }: { job: IngestJob; onResume: () => void; onPause: () => void }) {
+function JobCard({ job, onResume, onPause, onSearchable }: {
+  job: IngestJob; onResume: () => void; onPause: () => void; onSearchable: (on: boolean) => void;
+}) {
   const percent = job.pageCount ? Math.round((job.pagesDone / job.pageCount) * 100) : 0;
   return (
     <li className={`card stack job job-${job.status}`}>
@@ -113,7 +118,10 @@ function JobCard({ job, onResume, onPause }: { job: IngestJob; onResume: () => v
           <strong>{job.title}</strong>
           <p className="muted">{job.filename} · {(job.sizeBytes / 1024 / 1024).toFixed(1)} MB · uploaded {when(job.createdAt)}</p>
         </div>
-        <span className={`chip chip-job-${job.status}`}>{job.status}</span>
+        <span className="row">
+          {!job.searchable && <span className="chip chip-job-paused">not in search</span>}
+          <span className={`chip chip-job-${job.status}`}>{job.status}</span>
+        </span>
       </div>
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={job.pageCount} aria-valuenow={job.pagesDone}
            aria-label={`${job.pagesDone} of ${job.pageCount} pages stored`}>
@@ -132,6 +140,10 @@ function JobCard({ job, onResume, onPause }: { job: IngestJob; onResume: () => v
           <button type="button" className="btn" onClick={onResume}>Resume from page {job.pagesDone + 1}</button>
         )}
         {busyStatuses.includes(job.status) && <button type="button" className="btn ghost" onClick={onPause}>Pause</button>}
+        <label className="row in-search">
+          <input type="checkbox" checked={job.searchable} onChange={(e) => onSearchable(e.target.checked)} />
+          In search <small className="muted">· untick for an old edition</small>
+        </label>
       </div>
     </li>
   );

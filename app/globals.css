@@ -257,3 +257,10 @@ a.list-item:hover { border-color: var(--green); }
 .kb-text h2 { font-size: 1.3rem; }
 .kb-meta { margin: 0; font-size: .9rem; }
 .kb-content { white-space: pre-wrap; line-height: 1.6; border-top: 1px solid var(--line); padding-top: .8rem; }
+.kb-search form input[type="search"] { width: auto; flex: 1; min-width: 14rem; min-height: 44px; padding: .4rem .7rem; border: 1.5px solid var(--line); border-radius: 10px; font: inherit; }
+.kb-search select { width: auto; min-height: 44px; padding: .35rem .6rem; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: inherit; }
+.kb-hits { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: .9rem; }
+.kb-hit-path { font-weight: 700; }
+.kb-hit-text { margin: .25rem 0 0; white-space: pre-wrap; font-size: .95rem; }
+.kb-why { margin: .2rem 0 0; font-size: .8rem; }
+.admin-page .in-search { gap: .35rem; font-size: .95rem; cursor: pointer; }
