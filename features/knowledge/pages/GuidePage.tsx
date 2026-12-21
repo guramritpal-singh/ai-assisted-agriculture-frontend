@@ -5,9 +5,10 @@ import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { cropsPath, reportStage } from '@/features/crop/api/cropApi';
+import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
+import { TaskItem } from '@/features/crop/components/TaskItem';
 import { termsFor } from '@/features/crop/model/cropTerms';
-import type { Crop } from '@/features/crop/model/types';
+import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { guidePath, shareTip } from '../api/knowledgeApi';
@@ -32,9 +33,21 @@ export default function GuidePage() {
   const mine = me.data?.crops.find((c) => c.cropCode === code);
   const stages = guide.data;
   const currentIndex = stages?.findIndex((s) => s.code === mine?.stageCode) ?? -1;
-  // The tile the farmer clicked, else the stage their crop is at, else the first.
+  // The stage the farmer moved to, else the stage their crop is at, else the first.
   const selected = stages?.find((s) => s.code === picked) ?? stages?.[Math.max(0, currentIndex)];
-  const report = useSubmit(() => reportStage(mine!.cycleId, selected!.code), () => me.reload());
+  const index = selected && stages ? stages.indexOf(selected) : -1;
+  // The farmer's own tasks for this crop, with their dates and Done / Skip buttons.
+  const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
+  const myTasks = calendar.data?.tasks.filter((x) => x.stage === selected?.code);
+  const isOpen = (x: { status: string }) => x.status === 'pending' || x.status === 'overdue';
+  // At the farmer's own stage with nothing left to do: show what comes next, so there is always an action in view.
+  const nextUp = mine && selected?.code === mine.stageCode && myTasks && !myTasks.some(isOpen)
+    ? calendar.data!.tasks.filter((x) => isOpen(x) && x.stage !== selected.code).slice(0, 2) : [];
+  const report = useSubmit(() => reportStage(mine!.cycleId, selected!.code), (next) => {
+    calendar.setData(next);
+    setPicked(undefined);
+    me.reload();
+  });
   const range = (s: GuideStage) => s.endDay < 0 ? t('daysBefore', { from: -s.startDay, to: -s.endDay }) : t('days', { from: s.startDay, to: s.endDay });
 
   const chooseCrop = (next: string) => { setCropCode(next); setPicked(undefined); };
@@ -65,54 +78,61 @@ export default function GuidePage() {
       {!guide.data && !guide.error && <Loading />}
       {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
 
-      {stages && (
-        <ol className="stage-tiles" aria-label={t('stage')}>
-          {stages.map((s, i) => {
-            const state = currentIndex < 0 ? '' : i < currentIndex ? 'past' : i === currentIndex ? 'now' : 'next';
-            return (
-              <li key={s.code}>
-                <button type="button" className={`stage-tile ${state}`} aria-pressed={s.code === selected?.code}
-                        style={{ ['--dot' as string]: `var(--stage-${Math.min(i, 10)})` }} onClick={() => setPicked(s.code)}>
-                  <span className="tile-step">{state === 'past' ? '✓' : i + 1}</span>
-                  <strong>{pick(s.nameEn, s.namePa)}</strong>
-                  <span className="tile-days">{range(s)}</span>
-                  <span className="tile-foot">
-                    {state === 'now' ? t('yourCropIsHere') : state === 'past' ? t('stageDone') : (s.tasks.length === 1 ? t('taskCountOne') : t('taskCount', { n: s.tasks.length }))}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
       {stages && selected && (
         <section className={`card stage-panel${selected.code === mine?.stageCode ? ' now' : ''}`}
-                 style={{ ['--dot' as string]: `var(--stage-${Math.min(stages.indexOf(selected), 10)})` }} aria-live="polite">
+                 style={{ ['--dot' as string]: `var(--stage-${Math.min(index, 10)})` }} aria-live="polite">
           <div className="stage-panel-head">
             <div>
-              <p className="eyebrow">{t('stageOf', { n: stages.indexOf(selected) + 1, total: stages.length })} · {range(selected)}</p>
+              <p className="eyebrow">{t('stageOf', { n: index + 1, total: stages.length })} · {range(selected)}</p>
               <h2>{pick(selected.nameEn, selected.namePa)}</h2>
+              {mine && selected.code === mine.stageCode && (
+                <p className="here">{t('atStageSince', { field: mine.plotName, date: date(mine.stageSince) })}</p>
+              )}
             </div>
-            {mine && selected.code === mine.stageCode && (
-              <p className="here">{t('atStageSince', { field: mine.plotName, date: date(mine.stageSince) })}</p>
-            )}
+            <div className="row">
+              <button type="button" className="btn ghost" disabled={index === 0}
+                      onClick={() => setPicked(stages[index - 1].code)}>‹ {t('prevStage')}</button>
+              <button type="button" className="btn ghost" disabled={index === stages.length - 1}
+                      onClick={() => setPicked(stages[index + 1].code)}>{t('nextStage')} ›</button>
+            </div>
           </div>
-          <ul className="stack">
-            {selected.tasks.map((task) => (
-              <li key={task.code} className="guide-task">
-                <div className="row between">
-                  <strong>{pick(task.titleEn, task.titlePa)}</strong>
-                  <span className="muted">{task.offsetDay < 0 ? t('dayBefore', { n: -task.offsetDay }) : t('dayOffset', { n: task.offsetDay })}</span>
-                </div>
-                {task.instructionsMd && <p>{task.instructionsMd}</p>}
-                {task.sourceRef && <p className="source">{t('source')}: {task.sourceRef}</p>}
-              </li>
-            ))}
-          </ul>
+
+          {myTasks ? (
+            <ul className="tasks">
+              {myTasks.map((task) => (
+                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+              ))}
+            </ul>
+          ) : (
+            <ul className="stack">
+              {selected.tasks.map((task) => (
+                <li key={task.code} className="guide-task">
+                  <div className="row between">
+                    <strong>{pick(task.titleEn, task.titlePa)}</strong>
+                    <span className="muted">{task.offsetDay < 0 ? t('dayBefore', { n: -task.offsetDay }) : t('dayOffset', { n: task.offsetDay })}</span>
+                  </div>
+                  {task.instructionsMd && <p>{task.instructionsMd}</p>}
+                  {task.sourceRef && <p className="source">{t('source')}: {task.sourceRef}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {nextUp.length > 0 && (
+            <div>
+              <h3 className="eyebrow">{t('comingUp')}</h3>
+              <ul className="tasks">
+                {nextUp.map((task) => (
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                ))}
+              </ul>
+            </div>
+          )}
+          <ErrorBox error={calendar.error} retry={calendar.reload} />
+
           {mine && selected.code !== mine.stageCode && (
             <form onSubmit={report.onSubmit} className="row">
-              <button className="btn ghost" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
+              <button className="btn" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
+              <button type="button" className="link" onClick={() => setPicked(undefined)}>{t('backToMyStage')}</button>
               <ErrorBox error={report.error} />
             </form>
           )}
