@@ -37,16 +37,29 @@ export default function GuidePage() {
   const report = useSubmit(() => reportStage(mine!.cycleId, selected!.code), () => me.reload());
   const range = (s: GuideStage) => s.endDay < 0 ? t('daysBefore', { from: -s.startDay, to: -s.endDay }) : t('days', { from: s.startDay, to: s.endDay });
 
+  const chooseCrop = (next: string) => { setCropCode(next); setPicked(undefined); };
+
   return (
-    <div className="stack-lg">
-      <div className="row between">
-        <h1>{t('guideTitle')}</h1>
-        {crops.data && crops.data.length > 1 && (
-          <select className="inline" value={code} onChange={(e) => { setCropCode(e.target.value); setPicked(undefined); }} aria-label={t('crop')}>
-            {crops.data.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
-          </select>
-        )}
-      </div>
+    <div className="guide-layout">
+      {crops.data && crops.data.length > 1 && (
+        <aside className="crop-side">
+          <p className="eyebrow" id="crop-tabs-label">{t('cropsTitle')}</p>
+          <div className="crop-tabs" role="tablist" aria-labelledby="crop-tabs-label" aria-orientation="vertical">
+            {crops.data.map((c) => {
+              const grown = me.data?.crops.find((x) => x.cropCode === c.code);
+              return (
+                <button key={c.code} type="button" role="tab" aria-selected={c.code === code}
+                        className="crop-tab" onClick={() => chooseCrop(c.code)}>
+                  <strong>{pick(c.nameEn, c.namePa)}</strong>
+                  {grown && <small>{t('yourCropOn', { field: grown.plotName })}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+      )}
+    <div className="stack-lg guide-main">
+      <h1>{t('guideTitle')}</h1>
       <p className="notice">{t('draftNotice')}</p>
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!guide.data && !guide.error && <Loading />}
@@ -122,6 +135,7 @@ export default function GuidePage() {
           <button className="btn" disabled={tip.busy}>{tip.busy ? t('saving') : t('sendRecord')}</button>
         </form>
       )}
+    </div>
     </div>
   );
 }

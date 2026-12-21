@@ -50,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="me-name">{me.data?.name ?? t('profileTitle')}</span>
         </Link>
       </header>
-      <main className="page">{children}</main>
+      <main className={path === '/' ? 'page page-wide' : 'page'}>{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
     </>
   );

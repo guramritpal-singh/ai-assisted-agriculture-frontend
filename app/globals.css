@@ -110,8 +110,6 @@ details.card[open] > summary { margin-bottom: .75rem; }
 input:not([type=checkbox]):not([type=file]), select, textarea {
   width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
 }
-/* A dropdown that sits beside a heading instead of filling the line. */
-select.inline { width: auto; min-width: 14rem; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
   outline: 3px solid var(--sarson); outline-offset: 2px;
 }
@@ -190,6 +188,26 @@ a.list-item:hover { border-color: var(--green); }
 .alert-info { border-left-color: #2d7fb8; }
 .alert-warning { border-left-color: var(--sarson); background: var(--sarson-soft); }
 .alert-urgent { border-left-color: var(--red); background: var(--red-soft); }
+
+/* Crop guide: the page uses the full width, with the crop tabs in a column on the right. */
+.page-wide { max-width: 1440px; }
+.guide-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 1.75rem; align-items: start; }
+.guide-main { grid-column: 1; grid-row: 1; }
+.crop-side { grid-column: 2; grid-row: 1; position: sticky; top: 5.5rem; }
+.crop-tabs { display: flex; flex-direction: column; gap: .4rem; }
+.crop-tab { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .15rem; background: #fff;
+  border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: .65rem .8rem; }
+.crop-tab:hover { border-color: var(--green); }
+.crop-tab[aria-selected="true"] { background: var(--green-soft); border-color: var(--green); border-left-color: var(--green); }
+.crop-tab small { color: var(--green); font-weight: 600; }
+@media (max-width: 860px) {
+  .guide-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .guide-main, .crop-side { grid-column: 1; grid-row: auto; }
+  .crop-side { position: static; }
+  .crop-tabs { flex-direction: row; overflow-x: auto; }
+  .crop-tab { flex: none; border-left-width: 1px; border-bottom: 4px solid var(--line); }
+  .crop-tab[aria-selected="true"] { border-bottom-color: var(--green); }
+}
 
 /* One tile per stage; the farmer's current stage is marked and opens below. */
 .stage-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem;
