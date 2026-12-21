@@ -7,7 +7,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { initials } from '@/features/farmer/model/initials';
 
-/** The signed-in person's name in the header, opening a menu by role (a farmer's profile and fields; an admin's users and admin pages; an expert has just Help) and Sign out. */
+/** The signed-in person's name in the header, opening a menu by role (a farmer's profile and fields; an admin's link back to the app, users and admin pages; an expert has just Help) and Sign out. */
 export function UserMenu({ name }: { name?: string | null }) {
   const { t } = useI18n();
   const { account, signOut } = useAccount();
@@ -29,9 +29,10 @@ export function UserMenu({ name }: { name?: string | null }) {
   const items = account?.role === 'farmer'
     ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/help', label: t('navHelp') }]
     : account?.role === 'admin'
-      ? [{ href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/help', label: t('navHelp') }]
+      ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/help', label: t('navHelp') }]
       : [{ href: '/help', label: t('navHelp') }];
-  const here = items.some((i) => path.startsWith(i.href));
+  const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+  const here = items.some((i) => active(i.href));
   return (
     <div className="me-menu" ref={box}>
       <button type="button" className={`me${here || open ? ' on' : ''}`} title={name ?? undefined}
@@ -43,7 +44,7 @@ export function UserMenu({ name }: { name?: string | null }) {
       {open && (
         <div className="me-list" role="menu">
           {items.map((i) => {
-            const on = path.startsWith(i.href);
+            const on = active(i.href);
             return (
               <Link key={i.href} href={i.href} role="menuitem" className={on ? 'on' : undefined}
                     aria-current={on ? 'page' : undefined}>

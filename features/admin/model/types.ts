@@ -69,12 +69,13 @@ export type EditionSummary = {
 
 /** A stage as the edition has it, beside the live edition's days (null when this is the live one). */
 export type EditionStage = {
-  code: string; nameEn: string; startDay: number; endDay: number;
+  code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number;
   liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
 };
 
 export type EditionTask = {
-  code: string; stageCode: string; kind: string; titleEn: string; offsetDay: number; windowDays: number;
+  code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
+  instructionsPa: string | null; requiresPhoto: boolean; offsetDay: number; windowDays: number;
   liveOffsetDay: number | null; liveWindowDays: number | null;
   sourceSectionId: string | null; sourcePage: string | null; note: string | null;
 };

@@ -1,6 +1,6 @@
 # Expert guide
 
-Experts answer farmers' photos, check farmers' tips, publish alerts, look at farmers' crops, and check the days of each crop's calendar. These pages show how, step by step.
+Experts answer farmers' photos, check farmers' tips, publish alerts, look at farmers' crops, check the days of each crop's calendar, and read what the PAU booklets say. These pages show how, step by step.
 
 ## Getting started {#expert-start}
 
@@ -12,11 +12,12 @@ Experts answer farmers' photos, check farmers' tips, publish alerts, look at far
 
 ### The menu {#expert-menu}
 
-The menu at the top has four items:
+The menu at the top has five items:
 
 - **Farmers**: the farmers, and the stages of their crops. Read only.
 - **Expert**: the Expert desk, for photos, tips, alerts, varieties and products.
 - **Manage crops**: the days of each crop's calendar, drafted from PAU booklets. You check and correct them, then publish.
+- **Knowledge base**: browse and search what the PAU booklets say. Read only.
 - **Products**: not ready yet.
 
 Press your name at the top right to open the user menu. It has **Help** (these guides) and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
@@ -70,7 +71,7 @@ Nothing reaches farmers until a draft is published.
 2. Read **Claude's summary**. It also says how many rows differ from the live edition and how many tasks give a booklet page.
 3. Compare the tables. **Live** shows the days farmers use now. **This edition** shows the new days. Rows that differ are marked.
 4. Read **Claude's note** on a row to see why Claude chose those days.
-5. Look at the **Page** of a task to see which booklet page its days came from.
+5. Look at the **Page** of a task to see which booklet page its days came from. Press it to read that part of the booklet in the **Knowledge base**.
 
 ### Check the stages {#admin-stages}
 
@@ -86,7 +87,7 @@ Nothing reaches farmers until a draft is published.
 
 ### Check the source page {#admin-source-page}
 
-A task's **Page** is the booklet page Claude took its days from. As an expert you see it as plain text, e.g. *p. 14*. Only admins get a link that opens the booklet's section in the knowledge base. If you want to read the original text, ask an admin to look at that page. If Claude gave no page, you will see a dash. Tasks without a page are the ones to check most carefully.
+A task's **Page** is the booklet page Claude took its days from, e.g. *p. 14*. When the page is known, you can press it to read that part of the booklet in the **Knowledge base**. On a draft, a small **Open section** link under the page does the same. The Knowledge base opens on that section, and you can read on with **←** and **→**. If Claude gave no page, you will see a dash, and there is nothing to open. Tasks without a page are the ones to check most carefully.
 
 If you change a task's days, change its page too if it is wrong.
 
@@ -114,6 +115,36 @@ You cannot publish a draft that is still being drafted or has failed.
 
 Only a draft can be discarded. Farmers are not affected, because nothing in a draft reaches them. A live or retired edition is kept, because crops are following its days.
 
+## Knowledge base {#expert-knowledge-base}
+
+### Browse what the booklets say {#admin-knowledge}
+
+Use **Knowledge base** to check what the PAU booklets say before you answer a farmer or correct an edition. It only reads; nothing you do here changes the booklets. Admins add the booklets.
+
+1. Press **Knowledge base** at the top.
+2. Each booklet is a tree of its headings, e.g. crop, then part, then topic. Next to the booklet's name you see how many sections and passages it has. Press a heading to open it, and a section to read its text as it was stored.
+3. To narrow the tree, choose a crop or type a few letters in **Find a heading**.
+4. To read on, press the **←** or **→** button under a section. Each names the section before or after it.
+
+Beside each heading and in the section's top line you see the pages it covers, e.g. *p. 12–14*. These are the page numbers printed in the booklet. If the pages show none, you see the PDF page instead, e.g. *PDF p. 3–4*.
+
+> If the page says "No sections yet", no booklet has been read yet; ask an admin. If it says the document library is not set up on this server, ask whoever looks after the server.
+
+### Search the knowledge base {#admin-kb-search}
+
+1. At the top of **Knowledge base**, type a question, e.g. *Which herbicide controls gulli danda in wheat?*
+2. Choose a crop, or leave it on **Any crop**, and press **Search**.
+3. You get the passages that answer the question, best first, with the booklet and page each came from. Press a heading to open that section.
+
+This is the search the farmers' chat uses, so you can see what the booklets give a farmer for the same question. Only booklets that an admin left **In search** are searched. Under each result a small line says how it was found:
+
+- **meaning** means the passage is about the same thing as your question. The number is its place in that list, and the figure in brackets is how close it is (nearer 1 is closer).
+- **words** means it contains your words. The number is its place in that list.
+
+A result found in only one of the two is still shown. If nothing is found you see "Nothing found for" and your question.
+
+> On **Manage crops**, the page of a task opens its section here. See **Check the source page**.
+
 ## Answering farmers {#expert-answering}
 
 ### Answer a waiting photo {#expert-queue}
@@ -124,6 +155,8 @@ Only a draft can be discarded. Farmers are not affected, because nothing in a dr
 4. To recommend a product, choose it under **Product**, and write how to use it in **Advice**.
 5. Add the **Source (e.g. PAU Package of Practices, page)** if you can.
 6. Press **Send answer**. The card leaves the queue.
+
+> To check what the PAU booklets say before you answer, use **Knowledge base**.
 
 > Once answered, a card cannot be answered again. If another expert answered it first, the app says so.
 
@@ -231,6 +264,12 @@ Only a draft can be discarded. Farmers are not affected, because nothing in a dr
 - **Restrictions** {#expert-restrictions}: when it must not be used, e.g. crop stage or waiting days.
 - **PAU-approved** {#expert-pau}: ticked if the PAU booklets approve it. Only these can be recommended.
 
+### Knowledge base {#expert-words-kb}
+
+- **Section** {#admin-section}: a piece of the booklet under one heading, such as one topic of one crop. A long section is cut into parts, shown as part 2, part 3 and so on. **not stored yet** beside a section means it is not saved yet.
+- **Passage** {#admin-passage}: a short piece of a section, saved so that it can be searched. A section is made of one or more passages.
+- **Meaning and words** {#admin-meaning-words}: the two ways a search finds a passage. By meaning finds passages about the same thing, even in different words. By words finds passages that contain your words. The best results are found by both.
+
 ### Editions {#expert-words-editions}
 
 - **Edition** {#admin-edition}: one season's days for one crop, from PAU's booklet: when each stage runs and when each task is due.
@@ -245,7 +284,7 @@ Only a draft can be discarded. Farmers are not affected, because nothing in a dr
 - **Stage** {#admin-stage}: a part of the crop's life, such as germination or tillering, with the days it runs from and to.
 - **Task** {#admin-task}: a job for the farmer, such as an irrigation or a spray, due on one day after sowing.
 - **Window** {#admin-window}: how many days after its due day a task can still be done. A task is due on day 21 with a window of 7: it can be done from day 21 to day 28.
-- **Source page** {#admin-page}: the booklet page that the days of a stage or task come from. Experts see it as plain text; admins can press it to read that section.
+- **Source page** {#admin-page}: the booklet page that the days of a stage or task come from. Press it to read that section in the **Knowledge base**. A dash means there is no page.
 - **Claude's note** {#admin-note}: Claude's reason for the days it chose, or a remark if it could not find them in the booklet. A note saying it was kept from the live edition means the booklet had no days for it, and the live edition's days were kept.
 - **Claude's summary** {#admin-summary}: a short overview of the draft written by Claude, with the count of rows that differ from the live edition.
 - **Live column** {#admin-live-column}: the days farmers use now, shown beside the draft's days so you can see what changed.
