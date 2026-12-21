@@ -78,7 +78,7 @@ const en = {
   sevInfo: 'Info', sevWarning: 'Warning', sevUrgent: 'Urgent', validFrom: 'From', validTo: 'Until',
   allDistricts: 'All districts', allCrops: 'All crops', noAlerts: 'No alerts.', publish: 'Publish',
   addVariety: 'Add a variety', varietyName: 'Name', duration: 'Duration (days)',
-  windowStart: 'Sowing from', windowEnd: 'Sowing until', noVarieties: 'No varieties yet.',
+  windowStart: 'Sowing from', windowEnd: 'Sowing until', month: 'Month', dayOfMonth: 'Day', noVarieties: 'No varieties yet.',
   addProduct: 'Add a product', productName: 'Name', activeIngredient: 'Active ingredient', category: 'Category',
   labelDose: 'Label dose', pauApproved: 'PAU-approved', restrictions: 'Restrictions', noProducts: 'No products yet.',
   approved: 'Approved', notApproved: 'Not approved',
@@ -161,7 +161,7 @@ const pa: Record<Key, string> = {
   sevInfo: 'ਜਾਣਕਾਰੀ', sevWarning: 'ਚੇਤਾਵਨੀ', sevUrgent: 'ਜ਼ਰੂਰੀ', validFrom: 'ਤੋਂ', validTo: 'ਤੱਕ',
   allDistricts: 'ਸਾਰੇ ਜ਼ਿਲ੍ਹੇ', allCrops: 'ਸਾਰੀਆਂ ਫ਼ਸਲਾਂ', noAlerts: 'ਕੋਈ ਚੇਤਾਵਨੀ ਨਹੀਂ।', publish: 'ਜਾਰੀ ਕਰੋ',
   addVariety: 'ਕਿਸਮ ਜੋੜੋ', varietyName: 'ਨਾਮ', duration: 'ਸਮਾਂ (ਦਿਨ)',
-  windowStart: 'ਬਿਜਾਈ ਤੋਂ', windowEnd: 'ਬਿਜਾਈ ਤੱਕ', noVarieties: 'ਅਜੇ ਕੋਈ ਕਿਸਮ ਨਹੀਂ।',
+  windowStart: 'ਬਿਜਾਈ ਤੋਂ', windowEnd: 'ਬਿਜਾਈ ਤੱਕ', month: 'ਮਹੀਨਾ', dayOfMonth: 'ਦਿਨ', noVarieties: 'ਅਜੇ ਕੋਈ ਕਿਸਮ ਨਹੀਂ।',
   addProduct: 'ਦਵਾਈ ਜੋੜੋ', productName: 'ਨਾਮ', activeIngredient: 'ਮੁੱਖ ਤੱਤ', category: 'ਸ਼੍ਰੇਣੀ',
   labelDose: 'ਲੇਬਲ ਮਾਤਰਾ', pauApproved: 'PAU ਪ੍ਰਵਾਨਿਤ', restrictions: 'ਪਾਬੰਦੀਆਂ', noProducts: 'ਅਜੇ ਕੋਈ ਦਵਾਈ ਨਹੀਂ।',
   approved: 'ਪ੍ਰਵਾਨਿਤ', notApproved: 'ਪ੍ਰਵਾਨਿਤ ਨਹੀਂ',
@@ -170,7 +170,7 @@ const pa: Record<Key, string> = {
 export type Lang = 'en' | 'pa';
 
 // Written out rather than taken from Intl: many browsers have no Punjabi month names and print "M12".
-const MONTHS: Record<Lang, string[]> = {
+export const MONTHS: Record<Lang, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   pa: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
 };

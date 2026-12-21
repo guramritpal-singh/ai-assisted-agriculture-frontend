@@ -2,7 +2,8 @@ import type { Stage } from '@/features/crop/model/types';
 
 export type Variety = {
   id: number; cropId: number; name: string; durationDays: number | null;
-  sowingWindowStart: string | null; sowingWindowEnd: string | null;
+  /** Sowing window as month-day, "10-25"; the variety's PAU edition says which season. */
+  sowingFrom: string | null; sowingTo: string | null;
 };
 
 export type Product = {

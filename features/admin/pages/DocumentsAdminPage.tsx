@@ -16,7 +16,7 @@ const busyStatuses: IngestJob['status'][] = ['queued', 'running'];
  * the first section not yet stored. English only, and not linked from the farmers' app.
  */
 export default function DocumentsAdminPage() {
-  return <AdminGate title="Document library"><Library /></AdminGate>;
+  return <AdminGate title="Uploads" intro="PAU booklets in the document library, and the jobs that read them."><Library /></AdminGate>;
 }
 
 function Library() {

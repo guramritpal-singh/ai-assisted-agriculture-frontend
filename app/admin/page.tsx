@@ -1,1 +1,1 @@
-export { default } from '@/features/admin/pages/DocumentsAdminPage';
+export { default } from '@/features/admin/pages/OverviewAdminPage';

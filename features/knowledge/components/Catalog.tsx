@@ -5,7 +5,7 @@ import { formBody } from '@/common/api/client';
 import { ChoiceSelect, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
-import { useI18n } from '@/common/i18n/i18n';
+import { MONTHS, useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
 import { addProduct, addVariety, productsPath, varietiesPath } from '../api/knowledgeApi';
@@ -13,14 +13,14 @@ import type { Product, Variety } from '../model/types';
 
 /** The varieties and products experts can choose from. */
 export function Catalog() {
-  const { t, pick, date } = useI18n();
+  const { t, pick, date, lang } = useI18n();
   const { label } = useChoices();
   const crops = useLoad<Crop[]>(cropsPath);
   const [cropCode, setCropCode] = useState<string>();
   const code = cropCode ?? crops.data?.[0]?.code;
   const varieties = useLoad<Variety[]>(code ? varietiesPath(code) : null);
   const products = useLoad<Product[]>(productsPath);
-  const varietyForm = useSubmit((form) => addVariety(code!, formBody(form)), (v, form) => {
+  const varietyForm = useSubmit((form) => addVariety(code!, withWindow(formBody(form))), (v, form) => {
     form.reset();
     varieties.setData([...(varieties.data ?? []), v].sort((a, b) => a.name.localeCompare(b.name)));
   });
@@ -48,7 +48,7 @@ export function Catalog() {
               <strong>{v.name}</strong>
               <span className="muted">
                 {v.durationDays && `${v.durationDays} d`}
-                {v.sowingWindowStart && ` · ${date(v.sowingWindowStart)} – ${date(v.sowingWindowEnd)}`}
+                {v.sowingFrom && v.sowingTo && ` · ${date(`2000-${v.sowingFrom}`)} – ${date(`2000-${v.sowingTo}`)}`}
               </span>
             </li>
           ))}
@@ -61,8 +61,12 @@ export function Catalog() {
               <input name="durationDays" type="number" min="1" step="1" />
             </Field>
             <span />
-            <Field label={t('windowStart')} hint={t('optional')}><input name="sowingWindowStart" type="date" /></Field>
-            <Field label={t('windowEnd')} hint={t('optional')}><input name="sowingWindowEnd" type="date" /></Field>
+            <Field label={t('windowStart')} hint={t('optional')} error={varietyForm.fields.sowingFrom}>
+              <MonthDay name="sowingFrom" months={MONTHS[lang]} />
+            </Field>
+            <Field label={t('windowEnd')} hint={t('optional')} error={varietyForm.fields.sowingTo}>
+              <MonthDay name="sowingTo" months={MONTHS[lang]} />
+            </Field>
           </div>
           <ErrorBox error={varietyForm.error} />
           <button className="btn" disabled={varietyForm.busy || !code}>{t('addVariety')}</button>
@@ -100,4 +104,34 @@ export function Catalog() {
       </section>
     </div>
   );
+}
+
+/** A day of the year without a year: the variety's PAU edition says which season. */
+function MonthDay({ name, months }: { name: string; months: string[] }) {
+  const { t } = useI18n();
+  return (
+    <div style={{ display: 'flex', gap: '.5rem' }}>
+      <select name={`${name}Month`} aria-label={t('month')} defaultValue="" style={{ flex: 2, minWidth: 0 }}>
+        <option value="" />
+        {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+      </select>
+      <select name={`${name}Day`} aria-label={t('dayOfMonth')} defaultValue="" style={{ flex: 1, minWidth: 0 }}>
+        <option value="" />
+        {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+      </select>
+    </div>
+  );
+}
+
+/** Turns the month and day pickers into the "MM-DD" the backend stores; a half-filled one is sent as it is, to be refused. */
+function withWindow(body: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(body)) if (!/(Month|Day)$/.test(k)) out[k] = v;
+  for (const end of ['sowingFrom', 'sowingTo']) {
+    const m = body[`${end}Month`];
+    const d = body[`${end}Day`];
+    if (m && d) out[end] = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    else if (m || d) out[end] = `${m ?? ''}-${d ?? ''}`;
+  }
+  return out;
 }

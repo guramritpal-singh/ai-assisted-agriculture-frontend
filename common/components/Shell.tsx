@@ -11,9 +11,42 @@ import { ChatWidget } from '@/features/chat/components/ChatWidget';
 import { UserMenu } from './UserMenu';
 
 export function Shell({ children }: { children: ReactNode }) {
-  // The admin pages stand apart from the farmers' app: no header, menu or footer, and nothing loaded for a farmer.
-  if (usePathname().startsWith('/admin')) return <main className="page admin">{children}</main>;
+  if (usePathname().startsWith('/admin')) return <AdminShell>{children}</AdminShell>;
   return <AppShell>{children}</AppShell>;
+}
+
+function Brand() {
+  const { t } = useI18n();
+  return (
+    <Link href="/" className="brand">
+      <span className="brand-mark" aria-hidden />
+      <span>
+        <strong>{t('appName')}</strong>
+        <small>{t('tagline')}</small>
+      </span>
+    </Link>
+  );
+}
+
+/**
+ * The admin pages keep the app's header and footer, but nothing of a farmer's: no farmer menu, profile or chat. The
+ * admin's own menu is the left pane of each admin page (AdminGate).
+ */
+function AdminShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <header className="top">
+        <Brand />
+        <span className="admin-badge">Admin</span>
+        <nav className="nav" aria-label="Main">
+          <Link href="/">Open the app</Link>
+        </nav>
+      </header>
+      <main className="page page-wide admin">{children}</main>
+      <footer className="foot foot-wide">{t('draftNotice')}</footer>
+    </>
+  );
 }
 
 function AppShell({ children }: { children: ReactNode }) {
@@ -44,13 +77,7 @@ function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="top">
-        <Link href="/" className="brand">
-          <span className="brand-mark" aria-hidden />
-          <span>
-            <strong>{t('appName')}</strong>
-            <small>{t('tagline')}</small>
-          </span>
-        </Link>
+        <Brand />
         <nav className="nav" aria-label="Main">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={l.active ? 'on' : undefined} aria-current={l.active ? 'page' : undefined}>

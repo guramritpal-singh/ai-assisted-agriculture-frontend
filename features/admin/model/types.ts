@@ -40,3 +40,36 @@ export type SearchHit = {
   pageFrom: number; pageTo: number; pageLabel: string | null; text: string;
   score: number; vectorRank: number | null; similarity: number | null; keywordRank: number | null;
 };
+
+/**
+ * One season's PAU Package of Practices for a crop. draftingState is running, ready or failed when Claude drafted it
+ * from a booklet; cropRecords is how many crop records follow its days.
+ */
+export type EditionSummary = {
+  id: number; cropCode: string; season: string; title: string | null;
+  status: 'draft' | 'live' | 'retired';
+  draftingState: 'running' | 'ready' | 'failed' | null; draftingError: string | null;
+  sourceDocId: string | null; createdAt: string; liveSince: string | null; cropRecords: number;
+};
+
+/** A stage as the edition has it, beside the live edition's days (null when this is the live one). */
+export type EditionStage = {
+  code: string; nameEn: string; startDay: number; endDay: number;
+  liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
+};
+
+export type EditionTask = {
+  code: string; stageCode: string; kind: string; titleEn: string; offsetDay: number; windowDays: number;
+  liveOffsetDay: number | null; liveWindowDays: number | null;
+  sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+};
+
+/** Sowing window as month-day, e.g. "10-25". */
+export type EditionVariety = { id: number; name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
+
+export type EditionDetail = {
+  edition: EditionSummary; summary: string | null; stages: EditionStage[]; tasks: EditionTask[];
+  varieties: EditionVariety[];
+  /** The live edition's season the days are compared with; null when this edition is the live one. */
+  comparedWith: string | null;
+};
