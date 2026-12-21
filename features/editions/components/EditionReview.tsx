@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/common/api/client';
 import type { EditionDetail, EditionStage, EditionSummary, EditionTask } from '@/features/admin/model/types';
 import {
   changeStage, changeTask, discardEdition, editionDetail, listEditions, publishEdition,
 } from '@/features/admin/api/adminApi';
 import { HelpTip } from '@/features/help/components/HelpTip';
+import { AddStageForm, AddTaskForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -51,7 +52,7 @@ function Editions({ basePath, knowledge, top }: {
                   <StatusBadge edition={e} />
                 </span>
                 <small className="muted">
-                  {e.title ?? 'No title'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
+                  {e.title ?? 'No title'}{e.status === 'draft' && e.draftingState === null && ' · Made by hand'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
                   {e.liveSince && e.status === 'live' && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
                 </small>
               </button>
@@ -113,6 +114,7 @@ function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: b
           <h2>{cap(e.cropCode)} · {e.season} <HelpTip id="admin-review" /></h2>
           <small className="muted">
             {e.title ?? 'No title'}
+            {e.status === 'draft' && e.draftingState === null && ' · Made by hand'}
             {detail.comparedWith && ` · compared with the live edition, ${detail.comparedWith}`}
           </small>
         </div>
@@ -145,6 +147,7 @@ function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: b
                 <tbody>{detail.stages.map((s) => <StageLine key={s.code} id={id} stage={s} editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} />)}</tbody>
               </table>
             </div>
+            {editable && <AddStageForm id={id} onSaved={setDetail} />}
           </section>
           <section className="stack">
             <h3>Tasks <small className="muted">· due day after sowing, and days allowed after it</small> <HelpTip id="admin-tasks" /></h3>
@@ -153,16 +156,27 @@ function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: b
                 <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window<HelpTip id="admin-window" /></th><th>Page<HelpTip id="admin-source-page" /></th><th>Claude&apos;s note<HelpTip id="admin-note" /></th></tr></thead>
                 <tbody>
                   {detail.tasks.map((t) => (
-                    <TaskLine key={t.code} id={id} task={t} stageName={stageNames.get(t.stageCode) ?? t.stageCode} docId={e.sourceDocId} knowledge={knowledge}
+                    <TaskLine key={t.code} id={id} task={t} stages={detail.stages} stageName={stageNames.get(t.stageCode) ?? t.stageCode} docId={e.sourceDocId} knowledge={knowledge}
                               editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} />
                   ))}
                 </tbody>
               </table>
             </div>
+            {editable && <AddTaskForm id={id} stages={detail.stages} onSaved={setDetail} />}
           </section>
           <section className="stack">
             <h3>Varieties <HelpTip id="admin-varieties" /></h3>
-            {detail.varieties.length === 0 ? <p className="muted">None listed for this edition.</p> : (
+            {editable ? (
+              <div className="table-wrap">
+                <table className="edition-table">
+                  <thead><tr><th>Variety</th><th>Days to maturity</th><th>Sowing window</th><th /></tr></thead>
+                  <tbody>
+                    {detail.varieties.map((v) => <VarietyEditRow key={`${v.id}-${v.name}-${v.durationDays}-${v.sowingFrom}-${v.sowingTo}`} id={id} variety={v} onSaved={setDetail} />)}
+                    <VarietyEditRow id={id} onSaved={setDetail} />
+                  </tbody>
+                </table>
+              </div>
+            ) : detail.varieties.length === 0 ? <p className="muted">None listed for this edition.</p> : (
               <div className="table-wrap">
                 <table className="edition-table">
                   <thead><tr><th>Variety</th><th>Days to maturity</th><th>Sowing window</th></tr></thead>
@@ -186,10 +200,12 @@ function StageLine({ id, stage: s, editable, compare, onSaved, onError }: LinePr
   const [end, setEnd] = useState(String(s.endDay));
   const dirty = start !== String(s.startDay) || end !== String(s.endDay);
   const differs = s.liveStartDay !== null && (s.startDay !== s.liveStartDay || s.endDay !== s.liveEndDay);
+  const [editing, setEditing] = useState(false);
   const save = () => changeStage(id, s.code, { startDay: Number(start), endDay: Number(end) }).then(onSaved).catch((e) => onError(message(e)));
   return (
+    <Fragment>
     <tr className={differs ? 'differs' : undefined}>
-      <td>{s.nameEn}</td>
+      <td>{s.nameEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}</td>
       {compare && <td className="muted live">{s.liveStartDay === null ? '—' : `${s.liveStartDay} to ${s.liveEndDay}`}</td>}
       <td>{editable ? (
         <span className="row nowrap">
@@ -201,20 +217,24 @@ function StageLine({ id, stage: s, editable, compare, onSaved, onError }: LinePr
       <td>{s.sourcePage ?? '—'}</td>
       <td className="note">{s.note}</td>
     </tr>
+    {editing && <tr><td colSpan={5}><StageEditForm id={id} stage={s} onSaved={(d) => { setEditing(false); onSaved(d); }} /></td></tr>}
+    </Fragment>
   );
 }
 
-function TaskLine({ id, task: t, stageName, docId, knowledge, editable, compare, onSaved, onError }: LineProps & { task: EditionTask; stageName: string; docId: string | null; knowledge: boolean }) {
+function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, compare, onSaved, onError }: LineProps & { task: EditionTask; stages: EditionStage[]; stageName: string; docId: string | null; knowledge: boolean }) {
   const [day, setDay] = useState(String(t.offsetDay));
   const [win, setWin] = useState(String(t.windowDays));
   const [page, setPage] = useState(t.sourcePage ?? '');
   const dirty = day !== String(t.offsetDay) || win !== String(t.windowDays) || page !== (t.sourcePage ?? '');
   const differs = t.liveOffsetDay !== null && (t.offsetDay !== t.liveOffsetDay || t.windowDays !== t.liveWindowDays);
+  const [editing, setEditing] = useState(false);
   const save = () => changeTask(id, t.code, { offsetDay: Number(day), windowDays: Number(win), sourcePage: page })
     .then(onSaved).catch((e) => onError(message(e)));
   return (
+    <Fragment>
     <tr className={differs ? 'differs' : undefined}>
-      <td>{t.titleEn}<small className="muted block">{stageName}</small></td>
+      <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small></td>
       {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} +${t.liveWindowDays}`}</td>}
       <td>{editable ? <input className="day" type="number" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Due day" /> : t.offsetDay}</td>
       <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days" /> : `+${t.windowDays}`}</td>
@@ -228,6 +248,8 @@ function TaskLine({ id, task: t, stageName, docId, knowledge, editable, compare,
       </td>
       <td className="note">{t.note}</td>
     </tr>
+    {editing && <tr><td colSpan={6}><TaskEditForm id={id} task={t} stages={stages} onSaved={(d) => { setEditing(false); onSaved(d); }} /></td></tr>}
+    </Fragment>
   );
 }
 

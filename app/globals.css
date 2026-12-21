@@ -412,3 +412,8 @@ a.list-item:hover { border-color: var(--green); }
 .users-reset { display: flex; gap: .4rem; align-items: center; }
 .users-reset input { width: 10rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.edition-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+.edition-edit { background: var(--paper); border-radius: 8px; padding: .8rem 1rem; }
+.edition-edit textarea { width: 100%; }
+.edition-table td.nowrap { white-space: nowrap; }

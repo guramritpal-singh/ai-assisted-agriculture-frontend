@@ -28,10 +28,32 @@ export const listEditions = () => admin<EditionSummary[]>('/editions');
 export const editionDetail = (id: number) => admin<EditionDetail>(`/editions/${id}`);
 export const draftEdition = (body: { cropCode: string; documentId: string; season: string; title: string }) =>
   admin<EditionDetail>('/editions/draft', json('POST', body));
-export const changeStage = (id: number, code: string, body: { startDay: number; endDay: number }) =>
+export const copyEdition = (body: { cropCode: string; season: string; title: string }) =>
+  admin<EditionDetail>('/editions/copy', json('POST', body));
+export type StageChange = { startDay: number; endDay: number; nameEn?: string; namePa?: string };
+export type NewStage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
+export type TaskChange = {
+  offsetDay: number; windowDays: number; sourcePage?: string; kind?: string; stageCode?: string; titleEn?: string;
+  titlePa?: string; instructionsMd?: string; instructionsPa?: string; requiresPhoto?: boolean;
+};
+export type NewTask = {
+  code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
+  instructionsPa: string | null; offsetDay: number; windowDays: number; requiresPhoto: boolean;
+};
+export type VarietyBody = { name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
+export const changeStage = (id: number, code: string, body: StageChange) =>
   admin<EditionDetail>(`/editions/${id}/stages/${code}`, json('PUT', body));
-export const changeTask = (id: number, code: string, body: { offsetDay: number; windowDays: number; sourcePage: string }) =>
+export const addStage = (id: number, body: NewStage) => admin<EditionDetail>(`/editions/${id}/stages`, json('POST', body));
+export const deleteStage = (id: number, code: string) => admin<EditionDetail>(`/editions/${id}/stages/${code}`, { method: 'DELETE' });
+export const changeTask = (id: number, code: string, body: TaskChange) =>
   admin<EditionDetail>(`/editions/${id}/tasks/${code}`, json('PUT', body));
+export const addTask = (id: number, body: NewTask) => admin<EditionDetail>(`/editions/${id}/tasks`, json('POST', body));
+export const deleteTask = (id: number, code: string) => admin<EditionDetail>(`/editions/${id}/tasks/${code}`, { method: 'DELETE' });
+export const addVariety = (id: number, body: VarietyBody) => admin<EditionDetail>(`/editions/${id}/varieties`, json('POST', body));
+export const changeVariety = (id: number, varietyId: number, body: VarietyBody) =>
+  admin<EditionDetail>(`/editions/${id}/varieties/${varietyId}`, json('PUT', body));
+export const deleteVariety = (id: number, varietyId: number) =>
+  admin<EditionDetail>(`/editions/${id}/varieties/${varietyId}`, { method: 'DELETE' });
 export const publishEdition = (id: number) => admin<EditionDetail>(`/editions/${id}/publish`, json('POST'));
 export const discardEdition = (id: number) => admin<void>(`/editions/${id}`, { method: 'DELETE' });
 
