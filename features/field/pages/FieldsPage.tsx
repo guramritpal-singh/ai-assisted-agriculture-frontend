@@ -2,19 +2,25 @@
 
 import Link from 'next/link';
 import { formBody } from '@/common/api/client';
+import { useState } from 'react';
 import { ChoiceSelect, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addPlot, plotsPath } from '../api/fieldApi';
 import type { Plot } from '../model/types';
+import { mePath } from '@/features/farmer/api/farmerApi';
+import type { FarmerProfile } from '@/features/farmer/model/types';
+import { LocationPicker } from '@/features/location/components/LocationPicker';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function FieldsPage() {
   const { t } = useI18n();
   const { label } = useChoices();
   const plots = useLoad<Plot[]>(plotsPath);
-  const add = useSubmit((form) => addPlot(formBody(form)), (plot, form) => {
+  const me = useLoad<FarmerProfile>(mePath);
+  const [villageId, setVillageId] = useState<number | null>(null);
+  const add = useSubmit((form) => addPlot({ ...formBody(form), ...(villageId ? { villageId } : {}) }), (plot, form) => {
     form.reset();
     plots.setData([...(plots.data ?? []), plot]);
   });
@@ -43,11 +49,11 @@ export default function FieldsPage() {
       <form className="card stack" onSubmit={add.onSubmit}>
         <h2>{t('addField')}</h2>
         <Field help="field-name" label={t('fieldName')} error={add.fields.name}><input name="name" required maxLength={200} /></Field>
+        {me.data !== undefined || me.error !== undefined ? (
+          <LocationPicker initialVillageId={me.data?.village?.id} error={add.fields.villageId}
+                          onChange={(id) => setVillageId(id)} />
+        ) : <Loading />}
         <div className="grid2">
-          <Field help="village" label={t('village')} hint={t('optional')}><input name="village" maxLength={100} /></Field>
-          <Field help="district" label={t('district')} hint={t('optional')} error={add.fields.district}>
-            <ChoiceSelect list="district" name="district" />
-          </Field>
           <Field help="area" label={t('area')} hint={t('optional')} error={add.fields.areaAcres}>
             <input name="areaAcres" type="number" min="0.01" step="0.01" inputMode="decimal" />
           </Field>

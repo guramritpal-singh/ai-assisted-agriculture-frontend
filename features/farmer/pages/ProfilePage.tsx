@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formBody } from '@/common/api/client';
-import { ChoiceSelect, useChoices } from '@/common/choices/choices';
+import { useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -14,10 +14,11 @@ import type { GuideStage } from '@/features/knowledge/model/types';
 import { mePath, updateMe } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
+import { tehsilName, villageName } from '@/features/location/model/format';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function ProfilePage() {
-  const { t, setLang } = useI18n();
+  const { t, setLang, lang } = useI18n();
   const { label } = useChoices();
   const me = useLoad<FarmerProfile>(mePath);
   const crops = useLoad<Crop[]>(cropsPath);
@@ -40,7 +41,7 @@ export default function ProfilePage() {
         <span className="avatar avatar-lg" aria-hidden>{initials(p?.name)}</span>
         <div>
           <h1>{p?.name ?? t('profileTitle')}<HelpTip id="profile" /></h1>
-          {p && <p className="muted">{[p.village, label('district', p.district)].filter(Boolean).join(', ')}</p>}
+          {p?.village && <p className="muted">{[villageName(p.village, lang === 'pa'), label('district', p.village.district)].filter(Boolean).join(', ')}</p>}
         </div>
       </div>
       {missing && <p className="notice">{t('noProfile')}</p>}
@@ -57,17 +58,20 @@ export default function ProfilePage() {
 
       {p && <form className="card stack" onSubmit={save.onSubmit} onChange={() => setSaved(false)} key={p.id}>
         <h2>{t('editProfile')}</h2>
-        <Field label={t('farmerName')} error={save.fields.name}>
-          <input name="name" required maxLength={200} defaultValue={p?.name} autoComplete="name" />
-        </Field>
+        <dl className="stack">
+          <div><dt className="muted">{t('farmerName')}</dt><dd><strong>{p.name}</strong></dd></div>
+          <div><dt className="muted">{t('fatherName')}</dt><dd><strong>{p.fatherName ?? '—'}</strong></dd></div>
+          <div>
+            <dt className="muted">{t('village')}<HelpTip id="village" /></dt>
+            <dd><strong>{p.village ? villageName(p.village, lang === 'pa') : '—'}</strong>
+              {p.village && <span className="muted"> · {t('tehsil')}: {tehsilName(p.village.tehsil, lang === 'pa')}
+                {' · '}{t('district')}: {label('district', p.village.district)}
+                {p.village.pinCode && <> · {t('pinCode')}: {p.village.pinCode}</>}</span>}</dd>
+          </div>
+        </dl>
+        <p className="muted">{t('askAdminToChange')}</p>
         <Field label={`${t('phone')} · ${t('optional')}`} error={save.fields.phone}>
           <input name="phone" type="tel" maxLength={30} defaultValue={p?.phone ?? ''} autoComplete="tel" />
-        </Field>
-        <Field help="village" label={t('village')} error={save.fields.village}>
-          <input name="village" maxLength={100} defaultValue={p?.village ?? ''} />
-        </Field>
-        <Field help="district" label={t('district')} error={save.fields.district}>
-          <ChoiceSelect list="district" name="district" defaultValue={p?.district} empty="—" />
         </Field>
         <Field label={t('language')}>
           <select name="language" defaultValue={p?.language ?? 'pa'}>

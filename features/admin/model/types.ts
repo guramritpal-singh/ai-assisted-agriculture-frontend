@@ -1,3 +1,5 @@
+import type { VillageDetail } from '@/features/location/model/types';
+
 /**
  * An uploaded PDF and the job reading it. The PDF is split into sectionCount sections, stored in order; pagesDone
  * pages are stored, and Resume carries on from pagesDone + 1.
@@ -13,10 +15,16 @@ export type IngestJob = {
 
 /** Someone who can sign in, as the admin's user list shows them. */
 export type AdminUser = {
-  id: number; username: string; name: string; role: 'farmer' | 'expert' | 'admin';
-  lastLoginAt: string | null; createdAt: string;
+  id: number; username: string; name: string; fatherName: string | null; role: 'farmer' | 'expert' | 'admin';
+  phone: string | null; village: VillageDetail | null; lastLoginAt: string | null; createdAt: string;
 };
-export type NewUser = { username: string; password: string; name: string; role: AdminUser['role'] };
+export type NewUser = {
+  username: string; password: string; name: string; role: AdminUser['role'];
+  fatherName?: string; villageId?: number; phone?: string;
+};
+export type UserChange = {
+  name: string; fatherName?: string; villageId?: number; phone?: string; role: AdminUser['role'];
+};
 
 export type AdminStatus = { documentLibrary: boolean };
 

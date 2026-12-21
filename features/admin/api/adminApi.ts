@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, AdminUser, NewUser, DocumentOutline, EditionDetail, EditionSummary, IngestJob, SearchHit, SectionText } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, UserChange, DocumentOutline, EditionDetail, EditionSummary, IngestJob, SearchHit, SectionText } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
@@ -41,5 +41,6 @@ export const discardEdition = (id: number) => admin<void>(`/editions/${id}`, { m
 
 export const listUsers = () => admin<AdminUser[]>('/users');
 export const createUser = (body: NewUser) => admin<AdminUser>('/users', json('POST', body));
+export const updateUser = (id: number, body: UserChange) => admin<AdminUser>(`/users/${id}`, json('PUT', body));
 export const resetPassword = (id: number, password: string) => admin<void>(`/users/${id}/password`, json('PUT', { password }));
 export const deleteUser = (id: number) => admin<void>(`/users/${id}`, { method: 'DELETE' });
