@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useI18n, type Lang } from '@/common/i18n/i18n';
-import type { Block, Guide } from '@/features/help/model/guide';
+import { GUIDE_NAMES, type Block, type Guide, type Guides } from '@/features/help/model/guide';
 import { Blocks } from '@/features/help/components/GuideText';
 import styles from '@/features/help/help.module.css';
 
@@ -12,9 +12,10 @@ type Entry = { title?: string; blocks: Block[] };
 // Each language's guide is loaded once per page load, when the first "?" is opened.
 const loading: Partial<Record<Lang, Promise<Map<string, Entry>>>> = {};
 
-function index(guide: Guide) {
+function index(guides: Guides) {
   const entries = new Map<string, Entry>();
-  for (const s of guide.sections) {
+  const all = GUIDE_NAMES.flatMap((name) => (guides[name] ? [guides[name] as Guide] : []));
+  for (const s of all.flatMap((g) => g.sections)) {
     for (const t of s.topics) {
       // A topic opens with its first block, so the box stays short; the Help page has the rest.
       entries.set(t.id, { title: t.title, blocks: t.blocks.slice(0, 1) });
@@ -30,14 +31,14 @@ function index(guide: Guide) {
 
 function load(lang: Lang) {
   loading[lang] ??= fetch(`/help/content/${lang}`)
-    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Guide>; })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Guides>; })
     .then(index)
     .catch((e) => { delete loading[lang]; throw e; });
   return loading[lang]!;
 }
 
 /**
- * A "?" that opens what a field or screen means, from the farmer guide, with a link to the whole topic.
+ * A "?" that opens what a field or screen means, from the help guides, with a link to the whole topic.
  * It stops its own clicks, so it can sit inside a label or a summary without focusing the input or folding the section.
  */
 export function HelpTip({ id }: { id: string }) {

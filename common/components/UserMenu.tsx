@@ -29,7 +29,7 @@ export function UserMenu({ name }: { name?: string | null }) {
   const items = account?.role === 'farmer'
     ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/help', label: t('navHelp') }]
     : [...(account?.role === 'admin' ? [{ href: '/admin/users', label: t('navUsers') }] : []),
-       { href: '/admin', label: t('navAdmin') }];
+       { href: '/admin', label: t('navAdmin') }, { href: '/help', label: t('navHelp') }];
   const here = items.some((i) => path.startsWith(i.href));
   return (
     <div className="me-menu" ref={box}>

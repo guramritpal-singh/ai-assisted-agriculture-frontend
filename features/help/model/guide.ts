@@ -14,6 +14,20 @@ export type Topic = { id: string; title: string; blocks: Block[] };
 export type Section = { id: string; title: string; topics: Topic[] };
 export type Guide = { title: string; intro: string; sections: Section[] };
 
+/** The guides, one per role, in the order the Help page shows them. Anchors are unique across all of them. */
+export const GUIDE_NAMES = ['farmer', 'expert', 'admin'] as const;
+export type GuideName = (typeof GUIDE_NAMES)[number];
+export type Guides = Partial<Record<GuideName, Guide>>;
+
+/** The guide that holds an anchor, if any. */
+export function guideOf(guides: Guides, id: string): GuideName | undefined {
+  return GUIDE_NAMES.find((name) => {
+    const g = guides[name];
+    return g?.sections.some((s) => s.id === id || s.topics.some((t) => t.id === id || t.blocks.some(
+      (b) => (b.kind === 'ol' || b.kind === 'ul') && b.items.some((i) => i.id === id))));
+  });
+}
+
 const ANCHOR = /\s*\{#([a-z0-9-]+)\}/;
 
 function heading(line: string, level: number) {
