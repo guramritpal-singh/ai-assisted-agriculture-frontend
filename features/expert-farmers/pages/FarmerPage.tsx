@@ -6,6 +6,7 @@ import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { HelpTip } from '@/features/help/components/HelpTip';
 import { cyclePath } from '@/features/crop/api/cropApi';
 import { TaskItem } from '@/features/crop/components/TaskItem';
 import { SeasonRuler } from '@/features/crop/components/SeasonRuler';
@@ -37,7 +38,7 @@ export default function FarmerPage({ params }: { params: Promise<{ id: string }>
     <div className="stack-lg">
       <div className="stack-sm">
         <Link href="/farmers" className="link">← {t('backToFarmers')}</Link>
-        <h1>{farmerLine(f.name, f.fatherName, null, t('sonOf'))}</h1>
+        <h1>{farmerLine(f.name, f.fatherName, null, t('sonOf'))} <HelpTip id="expert-farmers" /></h1>
         <p className="muted">{[placeLine(f.village, lang === 'pa'), f.phone].filter(Boolean).join(' · ')}</p>
       </div>
       <h2>{t('activeCrops')}</h2>

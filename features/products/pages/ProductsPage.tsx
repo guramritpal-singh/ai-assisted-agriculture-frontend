@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 /** The products this expert offers. A screen only for now: nothing is loaded or saved. */
 export default function ProductsPage() {
@@ -19,7 +20,7 @@ export default function ProductsPage() {
   return (
     <div className="stack-lg">
       <div className="stack">
-        <h1>{t('navProducts')}</h1>
+        <h1>{t('navProducts')} <HelpTip id="expert-products" /></h1>
         <p className="muted">{t('productsIntro')}</p>
       </div>
       <div className="card stack">

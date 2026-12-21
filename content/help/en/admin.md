@@ -1,26 +1,28 @@
 # Admin guide
 
-This guide is for the agriculture office. It shows how to add PAU booklets, check what they say, and prepare each season's days for the crop calendar that farmers see. The admin pages are in English only.
+This guide is for the agriculture office. It shows how to add PAU booklets, check what they say, and prepare each season's days for the crop calendar that farmers see. The admin pages are in English only. Checking and publishing those days is done on **Manage crops**, which is explained in the Expert guide.
 
 ## Getting started {#admin-getting-started}
 
 ### Who can open the admin section {#admin-access}
 
 1. Sign in with the username and password you were given.
-2. The admin section opens for people whose account is an **expert** or an **admin**. Farmers cannot open it.
-3. The **Users** page is for admins only. Experts do not see it in the left pane.
+2. The admin section opens for people whose account is an **admin**. Press **Admin** in the menu at the top, or **Users** or **Admin** in the user menu under your name.
+3. Experts cannot open it. An expert who tries sees "This part is for admins only" and a link to **Manage crops**. Farmers cannot open it either.
 
-> If a page says "This part is for experts and admins", your account is a farmer account. Ask an administrator to change it.
+> If you see "This part is for admins only" and should be an admin, ask another administrator to change your account on the **Users** page.
+
+As an admin you also have the menu items an expert has: **Farmers**, **Expert**, **Manage crops** and **Products**. You can read the Expert guide in the **Expert** tab of Help.
 
 ### The left pane {#admin-left-pane}
 
-The left pane lists the admin pages. The page you are on is highlighted.
+The left pane lists the admin pages in groups. The page you are on is highlighted.
 
 - **Overview**: what needs your attention.
-- **Uploads**: add PAU booklet PDFs and follow their reading.
-- **Knowledge base**: browse and search what the booklets say.
-- **PAU editions**: draft, review and publish each season's days.
-- **Users**: who can sign in (admins only).
+- **Uploads** (under **Booklets**): add PAU booklet PDFs and follow their reading.
+- **Knowledge base** (under **Booklets**): browse and search what the booklets say.
+- **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Manage crops**.
+- **Users** (under **People**): who can sign in.
 
 At the bottom you see whether the **Document library** is on, your name, and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
 
@@ -83,9 +85,9 @@ This search works like the one the chat uses, so you can see whether the booklet
 
 A result found in only one of the two is still shown.
 
-## PAU editions {#admin-editions}
+## PAU editions {#admin-pau-editions}
 
-Each season, PAU publishes new days for each crop: when each stage starts and ends, and when each task is due. An edition is one season's set of days for one crop. Farmers see the **live** edition.
+Each season, PAU publishes new days for each crop: when each stage starts and ends, and when each task is due. An edition is one season's set of days for one crop. Farmers see the **live** edition. Drafting an edition from a booklet is done here, and only admins can do it.
 
 ### Draft a new edition with Claude {#admin-draft}
 
@@ -98,65 +100,9 @@ Each season, PAU publishes new days for each crop: when each stage starts and en
 
 > The crop needs a live edition already. The draft starts as a copy of it, and Claude then puts in the days it finds in the booklet. Names and advice, including the Punjabi, are copied from the live edition unchanged.
 
-### While Claude is drafting {#admin-drafting}
+### Review, correct, publish or discard {#admin-after-draft}
 
-Claude reads the crop's sections of the booklet and proposes every stage's and task's days, with the page each comes from. This takes a few minutes. The edition shows **Claude drafting…** and the page updates by itself, so you can wait here or come back later.
-
-- When it finishes, the edition shows **To review**.
-- If it shows **Drafting failed**, the reason is shown. Discard that draft and draft again.
-- If the server was restarted while Claude was drafting, the draft stops. Discard it and draft again.
-
-Nothing reaches farmers until you publish.
-
-### Review a draft {#admin-review}
-
-1. Open **PAU editions** and press the draft in the list.
-2. Read **Claude's summary**. It also says how many rows differ from the live edition and how many tasks give a booklet page.
-3. Compare the tables. **Live** shows the days farmers use now. **This edition** shows the new days. Rows that differ are marked.
-4. Read **Claude's note** on a row to see why Claude chose those days.
-5. Open the page link to read the booklet text the days came from.
-
-### Check the stages {#admin-stages}
-
-**Stages** show when each stage runs, counted in days after sowing, e.g. *0 to 25*. To correct a stage, change the **From day** or the **To day** and press **Save** on that row. The stage must not end before it starts.
-
-### Check the tasks {#admin-tasks}
-
-**Tasks** show each task's due day (counted from sowing) and its window. The window is how many days after the due day the task can still be done. A task due on day 21 with a window of 7 can be done from day 21 to day 28.
-
-1. To correct a task, change its **Day**, its **Window**, or its **Page**.
-2. Press **Save** on that row.
-3. Only a draft can be corrected. A live or retired edition cannot be changed.
-
-### Check the source page {#admin-source-page}
-
-A task's **Page** is the booklet page Claude took its days from. Press it to open that section in the knowledge base and read the original text. If Claude gave no page, you will see a dash. Tasks without a page are the ones to check most carefully.
-
-If you change a task's days, change its page too if it is wrong.
-
-### Varieties {#admin-varieties}
-
-**Varieties** lists the varieties of the edition with their days to maturity and sowing window. Claude lists the varieties it finds in the booklet. They cannot be corrected on this page, so read them against the booklet.
-
-### Publish a draft {#admin-publish}
-
-1. Review the draft and correct any days.
-2. Press **Publish** and confirm.
-3. The draft becomes the live edition. The edition that was live until now becomes **Retired**.
-
-What publishing does for farmers:
-
-- Crops started **after** you publish use the new days, and so does the crop guide.
-- Crops already sown **keep the days of the edition they started with**. Their tasks do not move.
-
-You cannot publish a draft that is still being drafted or has failed.
-
-### Discard a draft {#admin-discard}
-
-1. Open the draft and press **Discard**, then confirm.
-2. The draft is deleted. This cannot be undone.
-
-Only a draft can be discarded. Farmers are not affected, because nothing in a draft reaches them. A live or retired edition is kept, because crops are following its days.
+The page below the form lists the editions, and you can open one there. Reviewing a draft, correcting a stage's or task's days, publishing and discarding work the same way here as on **Manage crops**, which you also have in the top menu. They are explained in the **Manage crops** section of the Expert guide: open **Help** and choose the **Expert** tab. The only difference is that admins can press a task's page to open that section of the booklet in the knowledge base.
 
 ## Overview {#admin-overview}
 
@@ -173,8 +119,8 @@ Open **Overview** for three cards. Press a card to go to its page.
 **Needs attention** lists what is waiting on you. Press an item to go to it. If it says "Nothing waiting on you", all is well. The list can show:
 
 - A booklet that stopped being read. Open it and press **Resume**.
-- A drafted edition waiting for your review.
-- A draft that failed. Discard it and draft again.
+- A drafted edition waiting for your review. Review it on **Manage crops**.
+- A draft that failed. Discard it on **Manage crops** and draft again.
 - A live edition that was not drafted from a PAU booklet. Draft a new one from a booklet so the days can be checked against the source.
 
 ## What the words mean {#admin-words}
@@ -191,26 +137,10 @@ Open **Overview** for three cards. Press a card to go to its page.
 - **Document library** {#admin-library}: where the booklets are kept on the server. When it is off, booklet pages show a notice and cannot be used.
 - **Meaning and words** {#admin-meaning-words}: the two ways a search finds a passage. By meaning finds passages about the same thing, even in different words. By words finds passages that contain your words. The best results are found by both.
 
-### Editions {#admin-words-editions}
+### Drafting an edition {#admin-words-editions}
 
 - **Crop** {#admin-crop}: the crop the edition is for. Each crop has its own editions.
 - **Booklet** {#admin-booklet}: the finished upload Claude reads to draft the edition. Only booklets with status done are listed.
 - **Season** {#admin-season}: the cropping season the edition is for, e.g. *Rabi 2025-26* or *Kharif 2026*. A crop cannot have two editions with the same season.
-- **Edition** {#admin-edition}: one season's days for one crop, from PAU's booklet: when each stage runs and when each task is due.
-- **Live** {#admin-live}: the edition farmers use now. A crop has one live edition.
-- **To review** {#admin-draft-status}: a draft that Claude finished. It reaches nobody until you publish it. You can correct its days and then publish or discard it.
-- **Retired** {#admin-retired}: an edition that was live before and was replaced. It is kept because crops sown under it still use its days.
-- **Claude drafting** {#admin-drafting-word}: Claude is still reading the booklet and writing the draft. Wait for it to finish.
-- **Drafting failed** {#admin-drafting-failed}: Claude could not finish the draft. The reason is shown. Discard it and draft again.
-- **Crop records** {#admin-crop-records}: the crops farmers have started. Each follows the edition it was started under, and the edition list shows how many follow each one.
-- **Live since** {#admin-live-since}: the date the edition became live.
-- **Days after sowing** {#admin-days-after-sowing}: every day in an edition is counted from the day the farmer sowed. Day 0 is the sowing day.
-- **Stage** {#admin-stage}: a part of the crop's life, such as germination or tillering, with the days it runs from and to.
-- **Task** {#admin-task}: a job for the farmer, such as an irrigation or a spray, due on one day after sowing.
-- **Window** {#admin-window}: how many days after its due day a task can still be done. A task is due on day 21 with a window of 7: it can be done from day 21 to day 28.
-- **Source page** {#admin-page}: the booklet page that the days of a stage or task come from. Press it to read that section.
-- **Claude's note** {#admin-note}: Claude's reason for the days it chose, or a remark if it could not find them in the booklet. A note saying it was kept from the live edition means the booklet had no days for it, and the live edition's days were kept.
-- **Claude's summary** {#admin-summary}: a short overview of the draft written by Claude, with the count of rows that differ from the live edition.
-- **Live column** {#admin-live-column}: the days farmers use now, shown beside the draft's days so you can see what changed.
-- **Days to maturity** {#admin-maturity}: how many days a variety takes from sowing to harvest.
-- **Sowing window** {#admin-sowing-window}: the dates between which a variety should be sown, shown as day and month.
+
+The other words on the editions pages (live, to review, retired, stage, task, window and the rest) are in the Expert guide, under **Editions**.

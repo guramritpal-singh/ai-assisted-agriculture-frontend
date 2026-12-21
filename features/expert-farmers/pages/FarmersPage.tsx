@@ -6,6 +6,7 @@ import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { HelpTip } from '@/features/help/components/HelpTip';
 import { farmerLine } from '@/features/location/model/format';
 import { farmersPath } from '../api/farmersApi';
 import { CropStage, placeLine, useCropName } from '../components/FarmerBits';
@@ -31,7 +32,7 @@ export default function FarmersPage() {
   return (
     <div className="stack-lg">
       <div className="stack">
-        <h1>{t('farmersTitle')}</h1>
+        <h1>{t('farmersTitle')} <HelpTip id="expert-farmers" /></h1>
         <p className="muted">{t('farmersIntro')}</p>
       </div>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchFarmers')} aria-label={t('searchFarmers')} />
