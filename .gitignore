@@ -5,5 +5,6 @@ out/
 next-env.d.ts
 *.log
 .env*
+!.env.example
 .idea/
 .vscode/
