@@ -1,0 +1,55 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/common/i18n/i18n';
+import { initials } from '@/features/farmer/model/initials';
+
+/** The farmer's name in the header, opening a menu with their profile and their fields. */
+export function UserMenu({ name }: { name?: string | null }) {
+  const { t } = useI18n();
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Close on navigation, on a click elsewhere, and on Escape.
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  const items = [
+    { href: '/profile', label: t('navProfile') },
+    { href: '/fields', label: t('navFields') },
+  ];
+  const here = items.some((i) => path.startsWith(i.href));
+  return (
+    <div className="me-menu" ref={box}>
+      <button type="button" className={`me${here || open ? ' on' : ''}`} title={t('profileTitle')}
+              aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="avatar" aria-hidden>{initials(name)}</span>
+        <span className="me-name">{name ?? t('profileTitle')}</span>
+        <span className="me-caret" aria-hidden>▾</span>
+      </button>
+      {open && (
+        <div className="me-list" role="menu">
+          {items.map((i) => {
+            const on = path.startsWith(i.href);
+            return (
+              <Link key={i.href} href={i.href} role="menuitem" className={on ? 'on' : undefined}
+                    aria-current={on ? 'page' : undefined}>
+                {i.label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
