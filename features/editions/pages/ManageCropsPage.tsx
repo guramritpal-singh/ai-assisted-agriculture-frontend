@@ -24,7 +24,7 @@ export default function ManageCropsPage() {
         <h1>{t('navManageCrops')}</h1>
         <p className="muted">{t('manageCropsIntro')}</p>
       </div>
-      <EditionReview basePath="/manage-crops" knowledge={account.role === 'admin'} />
+      <EditionReview basePath="/manage-crops" knowledge />
     </div>
   );
 }

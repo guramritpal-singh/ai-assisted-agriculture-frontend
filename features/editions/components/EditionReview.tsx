@@ -221,10 +221,10 @@ function TaskLine({ id, task: t, stageName, docId, knowledge, editable, compare,
       <td>{editable ? (
         <input className="page-no" value={page} onChange={(e) => setPage(e.target.value)} aria-label="Booklet page" maxLength={20} />
       ) : t.sourceSectionId && docId && knowledge ? (
-        <Link href={`/admin/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>p. {t.sourcePage}</Link>
+        <Link href={`/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>p. {t.sourcePage}</Link>
       ) : t.sourcePage ?? '—'}
         {editable && dirty && <button type="button" className="btn btn-small" onClick={save}>Save</button>}
-        {editable && !dirty && t.sourceSectionId && docId && knowledge && <Link className="block small" href={`/admin/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>Open section</Link>}
+        {editable && !dirty && t.sourceSectionId && docId && knowledge && <Link className="block small" href={`/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>Open section</Link>}
       </td>
       <td className="note">{t.note}</td>
     </tr>

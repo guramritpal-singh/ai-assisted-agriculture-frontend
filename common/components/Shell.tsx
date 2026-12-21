@@ -81,6 +81,7 @@ function AppShell({ children }: { children: ReactNode }) {
     { href: '/farmers', label: t('navFarmers'), active: on('/farmers') },
     { href: '/expert', label: t('navExpert'), active: on('/expert') },
     { href: '/manage-crops', label: t('navManageCrops'), active: on('/manage-crops') },
+    { href: '/knowledge', label: t('navKnowledgeBase'), active: on('/knowledge') },
     { href: '/products', label: t('navProducts'), active: on('/products') },
   ];
   const links = role === 'farmer'
@@ -111,7 +112,7 @@ function AppShell({ children }: { children: ReactNode }) {
         </button>
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
-      <main className={path === '/' || path.startsWith('/manage-crops') ? 'page page-wide' : 'page'}>{children}</main>
+      <main className={path === '/' || path.startsWith('/manage-crops') || path.startsWith('/knowledge') ? 'page page-wide' : 'page'}>{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
       {role === 'farmer' && <ChatWidget />}
     </>

@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, AdminUser, NewUser, UserChange, DocumentOutline, EditionDetail, EditionSummary, IngestJob, SearchHit, SectionText } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, IngestJob } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
@@ -19,11 +19,7 @@ export const pauseJob = (id: string) => admin<IngestJob>(`/documents/${id}/pause
 export const setSearchable = (id: string, searchable: boolean) => admin<IngestJob>(`/documents/${id}/searchable`, {
   method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ searchable }),
 });
-export const knowledgeOutline = () => admin<DocumentOutline[]>('/knowledge');
-export const sectionText = (id: string) => admin<SectionText>(`/knowledge/sections/${id}`);
-export const searchKnowledge = (question: string, crop: string, limit = 8) => admin<SearchHit[]>('/knowledge/search', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, crop: crop || null, limit }),
-});
+export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/knowledge-base/api/knowledgeBaseApi';
 
 const json = (method: string, body?: unknown): RequestInit => ({
   method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
