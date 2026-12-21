@@ -13,6 +13,7 @@ import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
 import type { Calendar, Crop } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function TodayPage() {
   const { t, pick } = useI18n();
@@ -43,7 +44,7 @@ export default function TodayPage() {
   return (
     <div className="stack-lg">
       <div className="row between">
-        <h1>{t('todayTitle')}</h1>
+        <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
         {cycles.data.length > 0 && <Link className="btn ghost" href="/crops/new">+ {t('startCrop')}</Link>}
       </div>
       {relevant.map((a) => (

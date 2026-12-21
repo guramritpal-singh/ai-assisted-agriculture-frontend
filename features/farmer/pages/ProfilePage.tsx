@@ -14,6 +14,7 @@ import type { GuideStage } from '@/features/knowledge/model/types';
 import { mePath, updateMe } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function ProfilePage() {
   const { t, setLang } = useI18n();
@@ -38,7 +39,7 @@ export default function ProfilePage() {
       <div className="profile-head">
         <span className="avatar avatar-lg" aria-hidden>{initials(p?.name)}</span>
         <div>
-          <h1>{p?.name ?? t('profileTitle')}</h1>
+          <h1>{p?.name ?? t('profileTitle')}<HelpTip id="profile" /></h1>
           {p && <p className="muted">{[p.village, label('district', p.district)].filter(Boolean).join(', ')}</p>}
         </div>
       </div>
@@ -62,10 +63,10 @@ export default function ProfilePage() {
         <Field label={`${t('phone')} · ${t('optional')}`} error={save.fields.phone}>
           <input name="phone" type="tel" maxLength={30} defaultValue={p?.phone ?? ''} autoComplete="tel" />
         </Field>
-        <Field label={t('village')} error={save.fields.village}>
+        <Field help="village" label={t('village')} error={save.fields.village}>
           <input name="village" maxLength={100} defaultValue={p?.village ?? ''} />
         </Field>
-        <Field label={t('district')} error={save.fields.district}>
+        <Field help="district" label={t('district')} error={save.fields.district}>
           <ChoiceSelect list="district" name="district" defaultValue={p?.district} empty="—" />
         </Field>
         <Field label={t('language')}>

@@ -13,6 +13,7 @@ import { mePath } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { editionPath, guidePath, shareTip } from '../api/knowledgeApi';
 import type { Edition, GuideStage } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function GuidePage() {
   const { t, pick, date } = useI18n();
@@ -77,7 +78,7 @@ export default function GuidePage() {
         </aside>
       )}
     <div className="stack-lg guide-main">
-      <h1>{t('guideTitle')}</h1>
+      <h1>{t('guideTitle')}<HelpTip id="guide" /></h1>
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!guide.data && !guide.error && <Loading />}
 

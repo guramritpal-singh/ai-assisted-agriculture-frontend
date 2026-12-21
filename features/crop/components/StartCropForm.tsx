@@ -72,22 +72,22 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
       )}
       {newField && (
         <div className="grid2">
-          <Field label={t('fieldName')} hint={t('fieldNameHint')} error={start.fields.name}>
+          <Field help="field-name" label={t('fieldName')} hint={t('fieldNameHint')} error={start.fields.name}>
             <input name="newFieldName" required maxLength={200} />
           </Field>
-          <Field label={t('village')} hint={t('optional')}><input name="newVillage" maxLength={100} /></Field>
-          <Field label={t('district')} hint={t('optional')} error={start.fields.district}>
+          <Field help="village" label={t('village')} hint={t('optional')}><input name="newVillage" maxLength={100} /></Field>
+          <Field help="district" label={t('district')} hint={t('optional')} error={start.fields.district}>
             <ChoiceSelect list="district" name="newDistrict" />
           </Field>
         </div>
       )}
       <div className="grid2">
-        <Field label={t('crop')} error={start.fields.cropCode}>
+        <Field help="crop-name" label={t('crop')} error={start.fields.cropCode}>
           <select name="cropCode" value={chosen ?? ''} onChange={(e) => setCropCode(e.target.value)} required>
             {crops.data?.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
           </select>
         </Field>
-        <Field label={t('variety')} hint={t('optional')}>
+        <Field help="variety" label={t('variety')} hint={t('optional')}>
           <select name="varietyId" defaultValue="" key={chosen}>
             <option value="">{t('chooseVariety')}</option>
             {varieties.data?.map((v) => (
@@ -95,19 +95,19 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
             ))}
           </select>
         </Field>
-        <Field label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
+        <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
           <input name="sowingDate" type="date" required defaultValue={todayInPunjab()} />
         </Field>
-        <Field label={t(terms.methodLabel)} hint={t('optional')} error={start.fields.sowingMethod}>
+        <Field help="sowing-method" label={t(terms.methodLabel)} hint={t('optional')} error={start.fields.sowingMethod}>
           <ChoiceSelect list="sowing_method" name="sowingMethod" cropCode={chosen} />
         </Field>
-        <Field label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
+        <Field help="seed-rate" label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
           <input name="seedRateKgAcre" type="number" min="0.1" step="0.1" inputMode="decimal" />
         </Field>
-        <Field label={t('previousCrop')} hint={t('optional')} error={start.fields.previousCrop}>
+        <Field help="previous-crop" label={t('previousCrop')} hint={t('optional')} error={start.fields.previousCrop}>
           <ChoiceSelect list="previous_crop" name="previousCrop" cropCode={chosen} />
         </Field>
-        <Field label={t('residueHandling')} hint={t('optional')} error={start.fields.residueHandling}>
+        <Field help="residue" label={t('residueHandling')} hint={t('optional')} error={start.fields.residueHandling}>
           <ChoiceSelect list="residue_handling" name="residueHandling" cropCode={chosen} />
         </Field>
       </div>

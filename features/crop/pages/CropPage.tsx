@@ -19,6 +19,7 @@ import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
 import { termsFor } from '../model/cropTerms';
 import type { Calendar, Crop, Task } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function CropPage({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ task?: string }>;
@@ -118,10 +119,10 @@ export default function CropPage({ params, searchParams }: {
 
           {!harvested && (
             <details className="card">
-              <summary><strong>{t(terms.correctDate)}</strong></summary>
+              <summary><strong>{t(terms.correctDate)}</strong><HelpTip id="correct-sowing" /></summary>
               <form className="stack" onSubmit={resow.onSubmit}>
                 <p className="muted">{t('changeSowingHelp')}</p>
-                <Field label={t(terms.dateLabel)} error={resow.fields.sowingDate}>
+                <Field help="sowing-date" label={t(terms.dateLabel)} error={resow.fields.sowingDate}>
                   <input name="sowingDate" type="date" required defaultValue={c.sowingDate} />
                 </Field>
                 <ErrorBox error={resow.error} />
@@ -131,24 +132,24 @@ export default function CropPage({ params, searchParams }: {
           )}
 
           <details className="card" open={harvested}>
-            <summary><strong>{t('harvestTitle')}</strong></summary>
+            <summary><strong>{t('harvestTitle')}</strong><HelpTip id="harvest" /></summary>
             <form className="stack" onSubmit={harvestForm.onSubmit} key={harvest.data?.harvestDate ?? 'new'}>
               <div className="grid2">
-                <Field label={t('harvestDate')} error={harvestForm.fields.harvestDate}>
+                <Field help="harvest-date" label={t('harvestDate')} error={harvestForm.fields.harvestDate}>
                   <input name="harvestDate" type="date" required max={todayInPunjab()} min={c.sowingDate}
                          defaultValue={harvest.data?.harvestDate ?? todayInPunjab()} />
                 </Field>
-                <Field label={t('yield')} hint={t('optional')} error={harvestForm.fields.yieldQtlAcre}>
+                <Field help="yield" label={t('yield')} hint={t('optional')} error={harvestForm.fields.yieldQtlAcre}>
                   <input name="yieldQtlAcre" type="number" min="0" step="0.1" inputMode="decimal" defaultValue={harvest.data?.yieldQtlAcre ?? ''} />
                 </Field>
-                <Field label={t('inputCost')} hint={t('optional')}>
+                <Field help="input-cost" label={t('inputCost')} hint={t('optional')}>
                   <input name="inputCost" type="number" min="0" step="1" inputMode="numeric" defaultValue={harvest.data?.inputCost ?? ''} />
                 </Field>
-                <Field label={t('salePrice')} hint={t('optional')}>
+                <Field help="sale-price" label={t('salePrice')} hint={t('optional')}>
                   <input name="salePrice" type="number" min="0" step="1" inputMode="numeric" defaultValue={harvest.data?.salePrice ?? ''} />
                 </Field>
               </div>
-              <Field label={t('problems')} hint={t('problemsHelp')}>
+              <Field help="problems" label={t('problems')} hint={t('problemsHelp')}>
                 <input name="problems" defaultValue={harvest.data?.problems.join(', ') ?? ''} />
               </Field>
               <Field label={t('notes')} hint={t('optional')}>

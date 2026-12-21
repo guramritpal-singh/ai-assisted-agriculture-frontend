@@ -1,0 +1,162 @@
+# Farmer guide
+
+Khet Saathi plans your crop's season from the day you sow, and tells you what to do and when. These pages show how to use it, step by step.
+
+## Getting started {#getting-started}
+
+### Sign in {#sign-in}
+
+1. Open Khet Saathi and enter the **username** and **password** you were given.
+2. Press **Sign in**. The app opens your crop guide.
+3. Forgot your password? Ask the person who set up your account to give you a new one.
+
+### Read the app in Punjabi or English {#language}
+
+- Press **ਪੰਜਾਬੀ** (or **English**) at the top of the screen. The app remembers your choice on this phone.
+
+### Check your profile {#profile}
+
+1. Press your name at the top, then **Profile**.
+2. Check your name, phone, village, district and language, and press **Save** if you change them.
+3. Your profile also lists your crops. If it says your profile is not set up, ask the administrator.
+
+## Your fields {#fields}
+
+### Add a field {#add-field}
+
+1. Press your name at the top, then **Fields**.
+2. Press **Add a field**.
+3. Give it a name you will recognise, e.g. *Canal field*, and fill in the district, village, area, soil type and irrigation.
+4. Press **Save**. You can also add a new field while starting a crop.
+
+### See what grew on a field {#field-history}
+
+- Open **Fields** and press a field. **Crops on this field** lists every crop recorded there, growing and harvested.
+
+## Your crop {#crop}
+
+### Start a crop {#start-crop}
+
+1. Open **Today** and press **Start a crop**.
+2. Choose **Which field**, or **+ A new field** to add one.
+3. Choose the **Crop** and the **Variety**. Not sure of the variety? Choose **Not sure / not listed**.
+4. Enter the **Sowing date**: the day the seed went into the ground. Every task is counted from this day.
+5. Fill in the sowing method, seed rate, previous crop and residue handling if you know them. They help experts advise you.
+6. Press **Save**. The app plans all the season's tasks.
+
+> Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
+
+### Correct the sowing date {#correct-sowing}
+
+1. Open the crop (from **Today**, press **Open crop**) and press **Correct the sowing date**.
+2. Enter the right date and press **Save**.
+3. Tasks still to do move with the new date. Tasks you already marked keep their dates.
+
+### Tell the app your crop's stage {#report-stage}
+
+1. Open **Crop guide** and move to the stage your crop has reached.
+2. Press **My crop has reached this stage**.
+3. Your crop now shows at that stage, from today.
+
+### Close the crop at harvest {#harvest}
+
+1. Open the crop and scroll to **Harvest**.
+2. Enter the **Harvest date** and, if you can, the yield, problems faced, input cost and sale price.
+3. Press **Save harvest and close crop**. The crop moves from *Growing* to *Harvested* and its tasks stop.
+
+## Daily work {#daily}
+
+### See what to do today {#today}
+
+Open **Today**. For each crop you see:
+
+- **Overdue**: its time has passed and it is not marked yet. Do it, or skip it, as soon as you can.
+- **Due now**: its time has started.
+- **Coming up**: the next tasks starting in the next two weeks.
+
+Nothing listed? Then nothing is due right now.
+
+### Mark a task done or skipped {#mark-task}
+
+1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
+2. Pressed the wrong button? Press **Undo**.
+3. Some tasks show **Source**: the PAU page the advice comes from.
+
+### Record what you see in the field {#record}
+
+1. Open the crop and scroll to **Record what you see**.
+2. Choose the task it is about, or **General**.
+3. Add a **Photo**, a **Note**, or both. Write what you see, e.g. *yellow stripes on lower leaves*. Some tasks show **How to take the photo**.
+4. Tick **Ask an expert to look at this** if you want advice.
+5. Press **Send**. It shows under **Records**, *Waiting for an expert* until an expert answers.
+
+### Use the expert's answer {#expert-answer}
+
+1. When an expert answers, your record shows what it is, the advice, and any product and dose.
+2. Later the app asks **Did you follow this advice?** and **Did it help?** Answer honestly: it tells experts which advice works for other farmers.
+
+## Advice {#advice}
+
+### Ask Khet Saathi {#chat}
+
+1. Press **Ask** at the bottom of the screen.
+2. Type a question about your crop, e.g. *Which herbicide for gulli danda in wheat?*
+3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**.
+4. Press **Earlier chats** to read old answers, or **New chat** to start again.
+
+> Answers are written by AI from the PAU booklets. Check doses on the product label, and record a photo for an expert when unsure. There is a limit on questions per day.
+
+### Read the crop guide {#guide}
+
+- **Crop guide** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
+- The days come from the PAU Package of Practices edition named under the guide.
+
+### Share a tip with other farmers {#share-tip}
+
+1. In **Crop guide**, open a stage and press **Share a tip**.
+2. Write **What you noticed** and **What you do about it**.
+3. Press **Send**. An expert checks every tip before other farmers see it.
+
+## What the words mean {#words}
+
+### Field {#words-field}
+
+- **Field name** {#field-name}: any name that tells you which field it is, e.g. *Canal field* or *Behind the tubewell*.
+- **District** {#district}: the Punjab district the field is in. Alerts are sent by district.
+- **Village** {#village}: the village the field is in or nearest to.
+- **Area (acres)** {#area}: the field's size in acres, e.g. *2.5*.
+- **Soil type** {#soil-type}: sandy, sandy loam, loam, clay loam or clay. Choose the nearest; leave it empty if you are not sure.
+- **Irrigation** {#irrigation}: where the field's water comes from: tubewell, canal, both, or rain only (rainfed).
+
+### Crop {#words-crop}
+
+- **Crop** {#crop-name}: what you are growing.
+- **Variety** {#variety}: the seed's name, e.g. *PBW 826*. Each variety has its own days to harvest, so the harvest date is better when you choose it. *Not sure / not listed* uses the usual days.
+- **Sowing date** {#sowing-date}: the day the seed went into the ground. It is day 0: every task's day counts from it.
+- **Sowing method** {#sowing-method}: how you sowed: seed drill, Happy Seeder, Super Seeder, Smart Seeder, zero till drill, or broadcast by hand.
+- **Seed rate (kg/acre)** {#seed-rate}: kilograms of seed per acre, e.g. *40*.
+- **Previous crop** {#previous-crop}: what grew on the field just before, e.g. paddy. It changes the advice on weeds, residue and fertiliser.
+- **Residue handling** {#residue}: what happened to the previous crop's straw: mulched with Happy Seeder, mixed into the soil, baled and removed, chopped and spread, burnt, or none.
+- **Growing / Harvested** {#crop-status}: *Growing* until you close the crop at harvest.
+
+### Tasks {#words-tasks}
+
+- **Day** {#task-day}: days after sowing. *Day 21* is three weeks after sowing; days before sowing show as *days before*.
+- **Window** {#task-window}: the dates between which the work should be done, e.g. *10 Nov – 14 Nov*.
+- **To do / Done / Skipped** {#task-status}: what you marked. *Overdue* means the window has passed and it is still *To do*.
+- **Stage** {#stage}: a part of the crop's life, e.g. tillering or grain filling, with its days.
+- **Source** {#source}: the PAU booklet and page the advice comes from.
+
+### Records and advice {#words-records}
+
+- **Note** {#note}: what you see, in your own words.
+- **Photo** {#photo}: a clear picture of the problem, close up, in daylight.
+- **Product** and **Dose** {#product}: the medicine or fertiliser the expert advises, and how much. Always check the label too.
+
+### Harvest {#words-harvest}
+
+- **Harvest date** {#harvest-date}: the day you cut the crop.
+- **Yield (quintal/acre)** {#yield}: grain per acre in quintals, e.g. *22*.
+- **Problems faced** {#problems}: anything that hurt the crop, separated with commas, e.g. *yellow rust, lodging*.
+- **Input cost (₹)** {#input-cost}: what you spent on seed, fertiliser, sprays and labour for this crop.
+- **Sale price (₹/quintal)** {#sale-price}: the price you got per quintal.

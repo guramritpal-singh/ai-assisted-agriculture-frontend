@@ -1,0 +1,83 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useI18n, type Lang } from '@/common/i18n/i18n';
+import type { Block, Guide } from '@/features/help/model/guide';
+import { Blocks } from '@/features/help/components/GuideText';
+import styles from '@/features/help/help.module.css';
+
+type Entry = { title?: string; blocks: Block[] };
+
+// Each language's guide is loaded once per page load, when the first "?" is opened.
+const loading: Partial<Record<Lang, Promise<Map<string, Entry>>>> = {};
+
+function index(guide: Guide) {
+  const entries = new Map<string, Entry>();
+  for (const s of guide.sections) {
+    for (const t of s.topics) {
+      // A topic opens with its first block, so the box stays short; the Help page has the rest.
+      entries.set(t.id, { title: t.title, blocks: t.blocks.slice(0, 1) });
+      for (const b of t.blocks) {
+        if (b.kind === 'ol' || b.kind === 'ul') {
+          for (const item of b.items) if (item.id) entries.set(item.id, { blocks: [{ kind: 'p', text: item.text }] });
+        }
+      }
+    }
+  }
+  return entries;
+}
+
+function load(lang: Lang) {
+  loading[lang] ??= fetch(`/help/content/${lang}`)
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Guide>; })
+    .then(index)
+    .catch((e) => { delete loading[lang]; throw e; });
+  return loading[lang]!;
+}
+
+/**
+ * A "?" that opens what a field or screen means, from the farmer guide, with a link to the whole topic.
+ * It stops its own clicks, so it can sit inside a label or a summary without focusing the input or folding the section.
+ */
+export function HelpTip({ id }: { id: string }) {
+  const { lang, t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [entry, setEntry] = useState<Entry | null>();
+  const box = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    setEntry(undefined);
+    load(lang).then((all) => { if (live) setEntry(all.get(id) ?? null); }).catch(() => { if (live) setEntry(null); });
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { live = false; document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [open, lang, id]);
+
+  const toggle = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); };
+  // Clicks inside the box must not reach a surrounding label or summary; its link still works.
+  const keep = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('a')) e.preventDefault(); e.stopPropagation(); };
+
+  return (
+    <span className={styles.tip} ref={box}>
+      <button type="button" className={styles.mark} onClick={toggle} aria-expanded={open} aria-label={t('helpWhat')}>?</button>
+      {open && (
+        <span className={styles.box} role="dialog" onClick={keep}>
+          {entry === undefined && <span className="muted">{t('loading')}</span>}
+          {entry === null && <span className="muted">{t('helpMissing')}</span>}
+          {entry && (
+            <>
+              {entry.title && <strong className={styles.boxTitle}>{entry.title}</strong>}
+              <Blocks blocks={entry.blocks} />
+            </>
+          )}
+          <Link href={`/help#${id}`} className={styles.more} onClick={() => setOpen(false)}>{t('helpMore')}</Link>
+        </span>
+      )}
+    </span>
+  );
+}
