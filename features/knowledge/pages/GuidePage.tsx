@@ -25,9 +25,11 @@ export default function GuidePage() {
   const code = cropCode ?? (meKnown ? me.data?.crops[0]?.cropCode ?? crops.data?.[0]?.code : undefined);
   const guide = useLoad<GuideStage[]>(code ? guidePath(code) : null);
   const [sent, setSent] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
   const tip = useSubmit((form) => shareTip({ ...formBody(form), cropCode: code }), (_, form) => {
     form.reset();
     setSent(true);
+    setTipOpen(false);
   });
   const crop = crops.data?.find((c) => c.code === code);
   const mine = me.data?.crops.find((c) => c.cropCode === code);
@@ -50,7 +52,9 @@ export default function GuidePage() {
   });
   const range = (s: GuideStage) => s.endDay < 0 ? t('daysBefore', { from: -s.startDay, to: -s.endDay }) : t('days', { from: s.startDay, to: s.endDay });
 
-  const chooseCrop = (next: string) => { setCropCode(next); setPicked(undefined); };
+  // A tip belongs to the stage on show, so moving to another stage or crop closes the form.
+  const showStage = (next?: string) => { setPicked(next); setTipOpen(false); setSent(false); };
+  const chooseCrop = (next: string) => { setCropCode(next); showStage(undefined); };
 
   return (
     <div className="guide-layout">
@@ -89,9 +93,9 @@ export default function GuidePage() {
             </div>
             <div className="row">
               <button type="button" className="btn ghost" disabled={index === 0}
-                      onClick={() => setPicked(stages[index - 1].code)}>‹ {t('prevStage')}</button>
+                      onClick={() => showStage(stages[index - 1].code)}>‹ {t('prevStage')}</button>
               <button type="button" className="btn ghost" disabled={index === stages.length - 1}
-                      onClick={() => setPicked(stages[index + 1].code)}>{t('nextStage')} ›</button>
+                      onClick={() => showStage(stages[index + 1].code)}>{t('nextStage')} ›</button>
             </div>
           </div>
 
@@ -127,34 +131,35 @@ export default function GuidePage() {
           )}
           <ErrorBox error={calendar.error} retry={calendar.reload} />
 
-          {mine && selected.code !== mine.stageCode && (
-            <form onSubmit={report.onSubmit} className="row">
-              <button className="btn" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
-              <button type="button" className="link" onClick={() => setPicked(undefined)}>{t('backToMyStage')}</button>
-              <ErrorBox error={report.error} />
+          <div className="row">
+            {mine && selected.code !== mine.stageCode && (
+              <form onSubmit={report.onSubmit} className="row">
+                <button className="btn" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
+                <button type="button" className="link" onClick={() => showStage(undefined)}>{t('backToMyStage')}</button>
+              </form>
+            )}
+            <button type="button" className="btn ghost" aria-expanded={tipOpen}
+                    onClick={() => { setTipOpen(!tipOpen); setSent(false); }}>{t('shareTip')}</button>
+          </div>
+          <ErrorBox error={report.error} />
+          {sent && <p className="ok" role="status">{t('tipSent')}</p>}
+          {tipOpen && (
+            <form className="tip-form stack" onSubmit={tip.onSubmit}>
+              <p className="muted">{t('shareTipHelp')}</p>
+              <input type="hidden" name="stageCode" value={selected.code} />
+              <Field label={t('tipSign')} error={tip.fields.sign}><textarea name="sign" rows={2} required maxLength={500} autoFocus /></Field>
+              <Field label={t('tipAdvice')} error={tip.fields.advice}><textarea name="advice" rows={2} required maxLength={1000} /></Field>
+              <ErrorBox error={tip.error} />
+              <div className="row">
+                <button className="btn" disabled={tip.busy}>{tip.busy ? t('saving') : t('sendRecord')}</button>
+                <button type="button" className="link" onClick={() => setTipOpen(false)}>{t('cancel')}</button>
+              </div>
             </form>
           )}
         </section>
       )}
 
       {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
-      <p className="notice">{t('draftNotice')}</p>
-      {guide.data && (
-        <form className="card stack" onSubmit={tip.onSubmit} onChange={() => setSent(false)}>
-          <h2>{t('shareTip')}</h2>
-          <p className="muted">{t('shareTipHelp')}</p>
-          <Field label={t('stage')}>
-            <select name="stageCode" required>
-              {guide.data.map((s) => <option key={s.code} value={s.code}>{pick(s.nameEn, s.namePa)}</option>)}
-            </select>
-          </Field>
-          <Field label={t('tipSign')} error={tip.fields.sign}><textarea name="sign" rows={2} required maxLength={500} /></Field>
-          <Field label={t('tipAdvice')} error={tip.fields.advice}><textarea name="advice" rows={2} required maxLength={1000} /></Field>
-          <ErrorBox error={tip.error} />
-          {sent && <p className="ok" role="status">{t('tipSent')}</p>}
-          <button className="btn" disabled={tip.busy}>{tip.busy ? t('saving') : t('sendRecord')}</button>
-        </form>
-      )}
     </div>
     </div>
   );
