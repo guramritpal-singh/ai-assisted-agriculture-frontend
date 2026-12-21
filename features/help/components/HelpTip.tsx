@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { useI18n, type Lang } from '@/common/i18n/i18n';
 import type { Block, Guide } from '@/features/help/model/guide';
 import { Blocks } from '@/features/help/components/GuideText';
@@ -45,6 +45,19 @@ export function HelpTip({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [entry, setEntry] = useState<Entry | null>();
   const box = useRef<HTMLSpanElement>(null);
+  const panel = useRef<HTMLSpanElement>(null);
+
+  // Keep the box on screen: a "?" near the right edge opens it leftwards.
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    el.style.left = '';
+    const r = el.getBoundingClientRect();
+    const room = document.documentElement.clientWidth - 8;
+    const shift = r.right > room ? r.right - room : r.left < 8 ? r.left - 8 : 0;
+    // Moved with left, not a transform: a transformed box still widens the page as if it had not moved.
+    if (shift) el.style.left = `${el.offsetLeft - shift}px`;
+  }, [open, entry]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +79,7 @@ export function HelpTip({ id }: { id: string }) {
     <span className={styles.tip} ref={box}>
       <button type="button" className={styles.mark} onClick={toggle} aria-expanded={open} aria-label={t('helpWhat')}>?</button>
       {open && (
-        <span className={styles.box} role="dialog" onClick={keep}>
+        <span className={styles.box} role="dialog" onClick={keep} ref={panel}>
           {entry === undefined && <span className="muted">{t('loading')}</span>}
           {entry === null && <span className="muted">{t('helpMissing')}</span>}
           {entry && (
