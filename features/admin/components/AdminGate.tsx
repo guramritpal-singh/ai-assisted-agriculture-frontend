@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import { ApiError } from '@/common/api/client';
+import { type ReactNode, useEffect, useState } from 'react';
+import { useAccount } from '@/features/account/components/AccountProvider';
 import type { AdminStatus } from '../model/types';
-import { adminStatus, adminToken, setAdminToken } from '../api/adminApi';
+import { adminStatus } from '../api/adminApi';
 
 type Item = { href: string; label: string; hint: string };
+type Group = { title?: string; adminOnly?: boolean; items: Item[] };
 
 /** The admin's operations, grouped as the left pane shows them. */
-const groups: { title?: string; items: Item[] }[] = [
+const groups: Group[] = [
   { items: [{ href: '/admin', label: 'Overview', hint: 'What needs attention' }] },
   {
     title: 'Booklets',
@@ -23,53 +24,49 @@ const groups: { title?: string; items: Item[] }[] = [
     title: 'Crop calendar',
     items: [{ href: '/admin/editions', label: 'PAU editions', hint: 'Draft, review and publish each season\'s days' }],
   },
+  { title: 'People', adminOnly: true, items: [{ href: '/admin/users', label: 'Users', hint: 'Who can sign in' }] },
 ];
 
 /**
- * The frame of every admin page: the left pane of operations, the page title, and the admin token sign-in. The page's
- * own content shows once signed in; a page that needs the document library (needsLibrary) also waits for it to be set
- * up on the server.
+ * The frame of every admin page: the left pane of operations and the page title. The page's own content shows to an
+ * expert or admin who is signed in (adminOnly: to an admin only); a page that needs the document library
+ * (needsLibrary) also waits for it to be set up on the server.
  */
-export function AdminGate({ title, intro, needsLibrary = true, children }: {
-  title: string; intro?: ReactNode; needsLibrary?: boolean; wide?: boolean; children: ReactNode;
+export function AdminGate({ title, intro, needsLibrary = true, adminOnly = false, children }: {
+  title: string; intro?: ReactNode; needsLibrary?: boolean; adminOnly?: boolean; wide?: boolean; children: ReactNode;
 }) {
   const path = usePathname();
+  const { account, loading, error, reload, signOut } = useAccount();
   const [status, setStatus] = useState<AdminStatus>();
-  const [signInError, setSignInError] = useState<string>();
-  const [checked, setChecked] = useState(false);
+  const staff = account?.role === 'expert' || account?.role === 'admin';
 
-  const signIn = useCallback(async (token: string) => {
-    setAdminToken(token);
-    try {
-      setStatus(await adminStatus());
-      setSignInError(undefined);
-    } catch (e) {
-      setAdminToken('');
-      setStatus(undefined);
-      setSignInError(e instanceof ApiError ? e.message : String(e));
-    }
-  }, []);
-
-  // A token kept from earlier in this tab signs in straight away.
   useEffect(() => {
-    const kept = adminToken();
-    (kept ? signIn(kept) : Promise.resolve()).finally(() => setChecked(true));
-  }, [signIn]);
+    if (staff) adminStatus().then(setStatus).catch(() => setStatus({ documentLibrary: false }));
+  }, [staff]);
 
-  if (!checked) return null;
-  if (!status) {
+  if (loading) return null;
+  if (!account) {
+    // A visitor who is not signed in is already being sent to the login page.
+    return error ? (
+      <div className="stack admin-page"><p className="error" role="alert">Cannot reach the server.</p>
+        <button type="button" className="btn" onClick={reload}>Try again</button></div>
+    ) : null;
+  }
+  if (!staff || (adminOnly && account.role !== 'admin')) {
     return (
-      <div className="stack-lg admin-page">
-        <h1>Admin</h1>
-        <SignIn onSignIn={signIn} error={signInError} />
+      <div className="stack admin-page">
+        <h1>{title}</h1>
+        <p className="notice">{adminOnly ? 'This part is for admins only.' : 'This part is for experts and admins.'}</p>
+        <Link href="/" className="link">Go home</Link>
       </div>
     );
   }
+  if (!status) return null;
   return (
     <div className="admin-shell">
       <aside className="admin-side" aria-label="Admin">
         <nav>
-          {groups.map((g, i) => (
+          {groups.filter((g) => !g.adminOnly || account.role === 'admin').map((g, i) => (
             <div key={g.title ?? i} className="admin-group">
               {g.title && <h2>{g.title}</h2>}
               {g.items.map((item) => {
@@ -87,7 +84,8 @@ export function AdminGate({ title, intro, needsLibrary = true, children }: {
         <div className="admin-side-foot">
           <span className={status.documentLibrary ? 'dot dot-ok' : 'dot dot-off'} aria-hidden />
           <span>{status.documentLibrary ? 'Document library on' : 'Document library off'}</span>
-          <button type="button" className="link" onClick={() => { setAdminToken(''); setStatus(undefined); }}>Sign out</button>
+          <span className="admin-who">{account.name}</span>
+          <button type="button" className="link" onClick={signOut}>Sign out</button>
         </div>
       </aside>
       <section className="admin-main admin-page stack-lg">
@@ -105,19 +103,5 @@ export function AdminGate({ title, intro, needsLibrary = true, children }: {
         )}
       </section>
     </div>
-  );
-}
-
-function SignIn({ onSignIn, error }: { onSignIn: (token: string) => void; error?: string }) {
-  const [token, setToken] = useState('');
-  return (
-    <form className="card stack admin-signin" onSubmit={(e) => { e.preventDefault(); onSignIn(token.trim()); }}>
-      <label className="field">
-        <span>Admin token</span>
-        <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" required autoFocus />
-      </label>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn">Sign in</button>
-    </form>
   );
 }

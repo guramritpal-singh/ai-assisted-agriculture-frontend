@@ -8,10 +8,13 @@ import { useI18n } from '@/common/i18n/i18n';
 import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { ChatWidget } from '@/features/chat/components/ChatWidget';
+import { useAccount } from '@/features/account/components/AccountProvider';
 import { UserMenu } from './UserMenu';
 
 export function Shell({ children }: { children: ReactNode }) {
-  if (usePathname().startsWith('/admin')) return <AdminShell>{children}</AdminShell>;
+  const path = usePathname();
+  if (path.startsWith('/login')) return <main className="page login-page">{children}</main>;
+  if (path.startsWith('/admin')) return <AdminShell>{children}</AdminShell>;
   return <AppShell>{children}</AppShell>;
 }
 
@@ -52,7 +55,10 @@ function AdminShell({ children }: { children: ReactNode }) {
 function AppShell({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const path = usePathname();
-  const me = useLoad<FarmerProfile>(mePath);
+  const { account, loading, error, reload: reloadAccount } = useAccount();
+  const role = account?.role;
+  // Only a farmer has a farmer profile; experts and admins have just their account.
+  const me = useLoad<FarmerProfile>(role === 'farmer' ? mePath : null);
   const { reload } = me;
   useEffect(() => {
     window.addEventListener(FARMER_CHANGED, reload);
@@ -60,20 +66,28 @@ function AppShell({ children }: { children: ReactNode }) {
   }, [reload]);
   // The language is kept in a cookie in this browser and in the farmer's profile. A browser that has not chosen one
   // yet (a new phone, cleared cookies) starts in the profile's language.
-  const profileLang = me.data?.language;
+  const profileLang = account?.language;
   useEffect(() => {
     if ((profileLang === 'en' || profileLang === 'pa') && !/(^|;\s*)lang=/.test(document.cookie)) setLang(profileLang);
   }, [profileLang, setLang]);
   const switchLanguage = () => {
     const next = lang === 'en' ? 'pa' : 'en';
     setLang(next);
-    if (me.data) saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
+    if (role === 'farmer') saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
   };
-  const links = [
-    { href: '/', label: t('navGuide'), active: path === '/' },
-    { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
-    { href: '/expert', label: t('navExpert'), active: path.startsWith('/expert') },
-  ];
+  const guide = { href: '/', label: t('navGuide'), active: path === '/' };
+  const links = role === 'farmer'
+    ? [guide, { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') }]
+    : [guide, { href: '/expert', label: t('navExpert'), active: path.startsWith('/expert') },
+        { href: '/admin', label: t('navAdmin'), active: false }];
+  if (!account) {
+    // Not signed in: the account provider is already sending the visitor to the login page.
+    if (error && !loading) {
+      return <main className="page login-page"><div className="stack"><p className="error" role="alert">{t('offline')}</p>
+        <button type="button" className="btn" onClick={reloadAccount}>{t('retry')}</button></div></main>;
+    }
+    return <main className="page login-page"><p className="muted" role="status">{t('loading')}</p></main>;
+  }
   return (
     <>
       <header className="top">
@@ -89,11 +103,11 @@ function AppShell({ children }: { children: ReactNode }) {
                 lang={lang === 'en' ? 'pa' : 'en'}>
           {t('switchLanguage')}
         </button>
-        <UserMenu name={me.data?.name} />
+        <UserMenu name={me.data?.name ?? account.name} />
       </header>
       <main className={path === '/' ? 'page page-wide' : 'page'}>{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
-      <ChatWidget />
+      {role === 'farmer' && <ChatWidget />}
     </>
   );
 }

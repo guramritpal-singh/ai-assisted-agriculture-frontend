@@ -1,15 +1,9 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, DocumentOutline, EditionDetail, EditionSummary, IngestJob, SearchHit, SectionText } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, DocumentOutline, EditionDetail, EditionSummary, IngestJob, SearchHit, SectionText } from '../model/types';
 
-// The admin token is typed in on the admin page and kept for this browser tab only. The backend checks it on every
-// /api/admin call (X-Admin-Token), on top of the API key the frontend's server adds.
-const TOKEN_KEY = 'adminToken';
-export const adminToken = () => sessionStorage.getItem(TOKEN_KEY) ?? '';
-export const setAdminToken = (token: string) =>
-  token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY);
-
+// The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
-  return api<T>('/admin' + path, { ...init, headers: { ...init.headers, 'X-Admin-Token': adminToken() } });
+  return api<T>('/admin' + path, init);
 }
 
 export const adminStatus = () => admin<AdminStatus>('/status');
@@ -44,3 +38,8 @@ export const changeTask = (id: number, code: string, body: { offsetDay: number; 
   admin<EditionDetail>(`/editions/${id}/tasks/${code}`, json('PUT', body));
 export const publishEdition = (id: number) => admin<EditionDetail>(`/editions/${id}/publish`, json('POST'));
 export const discardEdition = (id: number) => admin<void>(`/editions/${id}`, { method: 'DELETE' });
+
+export const listUsers = () => admin<AdminUser[]>('/users');
+export const createUser = (body: NewUser) => admin<AdminUser>('/users', json('POST', body));
+export const resetPassword = (id: number, password: string) => admin<void>(`/users/${id}/password`, json('PUT', { password }));
+export const deleteUser = (id: number) => admin<void>(`/users/${id}`, { method: 'DELETE' });

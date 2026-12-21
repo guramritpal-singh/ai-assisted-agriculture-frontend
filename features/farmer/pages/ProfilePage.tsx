@@ -11,7 +11,7 @@ import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
 import { guidePath } from '@/features/knowledge/api/knowledgeApi';
 import type { GuideStage } from '@/features/knowledge/model/types';
-import { createFarmer, mePath, updateMe } from '../api/farmerApi';
+import { mePath, updateMe } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
 
@@ -22,7 +22,7 @@ export default function ProfilePage() {
   const crops = useLoad<Crop[]>(cropsPath);
   const [saved, setSaved] = useState(false);
   const missing = me.error?.status === 404;
-  const save = useSubmit((form) => (missing ? createFarmer : updateMe)(formBody(form)), (profile) => {
+  const save = useSubmit((form) => updateMe(formBody(form)), (profile) => {
     if (profile.language === 'en' || profile.language === 'pa') setLang(profile.language);
     me.setData(profile);
     me.reload();
@@ -54,8 +54,8 @@ export default function ProfilePage() {
         </section>
       )}
 
-      <form className="card stack" onSubmit={save.onSubmit} onChange={() => setSaved(false)} key={p?.id ?? 'new'}>
-        <h2>{p ? t('editProfile') : t('profileTitle')}</h2>
+      {p && <form className="card stack" onSubmit={save.onSubmit} onChange={() => setSaved(false)} key={p.id}>
+        <h2>{t('editProfile')}</h2>
         <Field label={t('farmerName')} error={save.fields.name}>
           <input name="name" required maxLength={200} defaultValue={p?.name} autoComplete="name" />
         </Field>
@@ -77,7 +77,7 @@ export default function ProfilePage() {
         <ErrorBox error={save.error} />
         {saved && <p className="ok" role="status">{t('saved')}</p>}
         <button className="btn" disabled={save.busy}>{save.busy ? t('saving') : t('save')}</button>
-      </form>
+      </form>}
     </div>
   );
 }

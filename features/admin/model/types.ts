@@ -11,6 +11,13 @@ export type IngestJob = {
   searchable: boolean;
 };
 
+/** Someone who can sign in, as the admin's user list shows them. */
+export type AdminUser = {
+  id: number; username: string; name: string; role: 'farmer' | 'expert' | 'admin';
+  lastLoginAt: string | null; createdAt: string;
+};
+export type NewUser = { username: string; password: string; name: string; role: AdminUser['role'] };
+
 export type AdminStatus = { documentLibrary: boolean };
 
 /** A section of an uploaded PDF without its text: its place under the headings and the pages it covers. */

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useI18n } from '@/common/i18n/i18n';
+import { useAccount } from '@/features/account/components/AccountProvider';
 import { ReviewQueue } from '@/features/record/components/ReviewQueue';
 import { AlertDesk } from '../components/AlertDesk';
 import { Catalog } from '../components/Catalog';
@@ -11,8 +13,17 @@ type Tab = 'queue' | 'tips' | 'alerts' | 'catalog';
 
 export default function ExpertPage() {
   const { t } = useI18n();
+  const { account } = useAccount();
   const [tab, setTab] = useState<Tab>('queue');
   const tabs: [Tab, string][] = [['queue', t('tabQueue')], ['tips', t('tabTips')], ['alerts', t('tabAlerts')], ['catalog', t('tabCatalog')]];
+  if (account?.role === 'farmer') {
+    return (
+      <div className="stack">
+        <p className="notice">{t('notForYou')}</p>
+        <Link href="/" className="link">{t('goHome')}</Link>
+      </div>
+    );
+  }
   return (
     <div className="stack-lg">
       <h1>{t('expertTitle')}</h1>

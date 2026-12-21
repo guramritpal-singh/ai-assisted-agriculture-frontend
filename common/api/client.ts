@@ -7,6 +7,13 @@ export class ApiError extends Error {
   }
 }
 
+/** The session is gone (or never began): go to the login page, which brings the person back to this page afterwards. */
+export function toLogin() {
+  if (typeof window === 'undefined' || window.location.pathname.startsWith('/login')) return;
+  const here = window.location.pathname + window.location.search;
+  window.location.assign('/login?next=' + encodeURIComponent(here));
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -14,6 +21,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError('offline', 0);
   }
+  if (response.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/me')) toLogin();
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
     throw new ApiError(problem.detail ?? response.statusText, response.status, problem.errors ?? {});
