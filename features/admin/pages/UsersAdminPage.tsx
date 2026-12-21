@@ -14,8 +14,8 @@ const roles: AdminUser['role'][] = ['farmer', 'expert', 'admin'];
 /** Admin: who can sign in. Add a farmer, expert or admin, set a new password for someone, or remove them. */
 export default function UsersAdminPage() {
   return (
-    <AdminGate title="Users" needsLibrary={false} adminOnly
-               intro="Everyone who can sign in. Farmers see the farmers' app, experts the expert desk and admin pages, admins also this list.">
+    <AdminGate title="Users" needsLibrary={false}
+               intro="Everyone who can sign in. Farmers see the farmers' app, experts the expert desk and Manage crops, admins also this list.">
       <Users />
     </AdminGate>
   );

@@ -76,10 +76,16 @@ function AppShell({ children }: { children: ReactNode }) {
     if (role === 'farmer') saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
   };
   const guide = { href: '/', label: t('navGuide'), active: path === '/' };
+  const on = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
+  const staffLinks = [
+    { href: '/farmers', label: t('navFarmers'), active: on('/farmers') },
+    { href: '/expert', label: t('navExpert'), active: on('/expert') },
+    { href: '/manage-crops', label: t('navManageCrops'), active: on('/manage-crops') },
+    { href: '/products', label: t('navProducts'), active: on('/products') },
+  ];
   const links = role === 'farmer'
     ? [guide, { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') }]
-    : [guide, { href: '/expert', label: t('navExpert'), active: path.startsWith('/expert') },
-        { href: '/admin', label: t('navAdmin'), active: false }];
+    : role === 'admin' ? [...staffLinks, { href: '/admin', label: t('navAdmin'), active: false }] : staffLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {
@@ -105,7 +111,7 @@ function AppShell({ children }: { children: ReactNode }) {
         </button>
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
-      <main className={path === '/' ? 'page page-wide' : 'page'}>{children}</main>
+      <main className={path === '/' || path.startsWith('/manage-crops') ? 'page page-wide' : 'page'}>{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
       {role === 'farmer' && <ChatWidget />}
     </>

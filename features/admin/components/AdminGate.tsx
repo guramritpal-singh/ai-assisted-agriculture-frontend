@@ -8,7 +8,7 @@ import type { AdminStatus } from '../model/types';
 import { adminStatus } from '../api/adminApi';
 
 type Item = { href: string; label: string; hint: string };
-type Group = { title?: string; adminOnly?: boolean; items: Item[] };
+type Group = { title?: string; items: Item[] };
 
 /** The admin's operations, grouped as the left pane shows them. */
 const groups: Group[] = [
@@ -24,21 +24,21 @@ const groups: Group[] = [
     title: 'Crop calendar',
     items: [{ href: '/admin/editions', label: 'PAU editions', hint: 'Draft, review and publish each season\'s days' }],
   },
-  { title: 'People', adminOnly: true, items: [{ href: '/admin/users', label: 'Users', hint: 'Who can sign in' }] },
+  { title: 'People', items: [{ href: '/admin/users', label: 'Users', hint: 'Who can sign in' }] },
 ];
 
 /**
- * The frame of every admin page: the left pane of operations and the page title. The page's own content shows to an
- * expert or admin who is signed in (adminOnly: to an admin only); a page that needs the document library
- * (needsLibrary) also waits for it to be set up on the server.
+ * The frame of every admin page: the left pane of operations and the page title. The whole admin section is for admins
+ * only (experts review the crop editions under Manage crops); a page that needs the document library (needsLibrary)
+ * also waits for it to be set up on the server.
  */
-export function AdminGate({ title, intro, needsLibrary = true, adminOnly = false, children }: {
-  title: string; intro?: ReactNode; needsLibrary?: boolean; adminOnly?: boolean; wide?: boolean; children: ReactNode;
+export function AdminGate({ title, intro, needsLibrary = true, children }: {
+  title: string; intro?: ReactNode; needsLibrary?: boolean; wide?: boolean; children: ReactNode;
 }) {
   const path = usePathname();
   const { account, loading, error, reload, signOut } = useAccount();
   const [status, setStatus] = useState<AdminStatus>();
-  const staff = account?.role === 'expert' || account?.role === 'admin';
+  const staff = account?.role === 'admin';
 
   useEffect(() => {
     if (staff) adminStatus().then(setStatus).catch(() => setStatus({ documentLibrary: false }));
@@ -52,12 +52,14 @@ export function AdminGate({ title, intro, needsLibrary = true, adminOnly = false
         <button type="button" className="btn" onClick={reload}>Try again</button></div>
     ) : null;
   }
-  if (!staff || (adminOnly && account.role !== 'admin')) {
+  if (!staff) {
     return (
       <div className="stack admin-page">
         <h1>{title}</h1>
-        <p className="notice">{adminOnly ? 'This part is for admins only.' : 'This part is for experts and admins.'}</p>
-        <Link href="/" className="link">Go home</Link>
+        <p className="notice">This part is for admins only.</p>
+        {account.role === 'expert'
+          ? <Link href="/manage-crops" className="link">Go to Manage crops</Link>
+          : <Link href="/" className="link">Go home</Link>}
       </div>
     );
   }
@@ -66,7 +68,7 @@ export function AdminGate({ title, intro, needsLibrary = true, adminOnly = false
     <div className="admin-shell">
       <aside className="admin-side" aria-label="Admin">
         <nav>
-          {groups.filter((g) => !g.adminOnly || account.role === 'admin').map((g, i) => (
+          {groups.map((g, i) => (
             <div key={g.title ?? i} className="admin-group">
               {g.title && <h2>{g.title}</h2>}
               {g.items.map((item) => {
