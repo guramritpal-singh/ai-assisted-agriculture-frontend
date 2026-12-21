@@ -19,7 +19,8 @@ before `npm run dev`, or before `npm run build` for a production build: the addr
 
 | Page | For | What it does |
 |---|---|---|
-| `/` Crop guide (home) | Farmer | Each crop's stages and work; share a tip for experts to check. `/guide` redirects here |
+| `/` Crop guide (home) | Farmer | One tile per stage; opens on the stage the farmer's crop is at, where they can report the next stage. Share a tip for experts to check. `/guide` redirects here |
+| `/profile` | Farmer | Name, village, district, language; the crops they grow and the stage each is at. Their name shows at the top right |
 | `/today` | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
 | `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |

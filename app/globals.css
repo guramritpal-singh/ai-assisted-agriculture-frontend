@@ -44,12 +44,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a { color: #fff; text-decoration: none; padding: .5rem .85rem; border-radius: 999px; opacity: .85; }
 .nav a.on { background: rgba(255, 255, 255, .16); opacity: 1; font-weight: 600; }
 .lang { background: transparent; border: 1px solid rgba(255, 255, 255, .5); color: #fff; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+.me { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; padding: .2rem .7rem .2rem .2rem;
+  border-radius: 999px; border: 1px solid transparent; }
+.me:hover, .me.on { border-color: rgba(255, 255, 255, .5); }
+.me-name { font-weight: 600; white-space: nowrap; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: .8rem;
+  font-weight: 700; background: var(--sarson, #d3b24c); color: var(--green); }
+.avatar-lg { width: 64px; height: 64px; font-size: 1.4rem; }
+.profile-head { display: flex; align-items: center; gap: 1rem; }
+.profile-head h1 { margin: 0; }
+.profile-head p { margin: .2rem 0 0; }
 .page { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 .foot { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--muted); font-size: .85rem; }
 
 @media (max-width: 720px) {
   .top { padding: .55rem 1rem; }
   .brand small { display: none; }
+  .me-name { display: none; }
+  .me { padding: .2rem; }
+  .stage-tiles { grid-template-columns: repeat(2, 1fr); }
   .nav { position: fixed; bottom: 0; left: 0; right: 0; justify-content: space-around; background: var(--green);
          padding: .35rem .25rem calc(.35rem + env(safe-area-inset-bottom)); box-shadow: 0 -2px 10px rgba(0,0,0,.15); }
   .nav a { flex: 1; text-align: center; padding: .6rem .25rem; font-size: .9rem; }
@@ -176,10 +189,25 @@ a.list-item:hover { border-color: var(--green); }
 .alert-warning { border-left-color: var(--sarson); background: var(--sarson-soft); }
 .alert-urgent { border-left-color: var(--red); background: var(--red-soft); }
 
-.guide { position: relative; display: flex; flex-direction: column; gap: 1.25rem; padding-left: 1.6rem; }
-.guide::before { content: ''; position: absolute; left: .45rem; top: .5rem; bottom: .5rem; width: 3px; background: var(--line); border-radius: 2px; }
-.guide > li { position: relative; display: flex; flex-direction: column; gap: .6rem; }
-.guide > li::before { content: ''; position: absolute; left: -1.6rem; top: .2rem; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--dot); border: 3px solid var(--paper); }
-.guide-head { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+/* One tile per stage; the farmer's current stage is marked and opens below. */
+.stage-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.stage-tile { width: 100%; height: 100%; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .2rem;
+  background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--dot); border-radius: 12px; padding: .7rem .8rem; }
+.stage-tile:hover { border-color: var(--green); border-top-color: var(--dot); }
+.stage-tile[aria-pressed="true"] { outline: 3px solid var(--green); outline-offset: 1px; }
+.stage-tile strong { font-size: 1rem; line-height: 1.25; }
+.tile-step { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700;
+  background: var(--dot); color: #fff; margin-bottom: .2rem; }
+.tile-days { color: var(--muted); font-size: .85rem; }
+.tile-foot { margin-top: auto; padding-top: .35rem; font-size: .8rem; color: var(--muted); }
+.stage-tile.past { background: var(--paper); }
+.stage-tile.past strong { color: var(--muted); }
+.stage-tile.now { background: var(--green-soft); border-color: var(--green); border-top-color: var(--dot); }
+.stage-tile.now .tile-foot { color: var(--green); font-weight: 700; }
+.stage-panel { border-top: 6px solid var(--dot); }
+.stage-panel.now { background: linear-gradient(var(--green-soft), #fff 140px); }
+.stage-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.stage-panel-head h2 { margin: 0; }
+.here { margin: 0; color: var(--green); font-weight: 600; max-width: 26rem; }
 .guide-task { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .7rem .85rem; display: flex; flex-direction: column; gap: .35rem; }

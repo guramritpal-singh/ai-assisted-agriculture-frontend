@@ -12,6 +12,8 @@ export type Task = {
 export type Calendar = {
   cycleId: string; plotId: string; cropCode: string; sowingDate: string; expectedHarvest: string | null;
   status: string; daysAfterSowing: number; currentStage: Stage | null; tasks: Task[];
+  /** The stage the farmer last reported, which can differ from the one the sowing date suggests. */
+  reportedStage: Stage | null; reportedStageSince: string | null;
 };
 
 export type CropCycle = {

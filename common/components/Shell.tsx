@@ -2,12 +2,22 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
+import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { FARMER_CHANGED, mePath } from '@/features/farmer/api/farmerApi';
+import { initials } from '@/features/farmer/model/initials';
+import type { FarmerProfile } from '@/features/farmer/model/types';
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const path = usePathname();
+  const me = useLoad<FarmerProfile>(mePath);
+  const { reload } = me;
+  useEffect(() => {
+    window.addEventListener(FARMER_CHANGED, reload);
+    return () => window.removeEventListener(FARMER_CHANGED, reload);
+  }, [reload]);
   const links = [
     { href: '/', label: t('navGuide'), active: path === '/' },
     { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
@@ -35,6 +45,10 @@ export function Shell({ children }: { children: ReactNode }) {
                 lang={lang === 'en' ? 'pa' : 'en'}>
           {t('switchLanguage')}
         </button>
+        <Link href="/profile" className={`me${path.startsWith('/profile') ? ' on' : ''}`} title={t('profileTitle')}>
+          <span className="avatar" aria-hidden>{initials(me.data?.name)}</span>
+          <span className="me-name">{me.data?.name ?? t('profileTitle')}</span>
+        </Link>
       </header>
       <main className="page">{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
