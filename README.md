@@ -12,8 +12,15 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3003. To point at a backend elsewhere, set `BACKEND_URL` (default `http://localhost:8100`)
-before `npm run dev`, or before `npm run build` for a production build: the address is fixed at build time.
+Open http://localhost:3003. The app's server passes `/api/*` on to the backend (`proxy.ts`), set by two
+environment variables, read at run time:
+
+| Variable | Default | What it is |
+|---|---|---|
+| `BACKEND_URL` | `http://localhost:8100` | The Spring Boot backend |
+| `BACKEND_API_KEY` | none | The backend's API key (its `AGRI_API_KEY`), sent as `X-API-Key`. Never sent to browsers |
+
+For local development, put them in `.env.local` (ignored by git). Leave the key out if the backend has none.
 
 ## Screens
 

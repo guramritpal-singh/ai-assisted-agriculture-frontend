@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 
-// The browser talks only to this app; /api/* is passed on to the Spring Boot backend, so it needs no CORS setup.
-const backend = process.env.BACKEND_URL ?? 'http://localhost:8100';
+// /api/* is passed on to the Spring Boot backend by proxy.ts, which also adds the backend's API key.
 
 const nextConfig = {
   poweredByHeader: false,
@@ -9,9 +8,6 @@ const nextConfig = {
   // The crop guide moved to the home page; old links to /guide still land on it.
   async redirects() {
     return [{ source: '/guide', destination: '/', permanent: false }];
-  },
-  async rewrites() {
-    return [{ source: '/api/:path*', destination: `${backend}/api/:path*` }];
   },
   async headers() {
     return [{
