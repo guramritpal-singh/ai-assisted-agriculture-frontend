@@ -6,6 +6,7 @@ import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addPlot, plotsPath } from '../api/fieldApi';
+import { PUNJAB_DISTRICTS } from '../model/districts';
 import type { Plot } from '../model/types';
 
 export default function FieldsPage() {
@@ -60,10 +61,7 @@ export default function FieldsPage() {
           </Field>
         </div>
         <datalist id="districts">
-          {['Amritsar', 'Barnala', 'Bathinda', 'Faridkot', 'Fatehgarh Sahib', 'Fazilka', 'Ferozepur', 'Gurdaspur',
-            'Hoshiarpur', 'Jalandhar', 'Kapurthala', 'Ludhiana', 'Malerkotla', 'Mansa', 'Moga', 'Pathankot', 'Patiala',
-            'Rupnagar', 'Sahibzada Ajit Singh Nagar', 'Sangrur', 'Shaheed Bhagat Singh Nagar', 'Sri Muktsar Sahib',
-            'Tarn Taran'].map((d) => <option key={d} value={d} />)}
+          {PUNJAB_DISTRICTS.map((d) => <option key={d} value={d} />)}
         </datalist>
         <ErrorBox error={add.error} />
         <button className="btn" disabled={add.busy}>{add.busy ? t('saving') : t('addField')}</button>

@@ -42,7 +42,10 @@ export default function TodayPage() {
 
   return (
     <div className="stack-lg">
-      <h1>{t('todayTitle')}</h1>
+      <div className="row between">
+        <h1>{t('todayTitle')}</h1>
+        {cycles.data.length > 0 && <Link className="btn ghost" href="/crops/new">+ {t('startCrop')}</Link>}
+      </div>
       {relevant.map((a) => (
         <aside key={a.id} className={`alert alert-${a.severity}`}>
           <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
@@ -52,7 +55,7 @@ export default function TodayPage() {
       {cycles.data.length === 0 && (
         <div className="card empty">
           <p>{t('noCrops')}</p>
-          <Link className="btn" href="/fields">{t('addFirstField')}</Link>
+          <Link className="btn" href="/crops/new">{t('startCrop')}</Link>
         </div>
       )}
       {cycles.data.map((c) => {
