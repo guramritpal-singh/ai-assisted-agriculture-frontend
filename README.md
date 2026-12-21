@@ -22,6 +22,20 @@ environment variables, read at run time:
 
 For local development, put them in `.env.local` (ignored by git). Leave the key out if the backend has none.
 
+A production build: `npm run build`, then `npm start`, which listens on `PORT` (3000 when it is not set).
+
+## Deploy on Render
+
+New → Web Service → this repository, in the same region as the backend:
+
+| Setting | Value |
+|---|---|
+| Language | Node (`package.json` asks for Node 20.9 or later) |
+| Build Command | `npm ci && npm run build` |
+| Start Command | `npm start` |
+| `BACKEND_URL` | the backend's address, e.g. `https://ai-assisted-agriculture-backend.onrender.com` |
+| `BACKEND_API_KEY` | the same value as the backend's `AGRI_API_KEY` |
+
 ## Screens
 
 | Page | For | What it does |
