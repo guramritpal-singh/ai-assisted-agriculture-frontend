@@ -12,7 +12,7 @@ This guide is for the agriculture office. It shows how to add PAU booklets, chec
 
 > If you see "This part is for admins only" and should be an admin, ask another administrator to change your account on the **Users** page.
 
-As an admin you also have the menu items an expert has: **Farmers**, **Expert**, **Manage crops** and **Products**. You can read the Expert guide in the **Expert** tab of Help.
+As an admin you also have the menu items an expert has: **Farmers**, **Expert**, **Manage crops**, **Knowledge base** and **Products**. You can read the Expert guide in the **Expert** tab of Help.
 
 ### The left pane {#admin-left-pane}
 
@@ -20,7 +20,7 @@ The left pane lists the admin pages in groups. The page you are on is highlighte
 
 - **Overview**: what needs your attention.
 - **Uploads** (under **Booklets**): add PAU booklet PDFs and follow their reading.
-- **Knowledge base** (under **Booklets**): browse and search what the booklets say.
+- **Knowledge base** (under **Booklets**): browse and search what the booklets say. Experts open the same page from the top menu.
 - **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Manage crops**.
 - **Users** (under **People**): who can sign in.
 
@@ -63,27 +63,11 @@ An old booklet can give out of date advice. You do not have to delete it.
 
 A booklet that is not in search is still kept, and you can still read its sections in the knowledge base. It is only left out when the chat looks for answers.
 
-### Browse what a booklet says {#admin-knowledge}
+### Browse and search the knowledge base {#admin-knowledge-pointer}
 
-1. Open **Knowledge base**.
-2. Each booklet is a tree of its headings, e.g. crop, then part, then topic. Press a heading to open it, and a section to read its text as it was stored.
-3. To narrow the tree, choose a crop or type a few letters in **Find a heading**.
-4. To read on, press the **←** or **→** button under a section. Each names the section before or after it.
+The **Knowledge base** page is where you read what a booklet says and search it. Uploading is only for admins, but this page is the same one experts have in the top menu. How to browse the headings and how to search are explained in the **Knowledge base** section of the Expert guide: open **Help** and choose the **Expert** tab.
 
-Use this page to check that a booklet was split sensibly. If a section's text looks wrong or is missing, the reading of that booklet may need to be checked.
-
-### Search the knowledge base {#admin-kb-search}
-
-1. At the top of **Knowledge base**, type a question, e.g. *Which herbicide controls gulli danda in wheat?*
-2. Choose a crop, or leave it on **Any crop**, and press **Search**.
-3. You get the passages that answer the question, best first, with the booklet and page each came from. Press a heading to open that section.
-
-This search works like the one the chat uses, so you can see whether the booklets answer a question well before farmers ask it. Only booklets that are **In search** are searched. Under each result a small line says how it was found:
-
-- **meaning** means the passage is about the same thing as your question. The number is its place in that list, and the figure in brackets is how close it is (nearer 1 is closer).
-- **words** means it contains your words. The number is its place in that list.
-
-A result found in only one of the two is still shown.
+Use it after an upload to check that a booklet was split sensibly. If a section's text looks wrong or is missing, the reading of that booklet may need to be checked.
 
 ## PAU editions {#admin-pau-editions}
 
@@ -102,7 +86,7 @@ Each season, PAU publishes new days for each crop: when each stage starts and en
 
 ### Review, correct, publish or discard {#admin-after-draft}
 
-The page below the form lists the editions, and you can open one there. Reviewing a draft, correcting a stage's or task's days, publishing and discarding work the same way here as on **Manage crops**, which you also have in the top menu. They are explained in the **Manage crops** section of the Expert guide: open **Help** and choose the **Expert** tab. The only difference is that admins can press a task's page to open that section of the booklet in the knowledge base.
+The page below the form lists the editions, and you can open one there. Reviewing a draft, correcting a stage's or task's days, publishing and discarding work the same way here as on **Manage crops**, which you also have in the top menu. They are explained in the **Manage crops** section of the Expert guide: open **Help** and choose the **Expert** tab. Pressing a task's page opens that section of the booklet in the **Knowledge base**, for admins and experts alike.
 
 ## Overview {#admin-overview}
 
@@ -131,16 +115,15 @@ Open **Overview** for three cards. Press a card to go to its page.
 - **PDF file** {#admin-pdf}: the booklet to add. It must be a PDF, up to 60 MB.
 - **Status** {#admin-job-status}: where a booklet is in its reading. **queued** means it is waiting. **running** means it is being read now. **paused** means someone stopped it, and it can be resumed. **failed** means it stopped because of a problem, and it can be resumed. **done** means all of it is read and it is ready to use.
 - **Pages stored** {#admin-pages-stored}: how many of the booklet's pages are read and saved so far. Resume starts from the next page.
-- **Section** {#admin-section}: a piece of the booklet under one heading, such as one topic of one crop. A long section is cut into parts, shown as part 2, part 3 and so on. **not stored yet** beside a section means it is not saved yet.
-- **Passage** {#admin-passage}: a short piece of a section, saved so that it can be searched. A section is made of one or more passages.
-- **In search** {#admin-in-search-word}: whether the chat looks in this booklet when it looks for answers. Untick it for an old edition. The booklet stays in the knowledge base.
+- **In search** {#admin-in-search-word}: whether the chat looks in this booklet when it looks for answers. Untick it for an old edition. The booklet stays in the knowledge base. A booklet that is not in search can still be read there.
 - **Document library** {#admin-library}: where the booklets are kept on the server. When it is off, booklet pages show a notice and cannot be used.
-- **Meaning and words** {#admin-meaning-words}: the two ways a search finds a passage. By meaning finds passages about the same thing, even in different words. By words finds passages that contain your words. The best results are found by both.
 
 ### Drafting an edition {#admin-words-editions}
 
 - **Crop** {#admin-crop}: the crop the edition is for. Each crop has its own editions.
 - **Booklet** {#admin-booklet}: the finished upload Claude reads to draft the edition. Only booklets with status done are listed.
 - **Season** {#admin-season}: the cropping season the edition is for, e.g. *Rabi 2025-26* or *Kharif 2026*. A crop cannot have two editions with the same season.
+
+The words of the knowledge base (section, passage, meaning and words) are in the Expert guide, under **Knowledge base**.
 
 The other words on the editions pages (live, to review, retired, stage, task, window and the rest) are in the Expert guide, under **Editions**.
