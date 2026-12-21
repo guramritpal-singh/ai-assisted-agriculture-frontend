@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Mukta_Mahee } from 'next/font/google';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { AccountProvider } from '@/features/account/components/AccountProvider';
 import { Shell } from '@/common/components/Shell';
 import { LanguageProvider, type Lang } from '@/common/i18n/i18n';
 import './globals.css';
@@ -22,7 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={lang} className={font.className}>
       <body>
         <LanguageProvider initial={lang}>
-          <Shell>{children}</Shell>
+          <AccountProvider><Shell>{children}</Shell></AccountProvider>
         </LanguageProvider>
       </body>
     </html>

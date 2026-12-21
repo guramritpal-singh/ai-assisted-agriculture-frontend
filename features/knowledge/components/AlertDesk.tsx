@@ -26,27 +26,27 @@ export function AlertDesk() {
     <div className="stack-lg">
       <form className="card stack" onSubmit={add.onSubmit}>
         <h2>{t('newAlert')}</h2>
-        <Field label={t('alertTitle')} error={add.fields.title}><input name="title" required maxLength={200} /></Field>
-        <Field label={t('alertBody')} hint={t('optional')}><textarea name="body" rows={3} /></Field>
+        <Field label={t('alertTitle')} help="expert-alert-title" error={add.fields.title}><input name="title" required maxLength={200} /></Field>
+        <Field label={t('alertBody')} help="expert-alert-message" hint={t('optional')}><textarea name="body" rows={3} /></Field>
         <div className="grid2">
-          <Field label={t('district')} error={add.fields.district}>
+          <Field label={t('district')} help="expert-district" error={add.fields.district}>
             <ChoiceSelect list="district" name="district" empty={t('allDistricts')} />
           </Field>
-          <Field label={t('crop')}>
+          <Field label={t('crop')} help="expert-crop">
             <select name="cropCode" defaultValue="">
               <option value="">{t('allCrops')}</option>
               {crops.data?.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
             </select>
           </Field>
-          <Field label={t('severity')}>
+          <Field label={t('severity')} help="expert-severity">
             <select name="severity" defaultValue="warning">
               <option value="info">{t('sevInfo')}</option>
               <option value="warning">{t('sevWarning')}</option>
               <option value="urgent">{t('sevUrgent')}</option>
             </select>
           </Field>
-          <Field label={t('validFrom')} error={add.fields.validFrom}><input name="validFrom" type="date" required defaultValue={todayInPunjab()} /></Field>
-          <Field label={t('validTo')} hint={t('optional')}><input name="validTo" type="date" /></Field>
+          <Field label={t('validFrom')} help="expert-valid-from" error={add.fields.validFrom}><input name="validFrom" type="date" required defaultValue={todayInPunjab()} /></Field>
+          <Field label={t('validTo')} help="expert-valid-to" hint={t('optional')}><input name="validTo" type="date" /></Field>
         </div>
         <ErrorBox error={add.error} />
         <button className="btn" disabled={add.busy}>{t('publish')}</button>

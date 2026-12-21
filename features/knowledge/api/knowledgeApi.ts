@@ -2,6 +2,7 @@ import { api, send } from '@/common/api/client';
 import type { Alert, GuideStage, Product, Rule, Variety } from '../model/types';
 
 export const guidePath = (cropCode: string) => `/crops/${cropCode}/guide`;
+export const editionPath = (cropCode: string) => `/crops/${cropCode}/edition`;
 export const varietiesPath = (cropCode: string) => `/crops/${cropCode}/varieties`;
 export const productsPath = '/products';
 export const rulesPath = '/rules';

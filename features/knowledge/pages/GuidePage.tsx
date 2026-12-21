@@ -11,8 +11,9 @@ import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
-import { guidePath, shareTip } from '../api/knowledgeApi';
-import type { GuideStage } from '../model/types';
+import { editionPath, guidePath, shareTip } from '../api/knowledgeApi';
+import type { Edition, GuideStage } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function GuidePage() {
   const { t, pick, date } = useI18n();
@@ -24,6 +25,7 @@ export default function GuidePage() {
   // Open on the farmer's own crop when they have one.
   const code = cropCode ?? (meKnown ? me.data?.crops[0]?.cropCode ?? crops.data?.[0]?.code : undefined);
   const guide = useLoad<GuideStage[]>(code ? guidePath(code) : null);
+  const edition = useLoad<Edition>(code ? editionPath(code) : null);
   const [sent, setSent] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
   const tip = useSubmit((form) => shareTip({ ...formBody(form), cropCode: code }), (_, form) => {
@@ -76,7 +78,7 @@ export default function GuidePage() {
         </aside>
       )}
     <div className="stack-lg guide-main">
-      <h1>{t('guideTitle')}</h1>
+      <h1>{t('guideTitle')}<HelpTip id="guide" /></h1>
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!guide.data && !guide.error && <Loading />}
 
@@ -160,6 +162,7 @@ export default function GuidePage() {
       )}
 
       {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
+      {edition.data && <p className="muted edition">{t('followsEdition', { season: edition.data.season })}</p>}
     </div>
     </div>
   );

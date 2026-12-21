@@ -1,0 +1,240 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
+import { ApiError } from '@/common/api/client';
+import type { EditionDetail, EditionStage, EditionSummary, EditionTask } from '@/features/admin/model/types';
+import {
+  changeStage, changeTask, discardEdition, editionDetail, listEditions, publishEdition,
+} from '@/features/admin/api/adminApi';
+import { HelpTip } from '@/features/help/components/HelpTip';
+
+const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
+
+/**
+ * The PAU editions list and the review of the one chosen (its id is in the page's ?id=). Shared by the admin's "PAU
+ * editions" page and the "Manage crops" page, so it calls only the edition endpoints that experts may use; drafting
+ * is the admin page's own (pass it as `top`). Links into the knowledge base show only where `knowledge` is true.
+ */
+export function EditionReview({ basePath, knowledge = false, top }: {
+  basePath: string; knowledge?: boolean; top?: (tools: { refresh: () => void; open: (id?: number) => void }) => ReactNode;
+}) {
+  return <Suspense><Editions basePath={basePath} knowledge={knowledge} top={top} /></Suspense>;
+}
+
+function Editions({ basePath, knowledge, top }: {
+  basePath: string; knowledge: boolean; top?: (tools: { refresh: () => void; open: (id?: number) => void }) => ReactNode;
+}) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const selected = params.get('id') ? Number(params.get('id')) : undefined;
+  const [editions, setEditions] = useState<EditionSummary[]>();
+  const [error, setError] = useState<string>();
+  const refresh = useCallback(() => listEditions().then((e) => { setEditions(e); setError(undefined); })
+    .catch((e) => setError(message(e))), []);
+  useEffect(() => { refresh(); }, [refresh]);
+  const open = (id?: number) => router.replace(id ? `${basePath}?id=${id}` : basePath);
+
+  return (
+    <div className="stack-lg">
+      {top?.({ refresh, open })}
+      <section className="stack">
+        <h2>Editions <HelpTip id="admin-editions" /></h2>
+        {error && <p className="error" role="alert">{error}</p>}
+        {!editions ? <p className="muted">Loading…</p> : (
+          <div className="edition-list">
+            {editions.map((e) => (
+              <button key={e.id} type="button" className={`card edition-item${e.id === selected ? ' on' : ''}`} onClick={() => open(e.id)}>
+                <span className="row between">
+                  <strong>{cap(e.cropCode)} · {e.season}</strong>
+                  <StatusBadge edition={e} />
+                </span>
+                <small className="muted">
+                  {e.title ?? 'No title'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
+                  {e.liveSince && e.status === 'live' && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
+                </small>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {selected && <Review key={selected} id={selected} knowledge={knowledge} onChanged={refresh} onGone={() => { refresh(); open(); }} />}
+    </div>
+  );
+}
+
+function StatusBadge({ edition: e }: { edition: EditionSummary }) {
+  if (e.draftingState === 'running') return <span className="badge badge-busy">Claude drafting…</span>;
+  if (e.status === 'draft' && e.draftingState === 'failed') return <span className="badge badge-bad">Drafting failed</span>;
+  if (e.status === 'draft') return <span className="badge badge-due">To review</span>;
+  if (e.status === 'live') return <span className="badge badge-ok">Live</span>;
+  return <span className="badge">Retired</span>;
+}
+
+function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: boolean; onChanged: () => void; onGone: () => void }) {
+  const [detail, setDetail] = useState<EditionDetail>();
+  const [error, setError] = useState<string>();
+  const load = useCallback(() => editionDetail(id).then((d) => { setDetail(d); setError(undefined); return d; })
+    .catch((e) => { setError(message(e)); return undefined; }), [id]);
+  useEffect(() => { load(); }, [load]);
+  // While Claude is drafting, check every five seconds.
+  const running = detail?.edition.draftingState === 'running';
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => load().then((d) => { if (d && d.edition.draftingState !== 'running') onChanged(); }), 5000);
+    return () => clearInterval(timer);
+  }, [running, load, onChanged]);
+
+  if (!detail) return error ? <p className="error" role="alert">{error}</p> : <p className="muted">Loading…</p>;
+  const e = detail.edition;
+  const editable = e.status === 'draft' && e.draftingState !== 'running' && e.draftingState !== 'failed';
+  const act = async (fn: () => Promise<unknown>, after: () => void) => {
+    setError(undefined);
+    try { await fn(); after(); } catch (x) { setError(message(x)); }
+  };
+  const publish = () => {
+    if (!window.confirm(`Publish ${cap(e.cropCode)} ${e.season}? New crop records and the crop guide will use its days. Crops already sown keep theirs.`)) return;
+    act(() => publishEdition(id), () => { load(); onChanged(); });
+  };
+  const discard = () => {
+    if (!window.confirm(`Discard the draft ${cap(e.cropCode)} ${e.season}? This cannot be undone.`)) return;
+    act(() => discardEdition(id), onGone);
+  };
+  const stageNames = new Map(detail.stages.map((s) => [s.code, s.nameEn]));
+  const changed = detail.tasks.filter((t) => t.liveOffsetDay !== null && (t.offsetDay !== t.liveOffsetDay || t.windowDays !== t.liveWindowDays)).length
+    + detail.stages.filter((s) => s.liveStartDay !== null && (s.startDay !== s.liveStartDay || s.endDay !== s.liveEndDay)).length;
+  const sourced = detail.tasks.filter((t) => t.sourcePage).length;
+
+  return (
+    <section className="card stack-lg edition-review">
+      <header className="row between wrap">
+        <div className="stack-sm">
+          <h2>{cap(e.cropCode)} · {e.season} <HelpTip id="admin-review" /></h2>
+          <small className="muted">
+            {e.title ?? 'No title'}
+            {detail.comparedWith && ` · compared with the live edition, ${detail.comparedWith}`}
+          </small>
+        </div>
+        <div className="row">
+          <StatusBadge edition={e} />
+          {e.status === 'draft' && e.draftingState !== 'running' && <button type="button" className="btn ghost" onClick={discard}>Discard</button>}
+          {editable && <button type="button" className="btn" onClick={publish}>Publish</button>}
+        </div>
+      </header>
+      {error && <p className="error" role="alert">{error}</p>}
+      {running && <p className="notice">Claude is reading the booklet and drafting the days. This takes a few minutes; this page updates by itself.</p>}
+      {e.draftingState === 'failed' && <p className="notice notice-bad">Drafting failed: {e.draftingError}. Discard this draft and draft again.</p>}
+      {detail.summary && (
+        <div className="edition-summary">
+          <strong>Claude&apos;s summary</strong> <HelpTip id="admin-summary" />
+          <p>{detail.summary}</p>
+          <small className="muted">
+            {e.status === 'draft' && `${changed} ${changed === 1 ? 'row differs' : 'rows differ'} from the live edition · `}
+            {sourced} of {detail.tasks.length} tasks cite a booklet page
+          </small>
+        </div>
+      )}
+      {!running && e.draftingState !== 'failed' && (
+        <>
+          <section className="stack">
+            <h3>Stages <small className="muted">· days after sowing</small> <HelpTip id="admin-stages" /></h3>
+            <div className="table-wrap">
+              <table className="edition-table">
+                <thead><tr><th>Stage</th>{detail.comparedWith && <th>Live</th>}<th>This edition</th><th>Page</th><th>Claude&apos;s note</th></tr></thead>
+                <tbody>{detail.stages.map((s) => <StageLine key={s.code} id={id} stage={s} editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} />)}</tbody>
+              </table>
+            </div>
+          </section>
+          <section className="stack">
+            <h3>Tasks <small className="muted">· due day after sowing, and days allowed after it</small> <HelpTip id="admin-tasks" /></h3>
+            <div className="table-wrap">
+              <table className="edition-table">
+                <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window<HelpTip id="admin-window" /></th><th>Page<HelpTip id="admin-source-page" /></th><th>Claude&apos;s note<HelpTip id="admin-note" /></th></tr></thead>
+                <tbody>
+                  {detail.tasks.map((t) => (
+                    <TaskLine key={t.code} id={id} task={t} stageName={stageNames.get(t.stageCode) ?? t.stageCode} docId={e.sourceDocId} knowledge={knowledge}
+                              editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section className="stack">
+            <h3>Varieties <HelpTip id="admin-varieties" /></h3>
+            {detail.varieties.length === 0 ? <p className="muted">None listed for this edition.</p> : (
+              <div className="table-wrap">
+                <table className="edition-table">
+                  <thead><tr><th>Variety</th><th>Days to maturity</th><th>Sowing window</th></tr></thead>
+                  <tbody>{detail.varieties.map((v) => (
+                    <tr key={v.id}><td>{v.name}</td><td>{v.durationDays ?? '—'}</td><td>{v.sowingFrom ? `${monthDay(v.sowingFrom)} – ${monthDay(v.sowingTo)}` : '—'}</td></tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+    </section>
+  );
+}
+
+type LineProps = { id: number; editable: boolean; compare: boolean; onSaved: (d: EditionDetail) => void; onError: (m: string) => void };
+
+function StageLine({ id, stage: s, editable, compare, onSaved, onError }: LineProps & { stage: EditionStage }) {
+  const [start, setStart] = useState(String(s.startDay));
+  const [end, setEnd] = useState(String(s.endDay));
+  const dirty = start !== String(s.startDay) || end !== String(s.endDay);
+  const differs = s.liveStartDay !== null && (s.startDay !== s.liveStartDay || s.endDay !== s.liveEndDay);
+  const save = () => changeStage(id, s.code, { startDay: Number(start), endDay: Number(end) }).then(onSaved).catch((e) => onError(message(e)));
+  return (
+    <tr className={differs ? 'differs' : undefined}>
+      <td>{s.nameEn}</td>
+      {compare && <td className="muted live">{s.liveStartDay === null ? '—' : `${s.liveStartDay} to ${s.liveEndDay}`}</td>}
+      <td>{editable ? (
+        <span className="row nowrap">
+          <input className="day" type="number" value={start} onChange={(e) => setStart(e.target.value)} aria-label="From day" /> to
+          <input className="day" type="number" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="To day" />
+          {dirty && <button type="button" className="btn btn-small" onClick={save}>Save</button>}
+        </span>
+      ) : `${s.startDay} to ${s.endDay}`}</td>
+      <td>{s.sourcePage ?? '—'}</td>
+      <td className="note">{s.note}</td>
+    </tr>
+  );
+}
+
+function TaskLine({ id, task: t, stageName, docId, knowledge, editable, compare, onSaved, onError }: LineProps & { task: EditionTask; stageName: string; docId: string | null; knowledge: boolean }) {
+  const [day, setDay] = useState(String(t.offsetDay));
+  const [win, setWin] = useState(String(t.windowDays));
+  const [page, setPage] = useState(t.sourcePage ?? '');
+  const dirty = day !== String(t.offsetDay) || win !== String(t.windowDays) || page !== (t.sourcePage ?? '');
+  const differs = t.liveOffsetDay !== null && (t.offsetDay !== t.liveOffsetDay || t.windowDays !== t.liveWindowDays);
+  const save = () => changeTask(id, t.code, { offsetDay: Number(day), windowDays: Number(win), sourcePage: page })
+    .then(onSaved).catch((e) => onError(message(e)));
+  return (
+    <tr className={differs ? 'differs' : undefined}>
+      <td>{t.titleEn}<small className="muted block">{stageName}</small></td>
+      {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} +${t.liveWindowDays}`}</td>}
+      <td>{editable ? <input className="day" type="number" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Due day" /> : t.offsetDay}</td>
+      <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days" /> : `+${t.windowDays}`}</td>
+      <td>{editable ? (
+        <input className="page-no" value={page} onChange={(e) => setPage(e.target.value)} aria-label="Booklet page" maxLength={20} />
+      ) : t.sourceSectionId && docId && knowledge ? (
+        <Link href={`/admin/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>p. {t.sourcePage}</Link>
+      ) : t.sourcePage ?? '—'}
+        {editable && dirty && <button type="button" className="btn btn-small" onClick={save}>Save</button>}
+        {editable && !dirty && t.sourceSectionId && docId && knowledge && <Link className="block small" href={`/admin/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>Open section</Link>}
+      </td>
+      <td className="note">{t.note}</td>
+    </tr>
+  );
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const monthDay = (md: string | null) => {
+  if (!md) return '—';
+  const [m, d] = md.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1] ?? '?'}`;
+};

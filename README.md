@@ -24,6 +24,12 @@ For local development, put them in `.env.local` (ignored by git). Leave the key 
 
 A production build: `npm run build`, then `npm start`, which listens on `PORT` (3000 when it is not set).
 
+## Admin
+`/admin` (not linked from the app, English only) uploads PDFs into the backend's document library and shows each
+upload's progress, with Pause and Resume. Sign in with the backend's admin token (`agri.admin-token`); it is kept for
+the browser tab only. It has its own bare layout, without the app's header and menu. Uploads go through the proxy,
+whose body limit is raised to 61 MB in `next.config.mjs`.
+
 ## Deploy on Render
 
 New → Web Service → this repository, in the same region as the backend:
@@ -46,6 +52,7 @@ New → Web Service → this repository, in the same region as the backend:
 | `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
+| Ask (every farmer page) | Farmer | The round Ask button opens the chat: questions answered from the PAU booklets as they are written, with the booklet pages they come from; earlier chats kept. Full screen on a phone |
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
@@ -63,6 +70,7 @@ features/
   crop/       crops, crop records, task calendar, Today
   record/     photos and notes, expert answers, advice feedback, harvest
   knowledge/  crop guide, varieties, products, tips, alerts, expert desk
+  chat/       the farmer's chat (answers stream in over server-sent events, read with fetch)
 ```
 
 Each feature has `api/` (its server calls: names ending in `Path` are read with `useLoad`, the rest send changes),
@@ -72,4 +80,5 @@ Each feature has `api/` (its server calls: names ending in `Path` are read with 
 
 - No sign-in: anyone who can open the app can act as farmer or expert.
 - No AI diagnosis: every photo sent with "Ask an expert" waits for a person.
+- Chat answers cannot yet be rated, and experts do not yet see them.
 - Task titles and stage names come from the crop timeline, which has Punjabi for only a few of them.

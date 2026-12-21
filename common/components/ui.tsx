@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError } from '@/common/api/client';
 import { useI18n } from '@/common/i18n/i18n';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 export function Loading() {
   const { t } = useI18n();
@@ -42,10 +43,13 @@ export function useSubmit<T>(action: (form: HTMLFormElement) => Promise<T>, onDo
   return { busy, error, fields, onSubmit, setError };
 }
 
-export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: ReactNode }) {
+/** help is the id of the field's entry in the farmer guide: a "?" beside the label opens it. */
+export function Field({ label, hint, error, help, children }: {
+  label: string; hint?: string; error?: string; help?: string; children: ReactNode;
+}) {
   return (
     <label className="field">
-      <span className="field-label">{label}{hint && <em> · {hint}</em>}</span>
+      <span className="field-label">{label}{hint && <em> · {hint}</em>}{help && <HelpTip id={help} />}</span>
       {children}
       {error && <span className="field-error">{error}</span>}
     </label>

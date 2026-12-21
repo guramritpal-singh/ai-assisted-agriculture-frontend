@@ -1,0 +1,90 @@
+import type { VillageDetail } from '@/features/location/model/types';
+
+/**
+ * An uploaded PDF and the job reading it. The PDF is split into sectionCount sections, stored in order; pagesDone
+ * pages are stored, and Resume carries on from pagesDone + 1.
+ */
+export type IngestJob = {
+  id: string; title: string; filename: string; sizeBytes: number;
+  pageCount: number; pagesDone: number; sectionCount: number; chunkCount: number;
+  status: 'queued' | 'running' | 'paused' | 'failed' | 'done';
+  error: string | null; createdAt: string; updatedAt: string; finishedAt: string | null;
+  /** Only searchable uploads are searched; the others stay in the knowledge base. */
+  searchable: boolean;
+};
+
+/** Someone who can sign in, as the admin's user list shows them. */
+export type AdminUser = {
+  id: number; username: string; name: string; fatherName: string | null; role: 'farmer' | 'expert' | 'admin';
+  phone: string | null; village: VillageDetail | null; lastLoginAt: string | null; createdAt: string;
+};
+export type NewUser = {
+  username: string; password: string; name: string; role: AdminUser['role'];
+  fatherName?: string; villageId?: number; phone?: string;
+};
+export type UserChange = {
+  name: string; fatherName?: string; villageId?: number; phone?: string; role: AdminUser['role'];
+};
+
+export type AdminStatus = { documentLibrary: boolean };
+
+/** A section of an uploaded PDF without its text: its place under the headings and the pages it covers. */
+export type SectionOutline = {
+  id: string; jobId: string; seq: number; crop: string | null; path: string[];
+  /** Pages of the uploaded PDF, and the page numbers printed on them (null when the page shows none). */
+  pageFrom: number; pageTo: number; pageLabelFrom: string | null; pageLabelTo: string | null;
+  chars: number; chunkCount: number; embedded: boolean;
+};
+
+/** An upload and its sections, in reading order. */
+export type DocumentOutline = {
+  id: string; title: string; status: IngestJob['status']; pageCount: number; sectionCount: number; chunkCount: number;
+  searchable: boolean;
+  sections: SectionOutline[];
+};
+
+/** One section with its text. */
+export type SectionText = Omit<SectionOutline, 'jobId' | 'chars'> & { documentId: string; documentTitle: string; content: string };
+
+/**
+ * A passage found by search. score merges both searches (reciprocal rank fusion); vectorRank and keywordRank are its
+ * place in the meaning and word searches (null when that search did not find it), similarity the cosine similarity.
+ */
+export type SearchHit = {
+  chunkId: string; sectionId: string; documentId: string; documentTitle: string; crop: string | null; path: string;
+  pageFrom: number; pageTo: number; pageLabel: string | null; text: string;
+  score: number; vectorRank: number | null; similarity: number | null; keywordRank: number | null;
+};
+
+/**
+ * One season's PAU Package of Practices for a crop. draftingState is running, ready or failed when Claude drafted it
+ * from a booklet; cropRecords is how many crop records follow its days.
+ */
+export type EditionSummary = {
+  id: number; cropCode: string; season: string; title: string | null;
+  status: 'draft' | 'live' | 'retired';
+  draftingState: 'running' | 'ready' | 'failed' | null; draftingError: string | null;
+  sourceDocId: string | null; createdAt: string; liveSince: string | null; cropRecords: number;
+};
+
+/** A stage as the edition has it, beside the live edition's days (null when this is the live one). */
+export type EditionStage = {
+  code: string; nameEn: string; startDay: number; endDay: number;
+  liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
+};
+
+export type EditionTask = {
+  code: string; stageCode: string; kind: string; titleEn: string; offsetDay: number; windowDays: number;
+  liveOffsetDay: number | null; liveWindowDays: number | null;
+  sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+};
+
+/** Sowing window as month-day, e.g. "10-25". */
+export type EditionVariety = { id: number; name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
+
+export type EditionDetail = {
+  edition: EditionSummary; summary: string | null; stages: EditionStage[]; tasks: EditionTask[];
+  varieties: EditionVariety[];
+  /** The live edition's season the days are compared with; null when this edition is the live one. */
+  comparedWith: string | null;
+};
