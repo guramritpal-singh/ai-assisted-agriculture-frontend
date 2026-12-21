@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { EditionSummary, IngestJob } from '../model/types';
 import { listEditions, listJobs } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 /** Admin: the state of the booklets and the crop calendar at a glance, and what is waiting on the admin. */
 export default function OverviewAdminPage() {
@@ -59,7 +60,7 @@ function Overview() {
       </div>
 
       <section className="stack">
-        <h2>Needs attention</h2>
+        <h2>Needs attention <HelpTip id="admin-attention" /></h2>
         {jobs === undefined || editions === undefined ? <p className="muted">Checking…</p>
           : attention.length === 0 ? <p className="muted">Nothing waiting on you.</p> : (
             <ul className="admin-todo">

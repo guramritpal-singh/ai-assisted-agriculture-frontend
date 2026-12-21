@@ -8,8 +8,14 @@ import { ReviewQueue } from '@/features/record/components/ReviewQueue';
 import { AlertDesk } from '../components/AlertDesk';
 import { Catalog } from '../components/Catalog';
 import { TipsReview } from '../components/TipsReview';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 type Tab = 'queue' | 'tips' | 'alerts' | 'catalog';
+
+/** The help topic for each tab. */
+const TAB_HELP: Record<Tab, string> = {
+  queue: 'expert-queue', tips: 'expert-tips-review', alerts: 'expert-alert-write', catalog: 'expert-catalog-about',
+};
 
 export default function ExpertPage() {
   const { t } = useI18n();
@@ -33,6 +39,7 @@ export default function ExpertPage() {
                   onClick={() => setTab(key)}>{label}</button>
         ))}
       </div>
+      <HelpTip id={TAB_HELP[tab]} />
       {tab === 'queue' && <ReviewQueue />}
       {tab === 'tips' && <TipsReview />}
       {tab === 'alerts' && <AlertDesk />}

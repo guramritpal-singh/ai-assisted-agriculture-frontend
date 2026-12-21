@@ -5,6 +5,7 @@ import { ApiError } from '@/common/api/client';
 import type { DocumentOutline, SearchHit, SectionOutline, SectionText } from '../model/types';
 import { knowledgeOutline, searchKnowledge, sectionText } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 /**
  * Admin: the knowledge base as the uploaded PDFs were split into it. Each upload is a tree of its headings
@@ -84,6 +85,7 @@ function Knowledge() {
           </select>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a heading"
                  aria-label="Find a heading" />
+          <HelpTip id="admin-knowledge" />
         </div>
         {shown.map(({ doc, sections }) => (doc.sections.length === 0 || (filtering && sections.length === 0)) ? null : (
           <details key={doc.id} className="kb-doc" open={filtering || openDoc === doc.id || docs.length === 1}>
@@ -146,6 +148,7 @@ function SearchPanel({ crops, onOpen }: { crops: string[]; onOpen: (sectionId: s
           {crops.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <button className="btn" disabled={busy}>{busy ? 'Searching…' : 'Search'}</button>
+        <HelpTip id="admin-kb-search" />
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       {hits && hits.length === 0 && <p className="muted">Nothing found for “{asked}”.</p>}

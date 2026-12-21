@@ -10,6 +10,7 @@ import {
   changeStage, changeTask, discardEdition, draftEdition, editionDetail, listEditions, listJobs, publishEdition,
 } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -42,7 +43,7 @@ function Editions() {
     <div className="stack-lg">
       <DraftForm onDrafted={(id) => { refresh(); open(id); }} />
       <section className="stack">
-        <h2>Editions</h2>
+        <h2>Editions <HelpTip id="admin-editions" /></h2>
         {error && <p className="error" role="alert">{error}</p>}
         {!editions ? <p className="muted">Loading…</p> : (
           <div className="edition-list">
@@ -110,31 +111,31 @@ function DraftForm({ onDrafted }: { onDrafted: (id: number) => void }) {
   };
   return (
     <form className="card stack" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <h2>Draft a new edition</h2>
+      <h2>Draft a new edition <HelpTip id="admin-draft" /></h2>
       <p className="muted">
         Claude reads the crop&apos;s sections of the booklet and proposes every stage&apos;s and task&apos;s days, with the page
         they come from. Nothing reaches farmers until you publish it. Drafting takes a few minutes.
       </p>
       <div className="edition-form">
         <label className="field">
-          <span>Crop</span>
+          <span>Crop<HelpTip id="admin-crop" /></span>
           <select value={cropCode} onChange={(e) => setCropCode(e.target.value)} required>
             {crops?.map((c) => <option key={c.code} value={c.code}>{c.nameEn}</option>)}
           </select>
         </label>
         <label className="field">
-          <span>Booklet <small>· a finished upload</small></span>
+          <span>Booklet <small>· a finished upload</small><HelpTip id="admin-booklet" /></span>
           <select value={documentId} onChange={(e) => pickBooklet(e.target.value)} required>
             <option value="">Choose…</option>
             {jobs?.map((j) => <option key={j.id} value={j.id}>{j.title}</option>)}
           </select>
         </label>
         <label className="field">
-          <span>Season</span>
+          <span>Season<HelpTip id="admin-season" /></span>
           <input value={season} onChange={(e) => setSeason(e.target.value)} placeholder="Rabi 2025-26" maxLength={60} required />
         </label>
         <label className="field">
-          <span>Title <small>· shown as the source of each task</small></span>
+          <span>Title <small>· shown as the source of each task</small><HelpTip id="admin-title" /></span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="PAU Package of Practices, Rabi 2025-26" maxLength={300} />
         </label>
       </div>
@@ -183,7 +184,7 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
     <section className="card stack-lg edition-review">
       <header className="row between wrap">
         <div className="stack-sm">
-          <h2>{cap(e.cropCode)} · {e.season}</h2>
+          <h2>{cap(e.cropCode)} · {e.season} <HelpTip id="admin-review" /></h2>
           <small className="muted">
             {e.title ?? 'No title'}
             {detail.comparedWith && ` · compared with the live edition, ${detail.comparedWith}`}
@@ -200,7 +201,7 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
       {e.draftingState === 'failed' && <p className="notice notice-bad">Drafting failed: {e.draftingError}. Discard this draft and draft again.</p>}
       {detail.summary && (
         <div className="edition-summary">
-          <strong>Claude&apos;s summary</strong>
+          <strong>Claude&apos;s summary</strong> <HelpTip id="admin-summary" />
           <p>{detail.summary}</p>
           <small className="muted">
             {e.status === 'draft' && `${changed} ${changed === 1 ? 'row differs' : 'rows differ'} from the live edition · `}
@@ -211,7 +212,7 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
       {!running && e.draftingState !== 'failed' && (
         <>
           <section className="stack">
-            <h3>Stages <small className="muted">· days after sowing</small></h3>
+            <h3>Stages <small className="muted">· days after sowing</small> <HelpTip id="admin-stages" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
                 <thead><tr><th>Stage</th>{detail.comparedWith && <th>Live</th>}<th>This edition</th><th>Page</th><th>Claude&apos;s note</th></tr></thead>
@@ -220,10 +221,10 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
             </div>
           </section>
           <section className="stack">
-            <h3>Tasks <small className="muted">· due day after sowing, and days allowed after it</small></h3>
+            <h3>Tasks <small className="muted">· due day after sowing, and days allowed after it</small> <HelpTip id="admin-tasks" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
-                <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window</th><th>Page</th><th>Claude&apos;s note</th></tr></thead>
+                <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window<HelpTip id="admin-window" /></th><th>Page<HelpTip id="admin-source-page" /></th><th>Claude&apos;s note<HelpTip id="admin-note" /></th></tr></thead>
                 <tbody>
                   {detail.tasks.map((t) => (
                     <TaskLine key={t.code} id={id} task={t} stageName={stageNames.get(t.stageCode) ?? t.stageCode} docId={e.sourceDocId}
@@ -234,7 +235,7 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
             </div>
           </section>
           <section className="stack">
-            <h3>Varieties</h3>
+            <h3>Varieties <HelpTip id="admin-varieties" /></h3>
             {detail.varieties.length === 0 ? <p className="muted">None listed for this edition.</p> : (
               <div className="table-wrap">
                 <table className="edition-table">

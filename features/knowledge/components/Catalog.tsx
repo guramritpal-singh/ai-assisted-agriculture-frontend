@@ -55,16 +55,16 @@ export function Catalog() {
         </ul>
         <form className="card stack" onSubmit={varietyForm.onSubmit}>
           <h3>{t('addVariety')}</h3>
-          <Field label={t('varietyName')} error={varietyForm.fields.name}><input name="name" required maxLength={100} /></Field>
+          <Field label={t('varietyName')} help="expert-variety-name" error={varietyForm.fields.name}><input name="name" required maxLength={100} /></Field>
           <div className="grid2">
-            <Field label={t('duration')} hint={t('optional')} error={varietyForm.fields.durationDays}>
+            <Field label={t('duration')} help="expert-duration" hint={t('optional')} error={varietyForm.fields.durationDays}>
               <input name="durationDays" type="number" min="1" step="1" />
             </Field>
             <span />
-            <Field label={t('windowStart')} hint={t('optional')} error={varietyForm.fields.sowingFrom}>
+            <Field label={t('windowStart')} help="expert-sowing-from" hint={t('optional')} error={varietyForm.fields.sowingFrom}>
               <MonthDay name="sowingFrom" months={MONTHS[lang]} />
             </Field>
-            <Field label={t('windowEnd')} hint={t('optional')} error={varietyForm.fields.sowingTo}>
+            <Field label={t('windowEnd')} help="expert-sowing-until" hint={t('optional')} error={varietyForm.fields.sowingTo}>
               <MonthDay name="sowingTo" months={MONTHS[lang]} />
             </Field>
           </div>
@@ -88,15 +88,15 @@ export function Catalog() {
         </ul>
         <form className="card stack" onSubmit={productForm.onSubmit}>
           <h3>{t('addProduct')}</h3>
-          <Field label={t('productName')} error={productForm.fields.name}><input name="name" required maxLength={200} /></Field>
+          <Field label={t('productName')} help="expert-product-name" error={productForm.fields.name}><input name="name" required maxLength={200} /></Field>
           <div className="grid2">
-            <Field label={t('activeIngredient')} hint={t('optional')}><input name="activeIngredient" maxLength={200} /></Field>
-            <Field label={t('category')} hint={t('optional')} error={productForm.fields.category}>
+            <Field label={t('activeIngredient')} help="expert-ingredient" hint={t('optional')}><input name="activeIngredient" maxLength={200} /></Field>
+            <Field label={t('category')} help="expert-category" hint={t('optional')} error={productForm.fields.category}>
               <ChoiceSelect list="product_category" name="category" />
             </Field>
-            <Field label={t('labelDose')} hint={t('optional')}><input name="labelDose" maxLength={200} /></Field>
+            <Field label={t('labelDose')} help="expert-dose" hint={t('optional')}><input name="labelDose" maxLength={200} /></Field>
           </div>
-          <Field label={t('restrictions')} hint={t('optional')}><textarea name="restrictions" rows={2} /></Field>
+          <Field label={t('restrictions')} help="expert-restrictions" hint={t('optional')}><textarea name="restrictions" rows={2} /></Field>
           <label className="check"><input type="checkbox" name="pauApproved" /> {t('pauApproved')}</label>
           <ErrorBox error={productForm.error} />
           <button className="btn" disabled={productForm.busy}>{t('addProduct')}</button>

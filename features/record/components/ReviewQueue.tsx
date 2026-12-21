@@ -51,7 +51,7 @@ function Answer({ item, products, onDone }: { item: ReviewItem; products: Produc
   const answer = useSubmit((form) => reviewDiagnosis(item.diagnosisId, formBody(form)), onDone);
   return (
     <form className="stack" onSubmit={answer.onSubmit}>
-      <Field label={t('diagnosisLabel')} error={answer.fields.confirmedLabel}>
+      <Field label={t('diagnosisLabel')} help="expert-diagnosis" error={answer.fields.confirmedLabel}>
         <input name="confirmedLabel" required maxLength={200} list="labels" />
       </Field>
       <datalist id="labels">
@@ -59,16 +59,16 @@ function Answer({ item, products, onDone }: { item: ReviewItem; products: Produc
           'Broadleaf weeds', 'Zinc deficiency', 'Manganese deficiency', 'Nitrogen deficiency', 'Heat stress',
           'Lodging', 'Healthy crop', 'Photo unclear'].map((l) => <option key={l} value={l} />)}
       </datalist>
-      <Field label={t('comment')} hint={t('optional')}><textarea name="comment" rows={2} /></Field>
-      <Field label={t('adviceText')} hint={t('optional')}><textarea name="advice" rows={3} /></Field>
+      <Field label={t('comment')} help="expert-comment" hint={t('optional')}><textarea name="comment" rows={2} /></Field>
+      <Field label={t('adviceText')} help="expert-advice" hint={t('optional')}><textarea name="advice" rows={3} /></Field>
       <div className="grid2">
-        <Field label={t('product')} hint={t('onlyApproved')} error={answer.fields.productId}>
+        <Field label={t('product')} help="expert-product" hint={t('onlyApproved')} error={answer.fields.productId}>
           <select name="productId" defaultValue="">
             <option value="">{t('noProduct')}</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name}{p.labelDose ? ` · ${p.labelDose}` : ''}</option>)}
           </select>
         </Field>
-        <Field label={t('sourceRef')} hint={t('optional')}><input name="sourceRef" maxLength={300} /></Field>
+        <Field label={t('sourceRef')} help="expert-source" hint={t('optional')}><input name="sourceRef" maxLength={300} /></Field>
       </div>
       <ErrorBox error={answer.error} />
       <button className="btn" disabled={answer.busy}>{answer.busy ? t('saving') : t('sendAnswer')}</button>
