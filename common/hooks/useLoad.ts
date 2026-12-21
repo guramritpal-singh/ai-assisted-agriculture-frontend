@@ -3,22 +3,28 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '@/common/api/client';
 
-/** GETs a path when the page opens. setData lets a page show the server's answer to a change without loading again. */
+/**
+ * GETs a path when the page opens. setData lets a page show the server's answer to a change without loading again.
+ * Data and errors are kept with the path they came from, so when the path changes (or becomes null) the page never
+ * sees the previous path's answer, such as one crop's calendar while another crop is on show.
+ */
 export function useLoad<T>(path: string | null) {
-  const [data, setData] = useState<T | undefined>();
-  const [error, setError] = useState<ApiError | undefined>();
+  const [loaded, setLoaded] = useState<{ path: string; data?: T; error?: ApiError }>();
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!path) return;
     let current = true;
-    setError(undefined);
+    // A reload of the same path keeps showing its data until the new answer arrives.
+    setLoaded((l) => (l?.path === path ? { path, data: l.data } : undefined));
     api<T>(path)
-      .then((d) => { if (current) setData(d); })
-      .catch((e) => { if (current) setError(e instanceof ApiError ? e : new ApiError(String(e), 0)); });
+      .then((data) => { if (current) setLoaded({ path, data }); })
+      .catch((e) => { if (current) setLoaded({ path, error: e instanceof ApiError ? e : new ApiError(String(e), 0) }); });
     return () => { current = false; };
   }, [path, version]);
 
+  const mine = path !== null && loaded?.path === path ? loaded : undefined;
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data, error, reload, setData };
+  const setData = useCallback((data: T) => { if (path) setLoaded({ path, data }); }, [path]);
+  return { data: mine?.data, error: mine?.error, reload, setData };
 }

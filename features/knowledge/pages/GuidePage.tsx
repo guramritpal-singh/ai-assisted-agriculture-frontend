@@ -40,7 +40,7 @@ export default function GuidePage() {
   const index = selected && stages ? stages.indexOf(selected) : -1;
   // The farmer's own tasks for this crop, with their dates and Done / Skip buttons.
   const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
-  const myTasks = calendar.data?.tasks.filter((x) => x.stage === selected?.code);
+  const myTasks = mine ? calendar.data?.tasks.filter((x) => x.stage === selected?.code) : undefined;
   const isOpen = (x: { status: string }) => x.status === 'pending' || x.status === 'overdue';
   // At the farmer's own stage with nothing left to do: show what comes next, so there is always an action in view.
   const nextUp = mine && selected?.code === mine.stageCode && myTasks && !myTasks.some(isOpen)
