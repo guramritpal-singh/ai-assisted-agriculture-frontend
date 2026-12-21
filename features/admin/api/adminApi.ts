@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, IngestJob } from '../model/types';
+import type { AdminStatus, DocumentOutline, IngestJob, SectionText } from '../model/types';
 
 // The admin token is typed in on the admin page and kept for this browser tab only. The backend checks it on every
 // /api/admin call (X-Admin-Token), on top of the API key the frontend's server adds.
@@ -22,3 +22,5 @@ export const uploadPdf = (file: File, title: string) => {
 };
 export const resumeJob = (id: string) => admin<IngestJob>(`/documents/${id}/resume`, { method: 'POST' });
 export const pauseJob = (id: string) => admin<IngestJob>(`/documents/${id}/pause`, { method: 'POST' });
+export const knowledgeOutline = () => admin<DocumentOutline[]>('/knowledge');
+export const sectionText = (id: string) => admin<SectionText>(`/knowledge/sections/${id}`);

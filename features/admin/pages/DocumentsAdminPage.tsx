@@ -1,73 +1,22 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ApiError } from '@/common/api/client';
-import type { AdminStatus, IngestJob } from '../model/types';
-import { adminStatus, adminToken, listJobs, pauseJob, resumeJob, setAdminToken, uploadPdf } from '../api/adminApi';
+import type { IngestJob } from '../model/types';
+import { listJobs, pauseJob, resumeJob, uploadPdf } from '../api/adminApi';
+import { AdminGate } from '../components/AdminGate';
 
 const MAX_BYTES = 60 * 1024 * 1024;
 const busyStatuses: IngestJob['status'][] = ['queued', 'running'];
 
 /**
- * Admin: upload PDFs into the document library and follow the jobs that read them. A job saves its place after every
- * few pages; when one fails or is paused, Resume carries on from the first page not yet stored. English only, and not
- * linked from the farmers' app.
+ * Admin: upload PDFs into the document library and follow the jobs that read them. A job first splits the PDF into
+ * sections under its headings, then stores them a few at a time; when one fails or is paused, Resume carries on from
+ * the first section not yet stored. English only, and not linked from the farmers' app.
  */
 export default function DocumentsAdminPage() {
-  const [status, setStatus] = useState<AdminStatus>();
-  const [signInError, setSignInError] = useState<string>();
-  const [checked, setChecked] = useState(false);
-
-  const signIn = useCallback(async (token: string) => {
-    setAdminToken(token);
-    try {
-      setStatus(await adminStatus());
-      setSignInError(undefined);
-    } catch (e) {
-      setAdminToken('');
-      setStatus(undefined);
-      setSignInError(e instanceof ApiError ? e.message : String(e));
-    }
-  }, []);
-
-  // A token kept from earlier in this tab signs in straight away.
-  useEffect(() => {
-    const kept = adminToken();
-    (kept ? signIn(kept) : Promise.resolve()).finally(() => setChecked(true));
-  }, [signIn]);
-
-  return (
-    <div className="stack-lg admin-page">
-      <header className="row between">
-        <h1>Document library</h1>
-        {status && <button type="button" className="link" onClick={() => { setAdminToken(''); setStatus(undefined); }}>Sign out</button>}
-      </header>
-      {!checked ? null : !status ? (
-        <SignIn onSignIn={signIn} error={signInError} />
-      ) : !status.documentLibrary ? (
-        <p className="notice">
-          The document library is not set up on this server. Set <code>agri.docs.db-url</code> (Postgres with pgvector)
-          and an embeddings service, then restart the backend.
-        </p>
-      ) : (
-        <Library />
-      )}
-    </div>
-  );
-}
-
-function SignIn({ onSignIn, error }: { onSignIn: (token: string) => void; error?: string }) {
-  const [token, setToken] = useState('');
-  return (
-    <form className="card stack" onSubmit={(e) => { e.preventDefault(); onSignIn(token.trim()); }}>
-      <label className="field">
-        <span>Admin token</span>
-        <input type="password" value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" required autoFocus />
-      </label>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="btn">Sign in</button>
-    </form>
-  );
+  return <AdminGate title="Document library"><Library /></AdminGate>;
 }
 
 function Library() {
@@ -138,8 +87,8 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
     <form className="card stack" onSubmit={submit}>
       <h2>Upload a PDF</h2>
       <p className="muted">
-        The PDF is read a few pages at a time into searchable passages. If reading stops part-way, Resume carries on
-        from the page where it stopped.
+        The PDF is split into sections under its headings (crop › part › topic), then stored a few sections at a time
+        as searchable passages. If storing stops part-way, Resume carries on from where it stopped.
       </p>
       <label className="field">
         <span>Title <small className="muted">· optional, e.g. PAU Package of Practices, Rabi 2025-26</small></span>
@@ -171,11 +120,13 @@ function JobCard({ job, onResume, onPause }: { job: IngestJob; onResume: () => v
         <span style={{ width: `${percent}%` }} />
       </div>
       <p className="muted">
-        {job.pagesDone} of {job.pageCount} pages stored ({percent}%) · {job.chunkCount} passages
+        {job.pagesDone} of {job.pageCount} pages stored ({percent}%)
+        {job.sectionCount > 0 && <> · {job.sectionCount} sections</>} · {job.chunkCount} passages
         {job.status === 'done' && job.finishedAt && ` · finished ${when(job.finishedAt)}`}
         {busyStatuses.includes(job.status) && ` · updated ${when(job.updatedAt)}`}
       </p>
       {job.error && <p className="error">{job.error}</p>}
+      {job.sectionCount > 0 && <p><Link className="link" href={`/admin/knowledge?doc=${job.id}`}>See its sections</Link></p>}
       <div className="row">
         {(job.status === 'failed' || job.status === 'paused') && (
           <button type="button" className="btn" onClick={onResume}>Resume from page {job.pagesDone + 1}</button>
