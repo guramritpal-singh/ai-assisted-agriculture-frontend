@@ -13,4 +13,7 @@ function announce(profile: FarmerProfile) {
 }
 
 export const createFarmer = (body: unknown) => send<FarmerProfile>('POST', '/farmers', body).then(announce);
+/** Saves only the language, as chosen with the switch in the header. */
+export const saveLanguage = (language: 'en' | 'pa') => send<FarmerProfile>('PUT', `${mePath}/language`, { language });
+
 export const updateMe = (body: unknown) => send<FarmerProfile>('PUT', mePath, body).then(announce);

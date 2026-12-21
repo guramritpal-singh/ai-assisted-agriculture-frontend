@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { FARMER_CHANGED, mePath } from '@/features/farmer/api/farmerApi';
+import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farmerApi';
 import { initials } from '@/features/farmer/model/initials';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 
@@ -18,6 +18,17 @@ export function Shell({ children }: { children: ReactNode }) {
     window.addEventListener(FARMER_CHANGED, reload);
     return () => window.removeEventListener(FARMER_CHANGED, reload);
   }, [reload]);
+  // The language is kept in a cookie in this browser and in the farmer's profile. A browser that has not chosen one
+  // yet (a new phone, cleared cookies) starts in the profile's language.
+  const profileLang = me.data?.language;
+  useEffect(() => {
+    if ((profileLang === 'en' || profileLang === 'pa') && !/(^|;\s*)lang=/.test(document.cookie)) setLang(profileLang);
+  }, [profileLang, setLang]);
+  const switchLanguage = () => {
+    const next = lang === 'en' ? 'pa' : 'en';
+    setLang(next);
+    if (me.data) saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
+  };
   const links = [
     { href: '/', label: t('navGuide'), active: path === '/' },
     { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
@@ -41,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <button type="button" className="lang" onClick={() => setLang(lang === 'en' ? 'pa' : 'en')}
+        <button type="button" className="lang" onClick={switchLanguage}
                 lang={lang === 'en' ? 'pa' : 'en'}>
           {t('switchLanguage')}
         </button>

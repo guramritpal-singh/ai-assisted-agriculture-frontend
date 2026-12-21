@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formBody } from '@/common/api/client';
+import { ChoiceSelect, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -13,6 +14,7 @@ import type { Product, Variety } from '../model/types';
 /** The varieties and products experts can choose from. */
 export function Catalog() {
   const { t, pick, date } = useI18n();
+  const { label } = useChoices();
   const crops = useLoad<Crop[]>(cropsPath);
   const [cropCode, setCropCode] = useState<string>();
   const code = cropCode ?? crops.data?.[0]?.code;
@@ -75,7 +77,7 @@ export function Catalog() {
           {products.data?.map((p) => (
             <li key={p.id} className="list-item">
               <strong>{p.name}</strong>
-              <span className="muted">{[p.activeIngredient, p.category, p.labelDose].filter(Boolean).join(' · ')}</span>
+              <span className="muted">{[p.activeIngredient, label('product_category', p.category), p.labelDose].filter(Boolean).join(' · ')}</span>
               <span className={p.pauApproved ? 'chip chip-live' : 'chip chip-retired'}>{p.pauApproved ? t('approved') : t('notApproved')}</span>
             </li>
           ))}
@@ -85,11 +87,8 @@ export function Catalog() {
           <Field label={t('productName')} error={productForm.fields.name}><input name="name" required maxLength={200} /></Field>
           <div className="grid2">
             <Field label={t('activeIngredient')} hint={t('optional')}><input name="activeIngredient" maxLength={200} /></Field>
-            <Field label={t('category')} hint={t('optional')}>
-              <select name="category" defaultValue="">
-                <option value="" />
-                {['Herbicide', 'Fungicide', 'Insecticide', 'Fertiliser', 'Micronutrient', 'Seed treatment'].map((c) => <option key={c}>{c}</option>)}
-              </select>
+            <Field label={t('category')} hint={t('optional')} error={productForm.fields.category}>
+              <ChoiceSelect list="product_category" name="category" />
             </Field>
             <Field label={t('labelDose')} hint={t('optional')}><input name="labelDose" maxLength={200} /></Field>
           </div>

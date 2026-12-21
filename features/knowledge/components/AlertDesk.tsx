@@ -1,6 +1,7 @@
 'use client';
 
 import { formBody } from '@/common/api/client';
+import { ChoiceSelect, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, StatusChip, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -13,8 +14,10 @@ import type { Alert } from '../model/types';
 /** Publish an alert for a district and crop, and see the ones already out. */
 export function AlertDesk() {
   const { t, pick, date } = useI18n();
+  const { label } = useChoices();
   const alerts = useLoad<Alert[]>(alertsPath);
   const crops = useLoad<Crop[]>(cropsPath);
+  const cropName = (code: string) => { const c = crops.data?.find((x) => x.code === code); return c ? pick(c.nameEn, c.namePa) : code; };
   const add = useSubmit((form) => publishAlert(formBody(form)), (a, form) => {
     form.reset();
     alerts.setData([a, ...(alerts.data ?? [])]);
@@ -26,7 +29,9 @@ export function AlertDesk() {
         <Field label={t('alertTitle')} error={add.fields.title}><input name="title" required maxLength={200} /></Field>
         <Field label={t('alertBody')} hint={t('optional')}><textarea name="body" rows={3} /></Field>
         <div className="grid2">
-          <Field label={t('district')} hint={t('allDistricts')}><input name="district" maxLength={100} /></Field>
+          <Field label={t('district')} error={add.fields.district}>
+            <ChoiceSelect list="district" name="district" empty={t('allDistricts')} />
+          </Field>
           <Field label={t('crop')}>
             <select name="cropCode" defaultValue="">
               <option value="">{t('allCrops')}</option>
@@ -54,7 +59,7 @@ export function AlertDesk() {
             <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
             {a.body && <p>{a.body}</p>}
             <p className="muted">
-              {a.district ?? t('allDistricts')} · {a.cropCode ?? t('allCrops')} · {date(a.validFrom)}{a.validTo && ` – ${date(a.validTo)}`}
+              {a.district ? label('district', a.district) : t('allDistricts')} · {a.cropCode ? cropName(a.cropCode) : t('allCrops')} · {date(a.validFrom)}{a.validTo && ` – ${date(a.validTo)}`}
             </p>
           </li>
         ))}

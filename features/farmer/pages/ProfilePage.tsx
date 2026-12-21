@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { formBody } from '@/common/api/client';
+import { ChoiceSelect, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
-import { PUNJAB_DISTRICTS } from '@/features/field/model/districts';
 import { guidePath } from '@/features/knowledge/api/knowledgeApi';
 import type { GuideStage } from '@/features/knowledge/model/types';
 import { createFarmer, mePath, updateMe } from '../api/farmerApi';
@@ -16,12 +16,14 @@ import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
 
 export default function ProfilePage() {
-  const { t } = useI18n();
+  const { t, setLang } = useI18n();
+  const { label } = useChoices();
   const me = useLoad<FarmerProfile>(mePath);
   const crops = useLoad<Crop[]>(cropsPath);
   const [saved, setSaved] = useState(false);
   const missing = me.error?.status === 404;
   const save = useSubmit((form) => (missing ? createFarmer : updateMe)(formBody(form)), (profile) => {
+    if (profile.language === 'en' || profile.language === 'pa') setLang(profile.language);
     me.setData(profile);
     me.reload();
     setSaved(true);
@@ -37,7 +39,7 @@ export default function ProfilePage() {
         <span className="avatar avatar-lg" aria-hidden>{initials(p?.name)}</span>
         <div>
           <h1>{p?.name ?? t('profileTitle')}</h1>
-          {p && <p className="muted">{[p.village, p.district].filter(Boolean).join(', ')}</p>}
+          {p && <p className="muted">{[p.village, label('district', p.district)].filter(Boolean).join(', ')}</p>}
         </div>
       </div>
       {missing && <p className="notice">{t('noProfile')}</p>}
@@ -64,16 +66,12 @@ export default function ProfilePage() {
           <input name="village" maxLength={100} defaultValue={p?.village ?? ''} />
         </Field>
         <Field label={t('district')} error={save.fields.district}>
-          <select name="district" defaultValue={p?.district ?? ''}>
-            <option value="">—</option>
-            {PUNJAB_DISTRICTS.map((d) => <option key={d}>{d}</option>)}
-          </select>
+          <ChoiceSelect list="district" name="district" defaultValue={p?.district} empty="—" />
         </Field>
         <Field label={t('language')}>
           <select name="language" defaultValue={p?.language ?? 'pa'}>
             <option value="pa">ਪੰਜਾਬੀ</option>
             <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
           </select>
         </Field>
         <ErrorBox error={save.error} />

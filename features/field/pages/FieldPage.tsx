@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { use } from 'react';
+import { useChoices } from '@/common/choices/choices';
 import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -15,6 +16,7 @@ import type { Plot } from '../model/types';
 export default function FieldPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { t, pick, date } = useI18n();
+  const { label } = useChoices();
   const plots = useLoad<Plot[]>(plotsPath);
   const cycles = useLoad<CropCycle[]>(cyclesOnPlotPath(id));
   const crops = useLoad<Crop[]>(cropsPath);
@@ -31,7 +33,8 @@ export default function FieldPage({ params }: { params: Promise<{ id: string }> 
         <Link href="/fields" className="link">← {t('fieldsTitle')}</Link>
         <h1>{plot.name}</h1>
         <p className="muted">
-          {[plot.village, plot.district, plot.areaAcres != null && `${plot.areaAcres} ac`, plot.soilType, plot.irrigationSource]
+          {[plot.village, label('district', plot.district), plot.areaAcres != null && `${plot.areaAcres} ac`,
+            label('soil_type', plot.soilType), label('irrigation_source', plot.irrigationSource)]
             .filter(Boolean).join(' · ')}
         </p>
       </div>

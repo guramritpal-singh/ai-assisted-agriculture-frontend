@@ -3,12 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { formBody } from '@/common/api/client';
+import { ChoiceSelect } from '@/common/choices/choices';
 import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { addPlot } from '@/features/field/api/fieldApi';
-import { PUNJAB_DISTRICTS } from '@/features/field/model/districts';
 import type { Plot } from '@/features/field/model/types';
 import { varietiesPath } from '@/features/knowledge/api/knowledgeApi';
 import type { Variety } from '@/features/knowledge/model/types';
@@ -76,10 +76,9 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
             <input name="newFieldName" required maxLength={200} />
           </Field>
           <Field label={t('village')} hint={t('optional')}><input name="newVillage" maxLength={100} /></Field>
-          <Field label={t('district')} hint={t('optional')}>
-            <input name="newDistrict" maxLength={100} list="start-crop-districts" />
+          <Field label={t('district')} hint={t('optional')} error={start.fields.district}>
+            <ChoiceSelect list="district" name="newDistrict" />
           </Field>
-          <datalist id="start-crop-districts">{PUNJAB_DISTRICTS.map((d) => <option key={d} value={d} />)}</datalist>
         </div>
       )}
       <div className="grid2">
@@ -99,28 +98,19 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
         <Field label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
           <input name="sowingDate" type="date" required defaultValue={todayInPunjab()} />
         </Field>
-        <Field label={t(terms.methodLabel)} hint={t('optional')}>
-          <select name="sowingMethod" defaultValue="" key={`method-${chosen}`}>
-            <option value="" />
-            {terms.methods.map((m) => <option key={m}>{m}</option>)}
-          </select>
+        <Field label={t(terms.methodLabel)} hint={t('optional')} error={start.fields.sowingMethod}>
+          <ChoiceSelect list="sowing_method" name="sowingMethod" cropCode={chosen} />
         </Field>
         <Field label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
           <input name="seedRateKgAcre" type="number" min="0.1" step="0.1" inputMode="decimal" />
         </Field>
-        <Field label={t('previousCrop')} hint={t('optional')}>
-          <input name="previousCrop" maxLength={50} list="previous-crops" />
+        <Field label={t('previousCrop')} hint={t('optional')} error={start.fields.previousCrop}>
+          <ChoiceSelect list="previous_crop" name="previousCrop" cropCode={chosen} />
         </Field>
-        <Field label={t('residueHandling')} hint={t('optional')}>
-          <select name="residueHandling" defaultValue="" key={`residue-${chosen}`}>
-            <option value="" />
-            {terms.residue.map((r) => <option key={r}>{r}</option>)}
-          </select>
+        <Field label={t('residueHandling')} hint={t('optional')} error={start.fields.residueHandling}>
+          <ChoiceSelect list="residue_handling" name="residueHandling" cropCode={chosen} />
         </Field>
       </div>
-      <datalist id="previous-crops">
-        {terms.previousCrops.map((c) => <option key={c} value={c} />)}
-      </datalist>
       <ErrorBox error={start.error} />
       <button className="btn" disabled={start.busy || !chosen}>{start.busy ? t('saving') : t('startCrop')}</button>
     </form>

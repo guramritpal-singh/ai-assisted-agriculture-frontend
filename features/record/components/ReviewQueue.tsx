@@ -1,6 +1,7 @@
 'use client';
 
 import { formBody } from '@/common/api/client';
+import { useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -14,6 +15,7 @@ import type { ReviewItem } from '../model/types';
 /** Photos farmers sent to an expert, oldest first, each with a form to answer it. */
 export function ReviewQueue() {
   const { t, pick, date } = useI18n();
+  const { label } = useChoices();
   const queue = useLoad<ReviewItem[]>(waitingReviewsPath);
   const products = useLoad<Product[]>(productsPath);
   const crops = useLoad<Crop[]>(cropsPath);
@@ -30,7 +32,7 @@ export function ReviewQueue() {
           {item.observation.photoUrl && <img src={item.observation.photoUrl} alt="" />}
           <div className="stack">
             <p className="muted">
-              {item.plotName}{item.district && `, ${item.district}`} · {cropName(item.cropCode)} ·{' '}
+              {item.plotName}{item.district && `, ${label('district', item.district)}`} · {cropName(item.cropCode)} ·{' '}
               {item.observation.daysAfterSowing != null && t('day', { n: item.observation.daysAfterSowing })} · {date(item.observation.observedAt)}
               {item.taskTitle && ` · ${item.taskTitle}`}
             </p>
