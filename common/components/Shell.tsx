@@ -10,6 +10,12 @@ import { initials } from '@/features/farmer/model/initials';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 
 export function Shell({ children }: { children: ReactNode }) {
+  // The admin pages stand apart from the farmers' app: no header, menu or footer, and nothing loaded for a farmer.
+  if (usePathname().startsWith('/admin')) return <main className="page admin">{children}</main>;
+  return <AppShell>{children}</AppShell>;
+}
+
+function AppShell({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const path = usePathname();
   const me = useLoad<FarmerProfile>(mePath);

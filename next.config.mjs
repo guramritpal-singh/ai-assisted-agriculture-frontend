@@ -5,6 +5,8 @@
 const nextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
+  // proxy.ts reads request bodies up to this size; the admin page uploads PDFs of up to 60 MB (the backend's limit).
+  experimental: { proxyClientMaxBodySize: '61mb' },
   // The crop guide moved to the home page; old links to /guide still land on it.
   async redirects() {
     return [{ source: '/guide', destination: '/', permanent: false }];

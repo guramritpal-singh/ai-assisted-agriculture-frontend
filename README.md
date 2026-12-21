@@ -24,6 +24,12 @@ For local development, put them in `.env.local` (ignored by git). Leave the key 
 
 A production build: `npm run build`, then `npm start`, which listens on `PORT` (3000 when it is not set).
 
+## Admin
+`/admin` (not linked from the app, English only) uploads PDFs into the backend's document library and shows each
+upload's progress, with Pause and Resume. Sign in with the backend's admin token (`agri.admin-token`); it is kept for
+the browser tab only. It has its own bare layout, without the app's header and menu. Uploads go through the proxy,
+whose body limit is raised to 61 MB in `next.config.mjs`.
+
 ## Deploy on Render
 
 New → Web Service → this repository, in the same region as the backend:
