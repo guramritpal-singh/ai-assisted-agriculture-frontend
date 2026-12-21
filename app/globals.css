@@ -216,7 +216,7 @@ a.list-item:hover { border-color: var(--green); }
 }
 
 /* The stage being shown: the farmer's current one unless they step to another. */
-.stage-panel { border-top: 6px solid var(--dot); }
+.stage-panel { border-top: 6px solid var(--dot); display: flex; flex-direction: column; gap: 1rem; padding-bottom: 1.25rem; }
 .stage-panel.now { background: linear-gradient(var(--green-soft), #fff 140px); }
 .stage-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
 .stage-panel-head h2 { margin: 0; }
