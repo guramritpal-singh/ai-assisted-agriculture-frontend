@@ -42,7 +42,7 @@ export default function GuidePage() {
       <div className="row between">
         <h1>{t('guideTitle')}</h1>
         {crops.data && crops.data.length > 1 && (
-          <select value={code} onChange={(e) => { setCropCode(e.target.value); setPicked(undefined); }} aria-label={t('crop')}>
+          <select className="inline" value={code} onChange={(e) => { setCropCode(e.target.value); setPicked(undefined); }} aria-label={t('crop')}>
             {crops.data.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
           </select>
         )}

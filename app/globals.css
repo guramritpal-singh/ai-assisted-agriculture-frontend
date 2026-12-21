@@ -110,6 +110,8 @@ details.card[open] > summary { margin-bottom: .75rem; }
 input:not([type=checkbox]):not([type=file]), select, textarea {
   width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
 }
+/* A dropdown that sits beside a heading instead of filling the line. */
+select.inline { width: auto; min-width: 14rem; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
   outline: 3px solid var(--sarson); outline-offset: 2px;
 }
