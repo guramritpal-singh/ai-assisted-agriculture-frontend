@@ -18,6 +18,12 @@ const SOWN: Terms = {
 };
 
 const TERMS: Record<string, Terms> = {
+  cotton: {
+    ...SOWN,
+    methods: ['Seed drill', 'Planter', 'By hand (dibbling)', 'On beds'],
+    previousCrops: ['Wheat', 'Barley', 'Gram', 'Raya', 'Fallow'],
+    residue: ['Wheat straw removed for fodder', 'Incorporated', 'Burnt', 'No residue'],
+  },
   rice: {
     dateLabel: 'transplantDate', dateHint: 'transplantDateHint', startedOn: 'transplanted', correctDate: 'changeTransplant',
     methodLabel: 'transplantMethod', guideIntro: 'guideIntroTransplant',
