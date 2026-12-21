@@ -11,8 +11,10 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, onChange, photoHref }: {
+export function TaskItem({ task, cycleId, onChange, photoHref, readOnly = false }: {
   task: Task; cycleId: string; onChange: (calendar: Calendar) => void; photoHref?: string;
+  /** An expert looking at a farmer's crop: no Done / Skip / Add photo. */
+  readOnly?: boolean;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,7 @@ export function TaskItem({ task, cycleId, onChange, photoHref }: {
           {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
         </details>
       )}
-      <div className="task-actions">
+      {!readOnly && <div className="task-actions">
         {open ? (
           <>
             <button type="button" className="btn" disabled={busy} onClick={() => mark('done')}>{t('taskDone')}</button>
@@ -65,8 +67,8 @@ export function TaskItem({ task, cycleId, onChange, photoHref }: {
         {task.requiresPhoto && (
           <Link className="btn ghost" href={photoHref ?? `/crops/${cycleId}?task=${task.id}#record`}>{t('taskAddPhoto')}</Link>
         )}
-      </div>
-      <ErrorBox error={error} />
+      </div>}
+      {!readOnly && <ErrorBox error={error} />}
     </li>
   );
 }

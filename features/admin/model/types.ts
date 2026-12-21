@@ -1,3 +1,5 @@
+import type { VillageDetail } from '@/features/location/model/types';
+
 /**
  * An uploaded PDF and the job reading it. The PDF is split into sectionCount sections, stored in order; pagesDone
  * pages are stored, and Resume carries on from pagesDone + 1.
@@ -9,6 +11,19 @@ export type IngestJob = {
   error: string | null; createdAt: string; updatedAt: string; finishedAt: string | null;
   /** Only searchable uploads are searched; the others stay in the knowledge base. */
   searchable: boolean;
+};
+
+/** Someone who can sign in, as the admin's user list shows them. */
+export type AdminUser = {
+  id: number; username: string; name: string; fatherName: string | null; role: 'farmer' | 'expert' | 'admin';
+  phone: string | null; village: VillageDetail | null; lastLoginAt: string | null; createdAt: string;
+};
+export type NewUser = {
+  username: string; password: string; name: string; role: AdminUser['role'];
+  fatherName?: string; villageId?: number; phone?: string;
+};
+export type UserChange = {
+  name: string; fatherName?: string; villageId?: number; phone?: string; role: AdminUser['role'];
 };
 
 export type AdminStatus = { documentLibrary: boolean };
@@ -39,4 +54,37 @@ export type SearchHit = {
   chunkId: string; sectionId: string; documentId: string; documentTitle: string; crop: string | null; path: string;
   pageFrom: number; pageTo: number; pageLabel: string | null; text: string;
   score: number; vectorRank: number | null; similarity: number | null; keywordRank: number | null;
+};
+
+/**
+ * One season's PAU Package of Practices for a crop. draftingState is running, ready or failed when Claude drafted it
+ * from a booklet; cropRecords is how many crop records follow its days.
+ */
+export type EditionSummary = {
+  id: number; cropCode: string; season: string; title: string | null;
+  status: 'draft' | 'live' | 'retired';
+  draftingState: 'running' | 'ready' | 'failed' | null; draftingError: string | null;
+  sourceDocId: string | null; createdAt: string; liveSince: string | null; cropRecords: number;
+};
+
+/** A stage as the edition has it, beside the live edition's days (null when this is the live one). */
+export type EditionStage = {
+  code: string; nameEn: string; startDay: number; endDay: number;
+  liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
+};
+
+export type EditionTask = {
+  code: string; stageCode: string; kind: string; titleEn: string; offsetDay: number; windowDays: number;
+  liveOffsetDay: number | null; liveWindowDays: number | null;
+  sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+};
+
+/** Sowing window as month-day, e.g. "10-25". */
+export type EditionVariety = { id: number; name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
+
+export type EditionDetail = {
+  edition: EditionSummary; summary: string | null; stages: EditionStage[]; tasks: EditionTask[];
+  varieties: EditionVariety[];
+  /** The live edition's season the days are compared with; null when this edition is the live one. */
+  comparedWith: string | null;
 };

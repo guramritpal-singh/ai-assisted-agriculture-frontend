@@ -2,7 +2,8 @@ import type { Stage } from '@/features/crop/model/types';
 
 export type Variety = {
   id: number; cropId: number; name: string; durationDays: number | null;
-  sowingWindowStart: string | null; sowingWindowEnd: string | null;
+  /** Sowing window as month-day, "10-25"; the variety's PAU edition says which season. */
+  sowingFrom: string | null; sowingTo: string | null;
 };
 
 export type Product = {
@@ -13,9 +14,16 @@ export type Product = {
 export type GuideTask = {
   code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
   instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null; sourceRefPa: string | null;
+  sourcePage: string | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };
+
+/** One season's PAU Package of Practices for a crop; the guide and new crop records follow the live one. */
+export type Edition = {
+  id: number; cropCode: string; season: string; title: string | null; sourceDocId: string | null;
+  status: 'draft' | 'live' | 'retired'; notes: string | null; liveSince: string | null;
+};
 
 export type Rule = {
   id: number; cropCode: string | null; stageCode: string | null; condition: Record<string, unknown>;

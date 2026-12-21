@@ -6,6 +6,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import type { Task } from '@/features/crop/model/types';
 import { addObservation, giveFeedback } from '../api/recordApi';
 import type { Advice, Feedback, Observation } from '../model/types';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 /** Phone photos are often 4–8 MB. Send a 1600-pixel JPEG instead: plenty for a leaf, and quick on a rural connection. */
 async function shrink(file: File): Promise<Blob> {
@@ -51,14 +52,14 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
 
   return (
     <form className="card stack" id="record" onSubmit={onSubmit} onChange={() => setNoInput(false)}>
-      <h2>{t('recordTitle')}</h2>
+      <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
       <Field label={t('forTask')}>
         <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
           <option value="">{t('noTask')}</option>
           {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
         </select>
       </Field>
-      <Field label={t('photo')}>
+      <Field help="photo" label={t('photo')}>
         <input type="file" name="photo" accept="image/*" capture="environment"
                onChange={(e) => {
                  const f = e.target.files?.[0];
@@ -66,7 +67,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
                }} />
       </Field>
       {preview && <img className="preview" src={preview} alt="" />}
-      <Field label={t('note')}>
+      <Field help="note" label={t('note')}>
         <textarea name="text" rows={3} placeholder={t('notePlaceholder')} />
       </Field>
       <label className="check">

@@ -6,6 +6,7 @@ import { ApiError } from '@/common/api/client';
 import type { IngestJob } from '../model/types';
 import { listJobs, pauseJob, resumeJob, setSearchable, uploadPdf } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
+import { HelpTip } from '@/features/help/components/HelpTip';
 
 const MAX_BYTES = 60 * 1024 * 1024;
 const busyStatuses: IngestJob['status'][] = ['queued', 'running'];
@@ -16,7 +17,7 @@ const busyStatuses: IngestJob['status'][] = ['queued', 'running'];
  * the first section not yet stored. English only, and not linked from the farmers' app.
  */
 export default function DocumentsAdminPage() {
-  return <AdminGate title="Document library"><Library /></AdminGate>;
+  return <AdminGate title="Uploads" intro="PAU booklets in the document library, and the jobs that read them."><Library /></AdminGate>;
 }
 
 function Library() {
@@ -45,7 +46,7 @@ function Library() {
       <UploadForm onUploaded={refresh} />
       <section className="stack">
         <div className="row between">
-          <h2>Uploads</h2>
+          <h2>Uploads <HelpTip id="admin-reading" /></h2>
           <button type="button" className="btn ghost" onClick={refresh}>Refresh</button>
         </div>
         {loadError && <p className="error" role="alert">{loadError}</p>}
@@ -88,17 +89,17 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
 
   return (
     <form className="card stack" onSubmit={submit}>
-      <h2>Upload a PDF</h2>
+      <h2>Upload a PDF <HelpTip id="admin-upload" /></h2>
       <p className="muted">
         The PDF is split into sections under its headings (crop › part › topic), then stored a few sections at a time
         as searchable passages. If storing stops part-way, Resume carries on from where it stopped.
       </p>
       <label className="field">
-        <span>Title <small className="muted">· optional, e.g. PAU Package of Practices, Rabi 2025-26</small></span>
+        <span>Title <small className="muted">· optional, e.g. PAU Package of Practices, Rabi 2025-26</small><HelpTip id="admin-title" /></span>
         <input name="title" maxLength={300} />
       </label>
       <label className="field">
-        <span>PDF file <small className="muted">· up to 60 MB</small></span>
+        <span>PDF file <small className="muted">· up to 60 MB</small><HelpTip id="admin-pdf" /></span>
         <input ref={fileInput} type="file" accept="application/pdf,.pdf" required />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
@@ -121,6 +122,7 @@ function JobCard({ job, onResume, onPause, onSearchable }: {
         <span className="row">
           {!job.searchable && <span className="chip chip-job-paused">not in search</span>}
           <span className={`chip chip-job-${job.status}`}>{job.status}</span>
+          <HelpTip id="admin-job-status" />
         </span>
       </div>
       <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={job.pageCount} aria-valuenow={job.pagesDone}
@@ -142,7 +144,7 @@ function JobCard({ job, onResume, onPause, onSearchable }: {
         {busyStatuses.includes(job.status) && <button type="button" className="btn ghost" onClick={onPause}>Pause</button>}
         <label className="row in-search">
           <input type="checkbox" checked={job.searchable} onChange={(e) => onSearchable(e.target.checked)} />
-          In search <small className="muted">· untick for an old edition</small>
+          In search <small className="muted">· untick for an old edition</small><HelpTip id="admin-in-search-word" />
         </label>
       </div>
     </li>
