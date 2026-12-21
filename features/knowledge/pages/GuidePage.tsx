@@ -109,8 +109,8 @@ export default function GuidePage() {
                     <strong>{pick(task.titleEn, task.titlePa)}</strong>
                     <span className="muted">{task.offsetDay < 0 ? t('dayBefore', { n: -task.offsetDay }) : t('dayOffset', { n: task.offsetDay })}</span>
                   </div>
-                  {task.instructionsMd && <p>{task.instructionsMd}</p>}
-                  {task.sourceRef && <p className="source">{t('source')}: {task.sourceRef}</p>}
+                  {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
+                  {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
                 </li>
               ))}
             </ul>

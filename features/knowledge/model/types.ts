@@ -12,7 +12,7 @@ export type Product = {
 
 export type GuideTask = {
   code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
-  instructionsMd: string | null; sourceRef: string | null;
+  instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null; sourceRefPa: string | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };

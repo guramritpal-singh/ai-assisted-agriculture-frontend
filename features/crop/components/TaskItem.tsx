@@ -7,6 +7,9 @@ import { useI18n } from '@/common/i18n/i18n';
 import { updateTask } from '../api/cropApi';
 import type { Calendar, Task } from '../model/types';
 
+const SOWN_AT_START = 'Recorded when this crop record was created.';
+const PAST_AT_START = 'Window had already passed when this crop record was created.';
+
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
 export function TaskItem({ task, cycleId, onChange, photoHref }: {
   task: Task; cycleId: string; onChange: (calendar: Calendar) => void; photoHref?: string;
@@ -15,6 +18,9 @@ export function TaskItem({ task, cycleId, onChange, photoHref }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const open = task.status === 'pending' || task.status === 'overdue';
+  // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
+  const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
+    : notes === PAST_AT_START ? t('notePastAtStart') : notes;
 
   async function mark(status: 'pending' | 'done' | 'skipped') {
     setBusy(true);
@@ -41,10 +47,10 @@ export function TaskItem({ task, cycleId, onChange, photoHref }: {
       {(task.instructionsMd || task.photoGuide || task.notes) && (
         <details className="task-more">
           <summary>{t('advice')}</summary>
-          {task.instructionsMd && <p>{task.instructionsMd}</p>}
-          {task.requiresPhoto && task.photoGuide && <p><strong>{t('photoGuide')}:</strong> {task.photoGuide}</p>}
-          {task.notes && <p className="muted">{task.notes}</p>}
-          {task.sourceRef && <p className="source">{t('source')}: {task.sourceRef}</p>}
+          {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
+          {task.requiresPhoto && task.photoGuide && <p><strong>{t('photoGuide')}:</strong> {pick(task.photoGuide, task.photoGuidePa)}</p>}
+          {task.notes && <p className="muted">{noteText(task.notes)}</p>}
+          {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
         </details>
       )}
       <div className="task-actions">

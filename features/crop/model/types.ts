@@ -5,8 +5,8 @@ export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
 export type Task = {
   id: string; code: string; stage: string; kind: string; titleEn: string; titlePa: string | null;
   windowStart: string; dueDate: string; windowEnd: string; status: TaskStatus; completedAt: string | null;
-  notes: string | null; instructionsMd: string | null; sourceRef: string | null; requiresPhoto: boolean;
-  photoGuide: string | null;
+  notes: string | null; instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null;
+  sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
 };
 
 export type Calendar = {
