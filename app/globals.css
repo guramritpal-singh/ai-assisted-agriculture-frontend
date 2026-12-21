@@ -189,11 +189,11 @@ a.list-item:hover { border-color: var(--green); }
 .alert-warning { border-left-color: var(--sarson); background: var(--sarson-soft); }
 .alert-urgent { border-left-color: var(--red); background: var(--red-soft); }
 
-/* Crop guide: the page uses the full width, with the crop tabs in a column on the right. */
+/* Crop guide: the page uses the full width, with the crop tabs in a column on the left. */
 .page-wide { max-width: 1440px; }
-.guide-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 1.75rem; align-items: start; }
-.guide-main { grid-column: 1; grid-row: 1; }
-.crop-side { grid-column: 2; grid-row: 1; position: sticky; top: 5.5rem; }
+.guide-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.75rem; align-items: start; }
+.guide-main { grid-column: 2; grid-row: 1; }
+.crop-side { grid-column: 1; grid-row: 1; position: sticky; top: 5.5rem; }
 .crop-tabs { display: flex; flex-direction: column; gap: .4rem; }
 .crop-tab { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: .15rem; background: #fff;
   border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 10px; padding: .65rem .8rem; }
