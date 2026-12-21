@@ -264,3 +264,47 @@ a.list-item:hover { border-color: var(--green); }
 .kb-hit-text { margin: .25rem 0 0; white-space: pre-wrap; font-size: .95rem; }
 .kb-why { margin: .2rem 0 0; font-size: .8rem; }
 .admin-page .in-search { gap: .35rem; font-size: .95rem; cursor: pointer; }
+
+/* The farmer's chat: an Ask button at the bottom right, opening a panel (the whole screen on a phone). */
+.chat-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: inline-flex; align-items: center; gap: .4rem;
+  min-height: 52px; padding: .6rem 1.2rem; border: 0; border-radius: 999px; background: var(--green); color: #fff;
+  font: inherit; font-weight: 700; box-shadow: 0 6px 20px rgb(0 0 0 / .2); cursor: pointer; }
+.chat-panel { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; flex-direction: column;
+  width: min(440px, calc(100vw - 2rem)); height: min(680px, calc(100dvh - 2rem)); background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 40px rgb(0 0 0 / .22); overflow: hidden; }
+@media (max-width: 520px) { .chat-panel { inset: 0; width: auto; height: auto; border-radius: 0; border: 0; } }
+.chat-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .65rem .9rem;
+  background: var(--green); color: #fff; }
+.chat-head .link { color: #fff; font-size: .9rem; }
+.chat-head .link:disabled { opacity: .5; cursor: default; }
+.chat-close { background: none; border: 0; color: #fff; font-size: 1.6rem; line-height: 1; padding: 0 .2rem; cursor: pointer; }
+.chat-body { flex: 1; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .7rem; background: var(--paper); }
+.chat-intro { margin: auto 0; text-align: center; padding: 0 .5rem; }
+.chat-msg { max-width: 92%; padding: .6rem .8rem; border-radius: var(--radius); line-height: 1.5; overflow-wrap: anywhere; }
+.chat-question { align-self: flex-end; background: var(--green); color: #fff; white-space: pre-wrap; border-bottom-right-radius: 4px; }
+.chat-answer { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.chat-failed { background: var(--red-soft); border-color: transparent; color: var(--red); }
+.chat-text p { margin: 0 0 .45rem; }
+.chat-text p:last-child, .chat-text ul:last-child { margin-bottom: 0; }
+.chat-text ul { margin: 0 0 .45rem; padding-left: 1.15rem; }
+.chat-text li { margin: .2rem 0; }
+.chat-text li.chat-sub { margin-left: 1rem; list-style: circle; }
+.chat-cite { font-size: .7em; font-weight: 700; color: var(--green); background: var(--green-soft); border-radius: 4px;
+  padding: 0 .25em; margin-left: .1em; }
+.chat-sources { margin-top: .6rem; padding-top: .5rem; border-top: 1px solid var(--line); font-size: .85rem; }
+.chat-sources ul { list-style: none; margin: .25rem 0 0; padding: 0; }
+.chat-sources li { margin: .25rem 0; }
+.chat-sources .chat-cite { margin: 0 .15em 0 0; }
+.chat-status { margin: 0; color: var(--muted); display: flex; align-items: center; gap: .5rem; }
+.chat-dots { width: .6rem; height: .6rem; border-radius: 50%; background: var(--sarson); animation: chat-pulse 1s ease-in-out infinite; }
+@keyframes chat-pulse { 50% { opacity: .25; transform: scale(.7); } }
+.chat-error { margin: 0; color: var(--red); background: var(--red-soft); padding: .5rem .7rem; border-radius: 8px; }
+.chat-input { display: flex; gap: .5rem; padding: .6rem; border-top: 1px solid var(--line); background: var(--card); }
+.chat-input textarea { flex: 1; resize: none; min-height: 44px; font: inherit; }
+.chat-note { margin: 0; padding: 0 .8rem .6rem; font-size: .75rem; color: var(--muted); background: var(--card); }
+.chat-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.chat-history li { display: flex; align-items: center; gap: .5rem; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: .3rem .6rem; }
+.chat-history li.on { border-color: var(--green); }
+.chat-history-open { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; background: none;
+  border: 0; padding: .3rem 0; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }

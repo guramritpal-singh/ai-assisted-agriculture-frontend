@@ -52,6 +52,7 @@ New → Web Service → this repository, in the same region as the backend:
 | `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
+| Ask (every farmer page) | Farmer | The round Ask button opens the chat: questions answered from the PAU booklets as they are written, with the booklet pages they come from; earlier chats kept. Full screen on a phone |
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
@@ -69,6 +70,7 @@ features/
   crop/       crops, crop records, task calendar, Today
   record/     photos and notes, expert answers, advice feedback, harvest
   knowledge/  crop guide, varieties, products, tips, alerts, expert desk
+  chat/       the farmer's chat (answers stream in over server-sent events, read with fetch)
 ```
 
 Each feature has `api/` (its server calls: names ending in `Path` are read with `useLoad`, the rest send changes),
@@ -78,4 +80,5 @@ Each feature has `api/` (its server calls: names ending in `Path` are read with 
 
 - No sign-in: anyone who can open the app can act as farmer or expert.
 - No AI diagnosis: every photo sent with "Ask an expert" waits for a person.
+- Chat answers cannot yet be rated, and experts do not yet see them.
 - Task titles and stage names come from the crop timeline, which has Punjabi for only a few of them.

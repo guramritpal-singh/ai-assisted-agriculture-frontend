@@ -8,6 +8,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farmerApi';
 import { initials } from '@/features/farmer/model/initials';
 import type { FarmerProfile } from '@/features/farmer/model/types';
+import { ChatWidget } from '@/features/chat/components/ChatWidget';
 
 export function Shell({ children }: { children: ReactNode }) {
   // The admin pages stand apart from the farmers' app: no header, menu or footer, and nothing loaded for a farmer.
@@ -69,6 +70,7 @@ function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main className={path === '/' ? 'page page-wide' : 'page'}>{children}</main>
       <footer className="foot">{t('draftNotice')}</footer>
+      <ChatWidget />
     </>
   );
 }
