@@ -54,7 +54,7 @@ function Editions() {
                 </span>
                 <small className="muted">
                   {e.title ?? 'No title'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
-                  {e.liveSince && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
+                  {e.liveSince && e.status === 'live' && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
                 </small>
               </button>
             ))}
@@ -202,7 +202,10 @@ function Review({ id, onChanged, onGone }: { id: number; onChanged: () => void; 
         <div className="edition-summary">
           <strong>Claude&apos;s summary</strong>
           <p>{detail.summary}</p>
-          <small className="muted">{changed} day{changed === 1 ? '' : 's'} differ from the live edition · {sourced} of {detail.tasks.length} tasks cite a booklet page</small>
+          <small className="muted">
+            {e.status === 'draft' && `${changed} ${changed === 1 ? 'row differs' : 'rows differ'} from the live edition · `}
+            {sourced} of {detail.tasks.length} tasks cite a booklet page
+          </small>
         </div>
       )}
       {!running && e.draftingState !== 'failed' && (
@@ -260,7 +263,7 @@ function StageLine({ id, stage: s, editable, compare, onSaved, onError }: LinePr
   return (
     <tr className={differs ? 'differs' : undefined}>
       <td>{s.nameEn}</td>
-      {compare && <td className="muted">{s.liveStartDay === null ? '—' : `${s.liveStartDay} to ${s.liveEndDay}`}</td>}
+      {compare && <td className="muted live">{s.liveStartDay === null ? '—' : `${s.liveStartDay} to ${s.liveEndDay}`}</td>}
       <td>{editable ? (
         <span className="row nowrap">
           <input className="day" type="number" value={start} onChange={(e) => setStart(e.target.value)} aria-label="From day" /> to
@@ -285,7 +288,7 @@ function TaskLine({ id, task: t, stageName, docId, editable, compare, onSaved, o
   return (
     <tr className={differs ? 'differs' : undefined}>
       <td>{t.titleEn}<small className="muted block">{stageName}</small></td>
-      {compare && <td className="muted">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} +${t.liveWindowDays}`}</td>}
+      {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} +${t.liveWindowDays}`}</td>}
       <td>{editable ? <input className="day" type="number" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Due day" /> : t.offsetDay}</td>
       <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days" /> : `+${t.windowDays}`}</td>
       <td>{editable ? (
