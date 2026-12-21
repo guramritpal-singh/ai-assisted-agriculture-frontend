@@ -73,10 +73,8 @@ export default function GuidePage() {
       )}
     <div className="stack-lg guide-main">
       <h1>{t('guideTitle')}</h1>
-      <p className="notice">{t('draftNotice')}</p>
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!guide.data && !guide.error && <Loading />}
-      {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
 
       {stages && selected && (
         <section className={`card stage-panel${selected.code === mine?.stageCode ? ' now' : ''}`}
@@ -139,6 +137,8 @@ export default function GuidePage() {
         </section>
       )}
 
+      {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
+      <p className="notice">{t('draftNotice')}</p>
       {guide.data && (
         <form className="card stack" onSubmit={tip.onSubmit} onChange={() => setSent(false)}>
           <h2>{t('shareTip')}</h2>
