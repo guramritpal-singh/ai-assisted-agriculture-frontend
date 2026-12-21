@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 const en = {
   appName: 'Khet Saathi',
   tagline: 'Crop calendar and advice',
-  navToday: 'Today', navFields: 'Fields', navProfile: 'Profile', navGuide: 'Crop guide', navExpert: 'Expert', navAdmin: 'Admin', navUsers: 'Users',
+  navToday: 'Today', navFields: 'Fields', navProfile: 'Profile', navGuide: 'Crop guide', navExpert: 'Expert', navAdmin: 'Admin', navUsers: 'Users', navOpenApp: 'Open the app',
   navFarmers: 'Farmers', navManageCrops: 'Manage crops', navKnowledgeBase: 'Knowledge base', knowledgeBaseIntro: 'Browse and search what the PAU booklets say.', navProducts: 'Products',
   manageCropsIntro: "Crop calendars drafted from PAU booklets. Check each stage's and task's days, fix them, then publish.",
   productsIntro: 'Seeds, fertilisers and sprays you offer to farmers. Coming soon.', productsEmpty: 'You have not added any products yet.', comingSoon: 'Coming soon', addOffering: 'Add product',
@@ -112,7 +112,7 @@ const pa: Record<Key, string> = {
   chatFailed: 'ਜਵਾਬ ਨਹੀਂ ਲਿਖ ਸਕੇ। ਫਿਰ ਪੁੱਛੋ।', chatStopped: 'ਕੁਨੈਕਸ਼ਨ ਟੁੱਟ ਗਿਆ। ਜਵਾਬ ਵੇਖਣ ਲਈ ਗੱਲਬਾਤ ਫਿਰ ਖੋਲ੍ਹੋ।',
   appName: 'ਖੇਤ ਸਾਥੀ',
   tagline: 'ਫ਼ਸਲ ਕੈਲੰਡਰ ਅਤੇ ਸਲਾਹ',
-  navToday: 'ਅੱਜ', navFields: 'ਖੇਤ', navProfile: 'ਪ੍ਰੋਫ਼ਾਈਲ', navGuide: 'ਫ਼ਸਲ ਗਾਈਡ', navExpert: 'ਮਾਹਿਰ', navAdmin: 'ਪ੍ਰਬੰਧਕ', navUsers: 'ਵਰਤੋਂਕਾਰ',
+  navToday: 'ਅੱਜ', navFields: 'ਖੇਤ', navProfile: 'ਪ੍ਰੋਫ਼ਾਈਲ', navGuide: 'ਫ਼ਸਲ ਗਾਈਡ', navExpert: 'ਮਾਹਿਰ', navAdmin: 'ਪ੍ਰਬੰਧਕ', navUsers: 'ਵਰਤੋਂਕਾਰ', navOpenApp: 'ਐਪ ਖੋਲ੍ਹੋ',
   navFarmers: 'ਕਿਸਾਨ', navManageCrops: 'ਫ਼ਸਲਾਂ ਸੰਭਾਲੋ', navKnowledgeBase: 'ਗਿਆਨ ਭੰਡਾਰ', knowledgeBaseIntro: 'PAU ਕਿਤਾਬਚਿਆਂ ਵਿੱਚ ਕੀ ਲਿਖਿਆ ਹੈ, ਉਸਨੂੰ ਵੇਖੋ ਅਤੇ ਖੋਜੋ।', navProducts: 'ਉਤਪਾਦ',
   manageCropsIntro: 'PAU ਕਿਤਾਬਚਿਆਂ ਤੋਂ ਤਿਆਰ ਕੀਤੇ ਫ਼ਸਲ ਕੈਲੰਡਰ। ਹਰ ਪੜਾਅ ਅਤੇ ਕੰਮ ਦੇ ਦਿਨ ਜਾਂਚੋ, ਠੀਕ ਕਰੋ, ਫਿਰ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ।',
   productsIntro: 'ਬੀਜ, ਖਾਦਾਂ ਅਤੇ ਸਪਰੇਅ ਜੋ ਤੁਸੀਂ ਕਿਸਾਨਾਂ ਨੂੰ ਦਿੰਦੇ ਹੋ। ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ।', productsEmpty: 'ਤੁਸੀਂ ਹਾਲੇ ਕੋਈ ਉਤਪਾਦ ਨਹੀਂ ਜੋੜਿਆ।', comingSoon: 'ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ', addOffering: 'ਉਤਪਾਦ ਜੋੜੋ',

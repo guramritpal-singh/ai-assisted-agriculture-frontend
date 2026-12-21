@@ -32,19 +32,23 @@ function Brand() {
 }
 
 /**
- * The admin pages keep the app's header and footer, but nothing of a farmer's: no farmer menu, profile or chat. The
- * admin's own menu is the left pane of each admin page (AdminGate).
+ * The admin pages keep the app's header and footer, but nothing of a farmer's: no farmer profile or chat. The admin
+ * gets their own account menu (UserMenu), which includes a link back to the app; the admin's page menu is the left
+ * pane of each admin page (AdminGate).
  */
 function AdminShell({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
+  const { account } = useAccount();
   return (
     <>
       <header className="top">
         <Brand />
         <span className="admin-badge">Admin</span>
-        <nav className="nav" aria-label="Main">
-          <Link href="/">Open the app</Link>
-        </nav>
+        <button type="button" className="lang" onClick={() => setLang(lang === 'en' ? 'pa' : 'en')}
+                lang={lang === 'en' ? 'pa' : 'en'}>
+          {t('switchLanguage')}
+        </button>
+        <UserMenu name={account?.name} />
       </header>
       <main className="page page-wide admin">{children}</main>
       <footer className="foot foot-wide">{t('draftNotice')}</footer>
