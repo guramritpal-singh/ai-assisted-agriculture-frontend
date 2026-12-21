@@ -18,7 +18,7 @@ export default function NewCropPage({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="stack-lg">
       <div>
-        <Link href="/" className="link">← {t('todayTitle')}</Link>
+        <Link href="/today" className="link">← {t('todayTitle')}</Link>
         <h1>{t('startCrop')}</h1>
       </div>
       <ErrorBox error={plots.error} retry={plots.reload} />

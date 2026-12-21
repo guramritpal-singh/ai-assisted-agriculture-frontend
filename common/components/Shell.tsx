@@ -9,9 +9,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const path = usePathname();
   const links = [
-    { href: '/', label: t('navToday'), active: path === '/' || path.startsWith('/crops') },
+    { href: '/', label: t('navGuide'), active: path === '/' },
+    { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
     { href: '/fields', label: t('navFields'), active: path.startsWith('/fields') },
-    { href: '/guide', label: t('navGuide'), active: path.startsWith('/guide') },
     { href: '/expert', label: t('navExpert'), active: path.startsWith('/expert') },
   ];
   return (

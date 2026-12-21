@@ -1,1 +1,1 @@
-export { default } from '@/features/crop/pages/TodayPage';
+export { default } from '@/features/knowledge/pages/GuidePage';

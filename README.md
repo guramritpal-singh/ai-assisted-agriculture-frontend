@@ -19,10 +19,11 @@ before `npm run dev`, or before `npm run build` for a production build: the addr
 
 | Page | For | What it does |
 |---|---|---|
-| `/` Today | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
+| `/` Crop guide (home) | Farmer | Each crop's stages and work; share a tip for experts to check. `/guide` redirects here |
+| `/today` | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
+| `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
-| `/guide` | Farmer | The crop's stages and work; share a tip for experts to check |
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in

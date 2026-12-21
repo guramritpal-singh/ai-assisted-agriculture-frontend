@@ -6,6 +6,10 @@ const backend = process.env.BACKEND_URL ?? 'http://localhost:8100';
 const nextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['192.168.*.*', '10.*.*.*'],
+  // The crop guide moved to the home page; old links to /guide still land on it.
+  async redirects() {
+    return [{ source: '/guide', destination: '/', permanent: false }];
+  },
   async rewrites() {
     return [{ source: '/api/:path*', destination: `${backend}/api/:path*` }];
   },
