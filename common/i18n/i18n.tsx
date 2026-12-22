@@ -80,6 +80,7 @@ const en = {
   guideTitle: 'Crop guide', guideIntro: 'Stages and work for {crop}, in days after sowing.',
   guideIntroTransplant: 'Stages and work for {crop}, in days after transplanting. Nursery work comes before day 0.',
   days: 'Days {from}–{to}', dayOffset: 'Day {n}', daysBefore: '{from}–{to} days before', dayBefore: '{n} days before',
+  sownDay: 'Sown {from} to {to}: {day}',
   yourCropIsHere: 'Your crop is here', stageDone: 'Done', taskCount: '{n} tasks', taskCountOne: '1 task', cropsTitle: 'Crops', prevStage: 'Previous stage', nextStage: 'Next stage', backToMyStage: 'Back to my stage', yourCropOn: 'Your crop · {field}', stageOf: 'Stage {n} of {total}',
   atStageSince: 'Your crop on {field} has been at this stage since {date}.',
   reportStage: 'My crop has reached this stage', stageSince: '{stage} since {date}', stageNotReported: 'Stage not reported yet',
@@ -102,6 +103,16 @@ const en = {
   addProduct: 'Add a product', productName: 'Name', activeIngredient: 'Active ingredient', category: 'Category',
   labelDose: 'Label dose', pauApproved: 'PAU-approved', restrictions: 'Restrictions', noProducts: 'No products yet.',
   approved: 'Approved', notApproved: 'Not approved',
+  navWeather: 'Weather', weatherTitle: 'Weather', weatherNow: 'Now', weatherThen: 'At the last update', weatherDays: 'Next 7 days',
+  weatherToday: 'Today', weatherTomorrow: 'Tomorrow', weatherRain: 'Rain', weatherChance: 'Chance of rain', weatherRainDay: 'Rain day',
+  weatherMax: 'High', weatherMin: 'Low', weatherWind: 'Wind', weatherGusts: 'Gusts', weatherHumidity: 'Humidity',
+  weatherMm: '{n} mm', weatherPercent: '{n}%', weatherDegrees: '{n}°C', weatherKmh: '{n} km/h',
+  weatherUpdated: 'Updated: {time}', weatherStale: 'This is an old forecast: a new one could not be fetched. Last updated: {time}.',
+  weatherUnavailable: 'The forecast for this district is not available right now.',
+  weatherNoPlaces: 'To see the weather, add a field and choose its district.', weatherGoFields: 'Go to your fields',
+  weatherNote: 'This forecast is for the district. Rain in your village can be different.', weatherCredit: 'Weather data by Open-Meteo.com',
+  wxClear: 'Clear', wxPartlyCloudy: 'Partly cloudy', wxCloudy: 'Cloudy', wxFog: 'Fog', wxDrizzle: 'Drizzle', wxRain: 'Rain',
+  wxSnow: 'Snow', wxThunderstorm: 'Thunderstorm', wxHail: 'Hail', wxUnknown: 'Not known',
 };
 
 export type Key = keyof typeof en;
@@ -183,6 +194,7 @@ const pa: Record<Key, string> = {
   guideTitle: 'ਫ਼ਸਲ ਗਾਈਡ', guideIntro: '{crop} ਦੇ ਪੜਾਅ ਅਤੇ ਕੰਮ, ਬਿਜਾਈ ਤੋਂ ਬਾਅਦ ਦੇ ਦਿਨਾਂ ਵਿੱਚ।',
   guideIntroTransplant: '{crop} ਦੇ ਪੜਾਅ ਅਤੇ ਕੰਮ, ਲੁਆਈ ਤੋਂ ਬਾਅਦ ਦੇ ਦਿਨਾਂ ਵਿੱਚ। ਪਨੀਰੀ ਦੇ ਕੰਮ ਦਿਨ 0 ਤੋਂ ਪਹਿਲਾਂ ਹਨ।',
   days: 'ਦਿਨ {from}–{to}', dayOffset: 'ਦਿਨ {n}', daysBefore: '{from}–{to} ਦਿਨ ਪਹਿਲਾਂ', dayBefore: '{n} ਦਿਨ ਪਹਿਲਾਂ',
+  sownDay: '{from} ਤੋਂ {to} ਤੱਕ ਬੀਜੀ ਫ਼ਸਲ: {day}',
   yourCropIsHere: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਇੱਥੇ ਹੈ', stageDone: 'ਪੂਰਾ', taskCount: '{n} ਕੰਮ', taskCountOne: '1 ਕੰਮ', cropsTitle: 'ਫ਼ਸਲਾਂ', prevStage: 'ਪਿਛਲਾ ਪੜਾਅ', nextStage: 'ਅਗਲਾ ਪੜਾਅ', backToMyStage: 'ਮੇਰੇ ਪੜਾਅ ਤੇ ਵਾਪਸ', yourCropOn: 'ਤੁਹਾਡੀ ਫ਼ਸਲ · {field}', stageOf: 'ਪੜਾਅ {n} / {total}',
   atStageSince: '{field} ਵਾਲੀ ਤੁਹਾਡੀ ਫ਼ਸਲ {date} ਤੋਂ ਇਸ ਪੜਾਅ ਤੇ ਹੈ।',
   reportStage: 'ਮੇਰੀ ਫ਼ਸਲ ਇਸ ਪੜਾਅ ਤੇ ਪਹੁੰਚ ਗਈ ਹੈ', stageSince: '{date} ਤੋਂ {stage}', stageNotReported: 'ਪੜਾਅ ਅਜੇ ਦੱਸਿਆ ਨਹੀਂ',
@@ -205,6 +217,16 @@ const pa: Record<Key, string> = {
   addProduct: 'ਦਵਾਈ ਜੋੜੋ', productName: 'ਨਾਮ', activeIngredient: 'ਮੁੱਖ ਤੱਤ', category: 'ਸ਼੍ਰੇਣੀ',
   labelDose: 'ਲੇਬਲ ਮਾਤਰਾ', pauApproved: 'PAU ਪ੍ਰਵਾਨਿਤ', restrictions: 'ਪਾਬੰਦੀਆਂ', noProducts: 'ਅਜੇ ਕੋਈ ਦਵਾਈ ਨਹੀਂ।',
   approved: 'ਪ੍ਰਵਾਨਿਤ', notApproved: 'ਪ੍ਰਵਾਨਿਤ ਨਹੀਂ',
+  navWeather: 'ਮੌਸਮ', weatherTitle: 'ਮੌਸਮ', weatherNow: 'ਹੁਣ', weatherThen: 'ਪਿਛਲੀ ਵਾਰ ਦਾ ਹਾਲ', weatherDays: 'ਅਗਲੇ 7 ਦਿਨ',
+  weatherToday: 'ਅੱਜ', weatherTomorrow: 'ਭਲਕੇ', weatherRain: 'ਮੀਂਹ', weatherChance: 'ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ', weatherRainDay: 'ਮੀਂਹ ਵਾਲਾ ਦਿਨ',
+  weatherMax: 'ਵੱਧ ਤੋਂ ਵੱਧ', weatherMin: 'ਘੱਟ ਤੋਂ ਘੱਟ', weatherWind: 'ਹਵਾ', weatherGusts: 'ਹਵਾ ਦੇ ਬੁੱਲੇ', weatherHumidity: 'ਨਮੀ',
+  weatherMm: '{n} ਮਿ.ਮੀ.', weatherPercent: '{n}%', weatherDegrees: '{n}°C', weatherKmh: '{n} ਕਿ.ਮੀ./ਘੰਟਾ',
+  weatherUpdated: 'ਤਾਜ਼ਾ ਕੀਤਾ: {time}', weatherStale: 'ਇਹ ਪੁਰਾਣਾ ਅਨੁਮਾਨ ਹੈ: ਨਵਾਂ ਨਹੀਂ ਮਿਲ ਸਕਿਆ। ਆਖ਼ਰੀ ਵਾਰ ਤਾਜ਼ਾ ਕੀਤਾ: {time}।',
+  weatherUnavailable: 'ਇਸ ਜ਼ਿਲ੍ਹੇ ਦਾ ਮੌਸਮ ਇਸ ਵੇਲੇ ਨਹੀਂ ਮਿਲ ਰਿਹਾ।',
+  weatherNoPlaces: 'ਮੌਸਮ ਵੇਖਣ ਲਈ ਖੇਤ ਜੋੜੋ ਅਤੇ ਉਸ ਦਾ ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ।', weatherGoFields: 'ਆਪਣੇ ਖੇਤਾਂ ਤੇ ਜਾਓ',
+  weatherNote: 'ਇਹ ਅਨੁਮਾਨ ਪੂਰੇ ਜ਼ਿਲ੍ਹੇ ਲਈ ਹੈ। ਤੁਹਾਡੇ ਪਿੰਡ ਵਿੱਚ ਮੀਂਹ ਵੱਖਰਾ ਹੋ ਸਕਦਾ ਹੈ।', weatherCredit: 'ਮੌਸਮ ਦੀ ਜਾਣਕਾਰੀ: Open-Meteo.com',
+  wxClear: 'ਸਾਫ਼', wxPartlyCloudy: 'ਥੋੜ੍ਹੇ ਬੱਦਲ', wxCloudy: 'ਬੱਦਲਵਾਈ', wxFog: 'ਧੁੰਦ', wxDrizzle: 'ਕਿਣਮਿਣ', wxRain: 'ਮੀਂਹ',
+  wxSnow: 'ਬਰਫ਼ਬਾਰੀ', wxThunderstorm: 'ਗਰਜ ਨਾਲ ਤੂਫ਼ਾਨ', wxHail: 'ਗੜੇ', wxUnknown: 'ਪਤਾ ਨਹੀਂ',
 };
 
 export type Lang = 'en' | 'pa';
@@ -213,6 +235,11 @@ export type Lang = 'en' | 'pa';
 export const MONTHS: Record<Lang, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   pa: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'],
+};
+// Sunday first, as Date.getUTCDay() counts.
+export const WEEKDAYS: Record<Lang, string[]> = {
+  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  pa: ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨਿੱਚਰਵਾਰ'],
 };
 const messages: Record<Lang, Record<Key, string>> = { en, pa };
 

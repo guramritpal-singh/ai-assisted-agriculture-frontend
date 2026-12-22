@@ -11,10 +11,15 @@ export type Product = {
   pauApproved: boolean; restrictions: string | null;
 };
 
+/** A task's days for crops sown between two month-days ("11-01"; the range may run past the new year). */
+export type SowingDay = { sownFrom: string; sownTo: string; offsetDay: number; windowDays: number };
+
 export type GuideTask = {
   code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
   instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null; sourceRefPa: string | null;
   sourcePage: string | null;
+  /** Empty when the days do not depend on the sowing date; offsetDay and windowDays are then the whole answer. */
+  bySowing?: SowingDay[];
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };

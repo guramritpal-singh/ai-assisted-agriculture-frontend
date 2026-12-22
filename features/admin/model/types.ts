@@ -1,3 +1,4 @@
+import type { SowingDay } from '@/features/knowledge/model/types';
 import type { VillageDetail } from '@/features/location/model/types';
 
 /**
@@ -78,6 +79,8 @@ export type EditionTask = {
   instructionsPa: string | null; requiresPhoto: boolean; offsetDay: number; windowDays: number;
   liveOffsetDay: number | null; liveWindowDays: number | null;
   sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+  /** Days that depend on the sowing date; offsetDay and windowDays are then only one row's. */
+  bySowing?: SowingDay[];
 };
 
 /** Sowing window as month-day, e.g. "10-25". */

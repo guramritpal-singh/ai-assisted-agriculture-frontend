@@ -149,6 +149,7 @@ A version (also called an edition) is one set of a crop's stages, tasks and vari
 4. To remove one, press **Edit**, then **Delete task**, and confirm.
 
 > Save the days on the row before you press **Edit**.
+> Some tasks list different days by sowing date under their name. Saving a new **Day** or **Window** replaces that list: one day then applies to every sowing date. Changing only the **Page** or the text keeps it.
 
 ### Check the source page {#admin-source-page}
 

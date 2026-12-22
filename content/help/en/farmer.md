@@ -80,6 +80,17 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
+### See the weather {#weather}
+
+Press **Weather**. It shows the weather now and for the next 7 days, for each district where you have a field.
+
+- **Rain** is shown first for each day: how much may fall, in mm, and the **chance of rain**. A day with 2.5 mm or more is marked **Rain day**.
+- The forecast is for the whole district, so rain in your village can be different.
+- **Updated** tells you when the forecast was fetched. If it says the forecast is old, press **Try again** later.
+- No weather shown? Add a field and choose its district.
+
+> These are weather facts only, not advice on what to do in the field.
+
 ### Mark a task done or skipped {#mark-task}
 
 1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
