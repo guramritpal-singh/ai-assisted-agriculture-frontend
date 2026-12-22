@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 /** Lets the app be added to the Home Screen, which iPhone requires for web push. Colours as in globals.css. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Khet Saathi',
-    short_name: 'Khet Saathi',
+    name: 'Crop Guide',
+    short_name: 'Crop Guide',
     start_url: '/',
     display: 'standalone',
     theme_color: '#1f3d2b',

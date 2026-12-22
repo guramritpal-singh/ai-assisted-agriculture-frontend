@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: 'Crop Guide',
   description: 'Crop calendar and advice for Punjab farmers',
   // For "Add to Home Screen" on iPhone, which web push needs there.
-  appleWebApp: { capable: true, title: 'Khet Saathi' },
+  appleWebApp: { capable: true, title: 'Crop Guide' },
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
 };
 
