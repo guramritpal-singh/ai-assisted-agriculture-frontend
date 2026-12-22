@@ -72,7 +72,8 @@ function AppShell({ children }: { children: ReactNode }) {
   const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
     { ...staff('/expert'), label: t('navPendingQueries') }];
   const links = role === 'farmer'
-    ? [guide, { href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
+    ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
+      guide,
       { href: '/weather', icon: 'weather' as const, label: t('navWeather'), active: on('/weather') }]
     : role === 'admin' ? [...staffLinks, ask, { href: '/admin', icon: 'admin' as const, label: t('navAdmin'), active: on('/admin') }] : expertLinks;
   if (!account) {

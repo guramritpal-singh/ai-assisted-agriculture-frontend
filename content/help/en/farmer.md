@@ -7,7 +7,7 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 ### Sign in {#sign-in}
 
 1. Open Crop Guide and enter the **username** and **password** you were given.
-2. Press **Sign in**. The app opens your crop guide.
+2. Press **Sign in**. The app opens **Today**, with what to do now.
 3. Forgot your password? Ask the person who set up your account to give you a new one.
 
 ### Read the app in Punjabi or English {#language}
