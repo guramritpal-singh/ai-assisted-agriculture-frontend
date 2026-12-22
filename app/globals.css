@@ -295,6 +295,13 @@ a.list-item:hover { border-color: var(--green); }
 .kb-dialog > .card { border: 0; box-shadow: none; padding: 1.5rem 1.75rem; }
 .kb-dialog-close { position: absolute; top: .6rem; right: .6rem; z-index: 1; min-height: 40px;
   min-width: 40px; padding: 0; background: var(--card); }
+.ask-dialog { width: min(560px, 94vw); max-height: 90vh; overflow: auto; padding: 1.25rem 1.4rem; border: 0;
+  border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .3); }
+.ask-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.ask-dialog-close { position: absolute; top: .6rem; right: .6rem; z-index: 1; min-height: 40px;
+  min-width: 40px; padding: 0; background: var(--card); }
+/* Room for the close button beside the heading, or beside the confirmation once sent. */
+.ask-dialog h2, .ask-dialog .ok { padding-right: 2.75rem; }
 /* Search results scroll inside their own box, so the section text below stays in reach. */
 .kb-hits { margin: 0; padding: 0 .5rem 0 1.4rem; display: flex; flex-direction: column; gap: .9rem;
   max-height: min(60vh, 34rem); overflow-y: auto; overscroll-behavior: contain; }

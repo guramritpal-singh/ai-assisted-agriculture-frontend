@@ -110,7 +110,8 @@ export default function GuidePage() {
           {myTasks ? (
             <ul className="tasks">
               {myTasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                          tasks={calendar.data!.tasks} />
               ))}
             </ul>
           ) : (
@@ -131,7 +132,7 @@ export default function GuidePage() {
                   {/* Not shown to farmers: they get no text, experts and admins get it with a note. */}
                   {task.adviceState && task.adviceState !== 'shown' && (task.instructionsMd
                     ? <p><span className="chip chip-warning">{t('farmersNotSee')}</span></p>
-                    : <AdviceHeld state={task.adviceState} />)}
+                    : <div><p><strong className="advice-label">{t('advice')}</strong></p><AdviceHeld state={task.adviceState} /></div>)}
                   {task.instructionsMd && (typeof task.confidence === 'number' ? (
                     <div>
                       <p className="row"><strong className="advice-label">{t('advice')}</strong> <ConfidenceTag n={task.confidence} /></p>
@@ -148,7 +149,8 @@ export default function GuidePage() {
               <h3 className="eyebrow">{t('comingUp')}</h3>
               <ul className="tasks">
                 {nextUp.map((task) => (
-                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                            tasks={calendar.data!.tasks} />
                 ))}
               </ul>
             </div>

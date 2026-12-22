@@ -24,8 +24,10 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
+export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog }: {
   cycleId: string; tasks: Task[]; taskId?: string; onAdded: (o: Observation) => void;
+  /** In a dialog over a page: no card of its own, and no id, which the crop page's own form already has. */
+  inDialog?: boolean;
 }) {
   const { t, pick } = useI18n();
   const [preview, setPreview] = useState<string>();
@@ -51,7 +53,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
   });
 
   return (
-    <form className="card stack" id="record" onSubmit={onSubmit} onChange={() => setNoInput(false)}>
+    <form className={inDialog ? 'stack' : 'card stack'} id={inDialog ? undefined : 'record'} onSubmit={onSubmit} onChange={() => setNoInput(false)}>
       <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
       <Field label={t('forTask')}>
         <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>

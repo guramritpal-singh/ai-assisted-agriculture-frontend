@@ -130,7 +130,7 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 ### Record what you see in the field {#record}
 
-1. Open the crop and scroll to **Record what you see**.
+1. Open the crop and scroll to **Record what you see**. Or press **Ask an expert** on a task: the same form opens there, with the task already chosen.
 2. Choose the task it is about, or **General**.
 3. Add a **Photo**, a **Note**, or both. Write what you see, e.g. *yellow stripes on lower leaves*. Some tasks show **How to take the photo**.
 4. Tick **Ask an expert to look at this** if you want advice.
@@ -148,7 +148,7 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 **Confidence 9/10** says how well PAU's booklets support the advice. It is not the chance that the advice is right. You see advice with a confidence of 6 or more.
 
 - *This advice is being checked*: it has no number yet. Look again later.
-- *We are not sure enough of this advice to show it*: ask an expert.
+- **Ask an expert** in place of the advice: we are not sure enough of it to show it. Press it to send a photo or a note to an expert.
 - A crop task itself, with its title and dates, always shows. Only its advice can be held back.
 - Sometimes advice has no number at all.
 

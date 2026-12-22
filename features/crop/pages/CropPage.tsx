@@ -67,13 +67,14 @@ export default function CropPage({ params, searchParams }: {
   const firstOpen = entries.findIndex(([code, tasks]) => code === c.currentStage?.code || !closed(tasks));
   const earlier = firstOpen < 0 ? entries : entries.slice(0, firstOpen);
   const later = firstOpen < 0 ? [] : entries.slice(firstOpen);
+  const addRecord = (o: Observation) => records.setData([o, ...(records.data ?? [])]);
   const stageBlock = ([stage, tasks]: [string, Task[]]) => (
     <div key={stage}>
       <h3 className="eyebrow">{stage === c.currentStage?.code ? `● ${stageName(stage)}` : stageName(stage)}</h3>
       <ul className="tasks">
         {tasks.map((task) => (
           <TaskItem key={task.id} task={task} cycleId={id} sowingDate={c.sowingDate} onChange={calendar.setData}
-                    photoHref={`/crops/${id}?task=${task.id}#record`} />
+                    tasks={c.tasks} onRecorded={addRecord} />
         ))}
       </ul>
     </div>
@@ -98,7 +99,7 @@ export default function CropPage({ params, searchParams }: {
         <div className="stack-lg">
           {!harvested && (
             <RecordForm cycleId={id} tasks={c.tasks} taskId={taskId}
-                        onAdded={(o) => records.setData([o, ...(records.data ?? [])])} />
+                        onAdded={addRecord} />
           )}
           <section className="stack">
             <h2>{t('recordsTitle')}</h2>
