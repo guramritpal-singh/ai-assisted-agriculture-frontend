@@ -91,6 +91,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
 @media (max-width: 860px) { .columns { grid-template-columns: 1fr; } }
+/* A file input is wider than a narrow phone: it must not widen the column. */
+.columns > * { min-width: 0; }
+input[type=file] { max-width: 100%; }
 @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 
@@ -547,3 +550,23 @@ body:has(.page-chat) .top { flex: none; }
   .ask-examples { grid-template-columns: 1fr; }
   .ask-composer { padding: .25rem .6rem calc(.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- water and rain (farmer), irrigation rule (staff) ---------- */
+.water-ask { border: 1px solid var(--line); border-left: 5px solid #2d7fb8; border-radius: 10px; padding: .75rem .85rem; }
+.water-list, .water-rain, .rule-crops { display: flex; flex-direction: column; gap: .75rem; }
+.water-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.water-rain li { border-top: 1px solid var(--line); padding-top: .75rem; }
+.mm-form { align-items: flex-end; }
+.mm-form .field { flex: 1; min-width: 12rem; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.setting { display: flex; flex-direction: column; gap: .4rem; border: 1px solid var(--line); border-radius: 10px; padding: .75rem .85rem;
+  margin: 0; min-width: 0; }
+.setting legend { padding: 0 .25rem; }
+.setting .row { gap: .4rem 1rem; }
+.setting-help { font-size: .9rem; }
+.setting-undecided { border-color: var(--sarson); }
+.rule-windows, .rule-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .5rem 1rem; margin: 0; }
+.rule-windows dt, .rule-facts dt { font-size: .8rem; color: var(--muted); }
+.rule-windows dd { margin: 0; font-weight: 700; }
+.rule-facts dd { margin: 0; }
+.rule-why { list-style: disc; padding-left: 1.2rem; }

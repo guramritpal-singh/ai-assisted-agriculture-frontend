@@ -9,6 +9,8 @@ import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
+import { waterKey } from '@/features/irrigation/components/changedKey';
+import { WaterCard } from '@/features/irrigation/components/WaterCard';
 import { guidePath } from '@/features/knowledge/api/knowledgeApi';
 import type { GuideStage } from '@/features/knowledge/model/types';
 import { observationsPath, outcomePath, saveHarvest } from '@/features/record/api/recordApi';
@@ -70,7 +72,7 @@ export default function CropPage({ params, searchParams }: {
       <h3 className="eyebrow">{stage === c.currentStage?.code ? `● ${stageName(stage)}` : stageName(stage)}</h3>
       <ul className="tasks">
         {tasks.map((task) => (
-          <TaskItem key={task.id} task={task} cycleId={id} onChange={calendar.setData}
+          <TaskItem key={task.id} task={task} cycleId={id} sowingDate={c.sowingDate} onChange={calendar.setData}
                     photoHref={`/crops/${id}?task=${task.id}#record`} />
         ))}
       </ul>
@@ -106,6 +108,14 @@ export default function CropPage({ params, searchParams }: {
         </div>
 
         <div className="stack-lg">
+          {c.cropCode === 'wheat' && (
+            <WaterCard key={id} cycleId={id} sowingDate={c.sowingDate} changed={waterKey(c)} readOnly={harvested}
+                       onIrrigationsChanged={calendar.reload}
+                       taskName={(code) => {
+                         const task = c.tasks.find((x) => x.code === code);
+                         return task && pick(task.titleEn, task.titlePa);
+                       }} />
+          )}
           <section className="stack">
             <h2>{t('tasksTitle')}</h2>
             {earlier.length > 0 && (
