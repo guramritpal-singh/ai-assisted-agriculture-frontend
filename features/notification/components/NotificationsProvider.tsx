@@ -26,6 +26,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const limit = useRef(LATEST);
   const latest = useRef(0);
   const loading = useRef(false);
+  // Whether the server has the live stream on, as of its last answer. Kept apart from `inbox`, which events rebuild.
+  const live = useRef(true);
+  // Opens or closes the stream to match `live`. Installed by the stream effect, gone once it is cleaned up.
+  const syncStream = useRef<() => void>(undefined);
 
   // Only the newest request's answer is used, so a slow older one cannot undo what happened since.
   const reload = useCallback(() => {
@@ -38,11 +42,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         setInbox(data);
         setLoaded(true);
         setError(undefined);
+        live.current = data.live !== false;
+        syncStream.current?.();
       })
       .catch((e) => {
         if (mine !== latest.current) return;
         loading.current = false;
         setError(e instanceof ApiError ? e : new ApiError(String(e), 0));
+        // A list that fails must not leave the stream unopened.
+        syncStream.current?.();
       });
   }, []);
 
@@ -86,19 +94,34 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       };
     };
 
+    // Closes the stream and forgets it, along with any retry waiting for it.
+    const close = () => {
+      clearTimeout(retry);
+      source?.close();
+      source = undefined;
+    };
+
+    // A stream that is only waiting for its retry still counts as there, so the backoff is not cut short.
+    const sync = () => {
+      if (!live.current) close();
+      else if (!source) open();
+    };
+
+    // With the stream off there is no `source`, so this only reloads: that is how new ones show up then.
     const visible = () => {
       if (document.visibilityState !== 'visible') return;
       reload();
       if (source?.readyState === EventSource.CLOSED) open();
     };
 
+    // The stream waits for the first answer, which says whether there is one to open.
+    syncStream.current = sync;
     reload();
-    open();
     document.addEventListener('visibilitychange', visible);
     return () => {
+      syncStream.current = undefined;
       document.removeEventListener('visibilitychange', visible);
-      clearTimeout(retry);
-      source?.close();
+      close();
     };
   }, [reload]);
 

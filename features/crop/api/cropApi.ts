@@ -1,5 +1,5 @@
 import { api, send } from '@/common/api/client';
-import type { Calendar } from '../model/types';
+import type { Calendar, CropDetails } from '../model/types';
 
 export const cropsPath = '/crops';
 /** Every crop now growing, newest sowing first. */
@@ -9,6 +9,10 @@ export const cyclesOnPlotPath = (plotId: string) => `/plots/${plotId}/crop-cycle
 
 export const startCycle = (body: unknown) => send<Calendar>('POST', '/crop-cycles', body);
 export const changeSowingDate = (cycleId: string, body: unknown) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/sowing-date`, body);
+/** Replaces the details of a growing crop: a null clears that one. */
+export const changeCropDetails = (cycleId: string, body: CropDetails) => send<Calendar>('PATCH', cyclePath(cycleId), body);
+/** The varieties a started crop may be changed to. */
+export const cycleVarietiesPath = (cycleId: string) => `/crop-cycles/${cycleId}/varieties`;
 /** Moves the tasks still to do; days is the new total, 0 for PAU's own days. */
 export const shiftTasks = (cycleId: string, days: number) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/shift`, { days });
 /** Removes a crop from its field. The server keeps the record. */

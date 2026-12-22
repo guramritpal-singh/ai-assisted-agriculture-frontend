@@ -16,6 +16,7 @@ import { cropsPath, startCycle } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { isLate } from '../model/sowingWindow';
 import type { Crop } from '../model/types';
+import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
 
 const NEW_FIELD = 'new';
 // Inputs that describe the field, not the crop: they are taken out before the crop is sent.
@@ -98,27 +99,13 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
         </Field>
         <Field help="variety" label={t('variety')} hint={t('optional')}>
           <select name="varietyId" value={varietyId} onChange={(e) => setVarietyId(e.target.value)}>
-            <option value="">{t('chooseVariety')}</option>
-            {varieties.data?.map((v) => (
-              <option key={v.id} value={v.id}>{v.name}{v.durationDays ? ` (${v.durationDays} d)` : ''}</option>
-            ))}
+            <VarietyOptions varieties={varieties.data} />
           </select>
         </Field>
         <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
           <input name="sowingDate" type="date" required value={sowingDate} onChange={(e) => setSowingDate(e.target.value)} />
         </Field>
-        <Field help="sowing-method" label={t(terms.methodLabel)} hint={t('optional')} error={start.fields.sowingMethod}>
-          <ChoiceSelect list="sowing_method" name="sowingMethod" cropCode={chosen} />
-        </Field>
-        <Field help="seed-rate" label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
-          <input name="seedRateKgAcre" type="number" min="0.1" step="0.1" inputMode="decimal" />
-        </Field>
-        <Field help="previous-crop" label={t('previousCrop')} hint={t('optional')} error={start.fields.previousCrop}>
-          <ChoiceSelect list="previous_crop" name="previousCrop" cropCode={chosen} />
-        </Field>
-        <Field help="residue" label={t('residueHandling')} hint={t('optional')} error={start.fields.residueHandling}>
-          <ChoiceSelect list="residue_handling" name="residueHandling" cropCode={chosen} />
-        </Field>
+        <CropDetailInputs cropCode={chosen} errors={start.fields} />
       </div>
       {late && (
         <div className="notice" role="status">

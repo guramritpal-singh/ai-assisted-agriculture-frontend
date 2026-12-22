@@ -8,8 +8,10 @@ import type { Observation } from '../model/types';
 import { RecordForm } from './Records';
 
 /** "Record what you see" in a dialog over the page. Escape or ✕ shuts it; the backdrop does not, so nothing typed is lost. */
-export function AskExpertDialog({ cycleId, tasks, taskId, onClose, onAdded }: {
+export function AskExpertDialog({ cycleId, tasks, taskId, onClose, onAdded, fixedTask = false }: {
   cycleId: string; tasks: Task[]; taskId: string; onClose: () => void; onAdded?: (o: Observation) => void;
+  /** Show the task instead of a list to choose it from. */
+  fixedTask?: boolean;
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLDialogElement>(null);
@@ -34,7 +36,7 @@ export function AskExpertDialog({ cycleId, tasks, taskId, onClose, onAdded }: {
           </div>
         </div>
       ) : (
-        <RecordForm inDialog cycleId={cycleId} tasks={tasks} taskId={taskId}
+        <RecordForm inDialog fixedTask={fixedTask} cycleId={cycleId} tasks={tasks} taskId={taskId}
                     onAdded={(o) => { onAdded?.(o); setSent(o); }} />
       )}
     </dialog>

@@ -16,7 +16,8 @@ export type Notification = {
   readAt: string | null;
 };
 
-export type Inbox = { unread: number; items: Notification[] };
+/** `live` is false when the server has the live stream turned off; missing (an older server) means on. */
+export type Inbox = { unread: number; items: Notification[]; live?: boolean };
 
 /** Server-sent events: `ready` with the unread count, then one `notification` per new item. */
 export const notificationStreamPath = '/api/notifications/stream';

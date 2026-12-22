@@ -24,10 +24,12 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog }: {
+export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTask = false }: {
   cycleId: string; tasks: Task[]; taskId?: string; onAdded: (o: Observation) => void;
   /** In a dialog over a page: no card of its own, and no id, which the crop page's own form already has. */
   inDialog?: boolean;
+  /** Opened from a task's own button: the task is shown, not chosen from a list. */
+  fixedTask?: boolean;
 }) {
   const { t, pick } = useI18n();
   const [preview, setPreview] = useState<string>();
@@ -55,12 +57,20 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog }: {
   return (
     <form className={inDialog ? 'stack' : 'card stack'} id={inDialog ? undefined : 'record'} onSubmit={onSubmit} onChange={() => setNoInput(false)}>
       <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
-      <Field label={t('forTask')}>
-        <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
-          <option value="">{t('noTask')}</option>
-          {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
-        </select>
-      </Field>
+      {fixedTask && taskId && tasks.some((x) => x.id === taskId) ? (
+        <p>
+          <span className="muted">{t('forTask')}: </span>
+          <strong>{(() => { const x = tasks.find((y) => y.id === taskId)!; return pick(x.titleEn, x.titlePa); })()}</strong>
+          <input type="hidden" name="taskId" value={taskId} />
+        </p>
+      ) : (
+        <Field label={t('forTask')}>
+          <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
+            <option value="">{t('noTask')}</option>
+            {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
+          </select>
+        </Field>
+      )}
       <Field help="photo" label={t('photo')}>
         <input type="file" name="photo" accept="image/*" capture="environment"
                onChange={(e) => {

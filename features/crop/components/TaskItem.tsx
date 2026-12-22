@@ -18,12 +18,14 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false }: {
+export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false }: {
   task: Task; cycleId: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
   /** An expert looking at a farmer's crop: no Done / Skip / Ask Expert. */
   readOnly?: boolean;
+  /** The crop page: every task gets "Record what you see", opening the form with this task already set. */
+  recordButton?: boolean;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -112,7 +114,14 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
         ) : (
           <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>
         )}
-        {task.requiresPhoto && !asksExpert && (
+        {recordButton ? (
+          <span className="task-photo">
+            <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>
+              <span aria-hidden>📷</span> {t('recordTitle')}
+            </button>
+            {task.requiresPhoto && task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
+          </span>
+        ) : task.requiresPhoto && !asksExpert && (
           <span className="task-photo">
             <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
             {task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
@@ -121,7 +130,7 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
       </div>}
       {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
       {!readOnly && askOpen && (
-        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} onAdded={onRecorded}
+        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} onAdded={onRecorded} fixedTask={recordButton}
                          onClose={() => setAskOpen(false)} />
       )}
     </li>

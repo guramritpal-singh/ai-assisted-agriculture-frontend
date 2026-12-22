@@ -654,3 +654,68 @@ body:has(.page-chat) .top { flex: none; }
 .advice-claims li { border-top: 1px solid var(--line); padding-top: .5rem; overflow-wrap: anywhere; }
 .advice-claims blockquote { margin: .25rem 0; padding-left: .6rem; border-left: 3px solid var(--line); font-size: .95rem; }
 .advice-crop { width: auto; }
+
+/* ---------- crop page: stage pipeline ---------- */
+.pipe { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.pipe-bar { display: flex; align-items: stretch; gap: .4rem; }
+.pipe-arrow { flex: none; min-width: 44px; min-height: 44px; border: 1.5px solid var(--green); border-radius: var(--radius);
+  background: var(--card); color: var(--green); font-size: 1.6rem; font-weight: 700; cursor: pointer; }
+.pipe-arrow:disabled { opacity: .35; cursor: default; }
+/* Positioned, so that a step's offsetLeft is measured from the row. The padding leaves room for the focus ring. */
+.pipe-row { position: relative; flex: 1; min-width: 0; display: flex; gap: 1.1rem; overflow-x: auto; padding: 6px;
+  scroll-snap-type: x proximity; }
+.pipe-step { position: relative; flex: 0 0 9.5rem; min-height: 44px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: .2rem; padding: .55rem .5rem; text-align: center; line-height: 1.25; cursor: pointer;
+  scroll-snap-align: center; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* The line and arrowhead joining a step to the one after it, in the gap between them. */
+.pipe-step:not(:last-child)::after { content: '›'; position: absolute; top: 50%; left: 100%; width: 1.1rem; margin-left: 1.5px;
+  transform: translateY(-50%); color: var(--muted); font-weight: 700; text-align: center;
+  background: linear-gradient(var(--muted), var(--muted)) left center / 45% 2px no-repeat; }
+.pipe-step strong { font-size: .95rem; overflow-wrap: anywhere; }
+.pipe-step small { font-size: .8rem; }
+.pipe-past { background: var(--green-soft); color: var(--muted); }
+.pipe-future { color: var(--muted); border-style: dashed; }
+.pipe-now { background: var(--green); border-color: var(--green); color: #fff; }
+/* The picked step, apart from the current one, which is filled: a heavy ring. */
+.pipe-step[aria-selected="true"] { border: 3px solid var(--ink); }
+.pipe-step.pipe-now[aria-selected="true"] { border-color: var(--sarson); }
+.pipe-today, .pipe-left { padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.pipe-today { background: var(--sarson-soft); color: var(--ink); }
+.pipe-left { background: var(--sarson-soft); color: #7a5c00; }
+.pipe-late { background: var(--red-soft); color: var(--red); }
+.pipe-foot { min-height: 1.5rem; }
+.pipe-back { min-height: 44px; margin-left: auto; }
+.pipe-panel-now { border-top: 6px solid var(--green); }
+.pipe-when { font-weight: 700; }
+/* The stage is the wider column; on a narrow screen it comes first (.columns stacks them). */
+@media (min-width: 861px) { .pipe-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* Crop page: a line on the farmer's stage when earlier stages still have open tasks. */
+.pipe-leftover { background: var(--sarson-soft); color: #7a5c00; border-radius: var(--radius); padding: .6rem .8rem; margin: 0; font-weight: 600; }
+.pipe-leftover.pipe-late { background: var(--red-soft); color: var(--red); }
+.pipe-leftover .link { color: inherit; text-decoration: underline; }
+/* Crop page: record, correct the sowing date and harvest as one outlined toolbar beside the back link; each opens a
+   dialog. On a phone it takes its own full-width line under the link. */
+.crop-top { flex-wrap: wrap; gap: .6rem; }
+.crop-tools { display: inline-flex; border: 1.5px solid var(--green); border-radius: 10px; overflow: hidden; background: var(--card); }
+.crop-tools button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem .9rem;
+  border: 0; background: transparent; color: var(--green); font: inherit; font-weight: 600; cursor: pointer; }
+.crop-tools button + button { border-left: 1.5px solid var(--green); }
+.crop-tools button:hover, .crop-tools button:focus-visible { background: var(--green-soft); }
+.crop-tools button.on { background: var(--green); color: #fff; }
+@media (max-width: 600px) {
+  .crop-tools { width: 100%; }
+  .crop-tools button { flex: 1 1 0; justify-content: center; flex-direction: column; gap: .1rem; font-size: .85rem; padding: .4rem .3rem; }
+}
+/* Crop page: the stage panel's name with "Record what you see" beside it. */
+.pipe-panel-head { flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pipe-panel-head .btn-small { margin-left: 0; min-height: 40px; display: inline-flex; align-items: center; gap: .35rem; }
+/* Crop page: the "Tasks" heading over a stage's task cards. */
+.pipe-tasks-title { font-size: 1rem; margin: .25rem 0 -.25rem; color: var(--ink); }
+/* Crops page: one card per crop, with its buttons underneath. */
+.crops-card { flex-direction: column; align-items: stretch; gap: .4rem; }
+.crops-card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.crops-card-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.crops-card-delete { margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 .25rem; color: var(--red); }
+
+/* Edit crop dialog: the details are a fieldset so they can be switched off while their lists load. */
+.edit-crop-details { border: 0; margin: 0; padding: 0; min-width: 0; }

@@ -15,6 +15,12 @@ export type Task = {
   confidence?: number | null; adviceState?: AdviceState | null;
 };
 
+/** What the farmer entered about a crop besides its sowing date; null where left out. */
+export type CropDetails = {
+  varietyId: number | null; sowingMethod: string | null; seedRateKgAcre: number | null;
+  previousCrop: string | null; residueHandling: string | null;
+};
+
 export type Calendar = {
   cycleId: string; plotId: string; cropCode: string; sowingDate: string; expectedHarvest: string | null;
   status: string; daysAfterSowing: number; currentStage: Stage | null; tasks: Task[];
@@ -28,7 +34,7 @@ export type Calendar = {
   shiftDays?: number;
   /** Days the reported stage is behind (+) or ahead (-) of the dates, and whether the tasks can be moved by that. */
   stageGap?: number | null; canShift?: boolean;
-};
+} & Partial<CropDetails>;
 
 export type CropCycle = {
   id: string; plotId: string; cropId: number; varietyId: number | null; sowingDate: string; status: string;

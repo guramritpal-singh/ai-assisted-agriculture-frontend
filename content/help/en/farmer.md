@@ -45,6 +45,13 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 
 ## Your crop {#crop}
 
+### See all your crops {#crops-list}
+
+1. Press your name at the top, then **Crops**. Every crop on all your fields is listed, growing ones first.
+2. Press **Open** to see the crop and its tasks.
+3. To correct a growing crop, press **Edit**. You can change the sowing date, variety, sowing method, seed rate, previous crop and residue handling. Press **Save**.
+4. Press **Delete**, then confirm, to remove a crop with its tasks, records and photos from the app.
+
 ### Start a crop {#start-crop}
 
 1. Open **Today** and press **Start a crop**.
@@ -58,12 +65,13 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 
 > Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
 
-### Correct the sowing date {#correct-sowing}
+### Change a crop's details {#correct-sowing}
 
-1. Open the crop (from **Today**, press **Open crop**) and press **Correct the sowing date**.
-2. Enter the right date and press **Save**.
-3. Tasks still to do move with the new date. Tasks you already marked keep their dates.
-4. If you had moved the dates to match your crop, correcting the sowing date puts the tasks back on PAU's days.
+1. Open the crop (from **Today**, press **Open crop**) and press **Edit crop**.
+2. Change what is wrong: the sowing date, variety, sowing method, seed rate, previous crop or residue handling. Press **Save**. A harvested crop can no longer be changed.
+3. A new variety changes the expected harvest date. The crop itself cannot be changed: if it is the wrong crop, delete it and start again.
+4. When the sowing date changes, tasks still to do move with the new date. Tasks you already marked keep their dates.
+5. If you had moved the dates to match your crop, correcting the sowing date puts the tasks back on PAU's days.
 
 ### Tell the app your crop's stage {#report-stage}
 
