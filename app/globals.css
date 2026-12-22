@@ -719,3 +719,17 @@ body:has(.page-chat) .top { flex: none; }
 
 /* Edit crop dialog: the details are a fieldset so they can be switched off while their lists load. */
 .edit-crop-details { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* A task card's submitted questions: rows in a dialog, then one question with its answer. */
+.task-waiting { margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; background: var(--sarson-soft); color: #7a5c00; font-size: .8rem; }
+.task-questions h2 { margin: 0; padding-right: 2.75rem; }
+.task-questions ul { list-style: none; margin: 0; padding: 0; }
+.task-question { display: flex; gap: .75rem; align-items: flex-start; width: 100%; min-height: 44px; padding: .6rem .75rem; text-align: left;
+  font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.task-question img { width: 56px; height: 56px; flex: none; object-fit: cover; border-radius: 8px; }
+.task-question-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .2rem; }
+.task-question-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-questions-back { align-self: flex-start; }
+.task-questions .record { grid-template-columns: 1fr; border: 0; box-shadow: none; padding: 0; }
+.task-questions .record img { aspect-ratio: 4 / 3; }
+.task-questions.read-only .feedback { display: none; }

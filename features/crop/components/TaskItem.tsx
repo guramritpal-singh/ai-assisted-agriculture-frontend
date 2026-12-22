@@ -13,6 +13,8 @@ import { AskExpertDialog } from '@/features/record/components/AskExpertDialog';
 import type { Observation } from '@/features/record/model/types';
 import { updateTask } from '../api/cropApi';
 import type { Calendar, Task } from '../model/types';
+import { TaskQuestionsDialog } from './TaskQuestionsDialog';
+import { refreshQuestions, useCycleQuestions } from './useCycleQuestions';
 
 const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
@@ -33,6 +35,15 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
   // Done on a wheat irrigation first asks which day it was.
   const [asking, setAsking] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const questions = useCycleQuestions(cycleId)?.filter((q) => q.taskId === task.id) ?? [];
+  const waiting = questions.filter((q) => q.reviewStatus === 'waiting').length;
+  const questionsButton = questions.length > 0 && (
+    <button type="button" className="btn ghost" onClick={() => setQuestionsOpen(true)}>
+      <span aria-hidden>💬</span>&nbsp;{t('submittedQuestions')} ({questions.length})
+      {waiting > 0 && <span className="task-waiting">{t('questionsWaiting', { n: waiting })}</span>}
+    </button>
+  );
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const open = task.status === 'pending' || task.status === 'overdue';
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
@@ -127,11 +138,18 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
             {task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
           </span>
         )}
+        {questionsButton}
       </div>}
+      {readOnly && questionsButton && <div className="task-actions">{questionsButton}</div>}
       {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
       {!readOnly && askOpen && (
-        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} onAdded={onRecorded} fixedTask={recordButton}
+        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} fixedTask={recordButton}
+                         onAdded={(o) => { refreshQuestions(cycleId); onRecorded?.(o); }}
                          onClose={() => setAskOpen(false)} />
+      )}
+      {questionsOpen && questions.length > 0 && (
+        <TaskQuestionsDialog cycleId={cycleId} task={task} questions={questions} readOnly={readOnly}
+                             onClose={() => setQuestionsOpen(false)} />
       )}
     </li>
   );
