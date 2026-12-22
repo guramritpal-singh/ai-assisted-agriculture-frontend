@@ -7,7 +7,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { initials } from '@/features/farmer/model/initials';
 
-/** The signed-in person's name in the header, opening a menu by role (a farmer's profile and fields; an admin's link back to the app, users and admin pages; an expert has just Help) and Sign out. */
+/** The signed-in person's name in the header, opening a menu by role (a farmer's profile and fields; an admin's link back to the app, users and admin pages; an expert's farmers list, products and Help) and Sign out. */
 export function UserMenu({ name }: { name?: string | null }) {
   const { t } = useI18n();
   const { account, signOut } = useAccount();
@@ -30,7 +30,7 @@ export function UserMenu({ name }: { name?: string | null }) {
     ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/help', label: t('navHelp') }]
     : account?.role === 'admin'
       ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/help', label: t('navHelp') }]
-      : [{ href: '/help', label: t('navHelp') }];
+      : [{ href: '/farmers', label: t('navFarmers') }, { href: '/products', label: t('navProducts') }, { href: '/help', label: t('navHelp') }];
   const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
   const here = items.some((i) => active(i.href));
   return (

@@ -88,7 +88,7 @@ function UploadForm({ onUploaded }: { onUploaded: () => void }) {
   };
 
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="card stack upload-form" onSubmit={submit}>
       <h2>Upload a PDF <HelpTip id="admin-upload" /></h2>
       <p className="muted">
         The PDF is split into sections under its headings (crop › part › topic), then stored a few sections at a time

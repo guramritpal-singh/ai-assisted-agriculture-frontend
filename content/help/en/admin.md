@@ -1,6 +1,6 @@
 # Admin guide
 
-This guide is for the agriculture office. It shows how to add PAU booklets, check what they say, and prepare each season's days for the crop calendar that farmers see. The admin pages are in English only. Checking and publishing those days is done on **Manage crops**, which is explained in the Expert guide.
+This guide is for the agriculture office. It shows how to add PAU booklets, check what they say, and prepare each season's days for the crop calendar that farmers see. The admin pages are in English only. Checking and publishing those days is done on **Update crop cycle**, which is explained in the Expert guide.
 
 ## Getting started {#admin-getting-started}
 
@@ -8,11 +8,11 @@ This guide is for the agriculture office. It shows how to add PAU booklets, chec
 
 1. Sign in with the username and password you were given.
 2. The admin section opens for people whose account is an **admin**. Press **Admin** in the menu at the top, or **Users** or **Admin** in the user menu under your name.
-3. Experts cannot open it. An expert who tries sees "This part is for admins only" and a link to **Manage crops**. Farmers cannot open it either.
+3. Experts cannot open it. An expert who tries sees "This part is for admins only" and a link to **Update crop cycle**. Farmers cannot open it either.
 
 > If you see "This part is for admins only" and should be an admin, ask another administrator to change your account on the **Users** page.
 
-As an admin you also have the menu items an expert has: **Farmers**, **Expert**, **Manage crops**, **Knowledge base** and **Products**. You can read the Expert guide in the **Expert** tab of Help.
+As an admin you also have the menu items an expert has: **Farmers**, **Expert**, **Update crop cycle**, **Knowledge base** and **Products**. You can read the Expert guide in the **Expert** tab of Help.
 
 ### The left pane {#admin-left-pane}
 
@@ -21,7 +21,7 @@ The left pane lists the admin pages in groups. The page you are on is highlighte
 - **Overview**: what needs your attention.
 - **Uploads** (under **Booklets**): add PAU booklet PDFs and follow their reading.
 - **Knowledge base** (under **Booklets**): browse and search what the booklets say. Experts open the same page from the top menu.
-- **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Manage crops**.
+- **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Update crop cycle**.
 - **Users** (under **People**): who can sign in.
 
 At the bottom you see whether the **Document library** is on, your name, and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
@@ -86,7 +86,7 @@ Each season, PAU publishes new days for each crop: when each stage starts and en
 
 ### Review, correct, publish or discard {#admin-after-draft}
 
-The page below the form lists the editions, and you can open one there. Reviewing a draft, correcting a stage's or task's days, publishing and discarding work the same way here as on **Manage crops**, which you also have in the top menu. They are explained in the **Manage crops** section of the Expert guide: open **Help** and choose the **Expert** tab. Pressing a task's page opens that section of the booklet in the **Knowledge base**, for admins and experts alike.
+The page below the form lists the editions, and you can open one there. Reviewing a draft, correcting a stage's or task's days, publishing and discarding work the same way here as on **Update crop cycle**, which you also have in the top menu. They are explained in the **Update crop cycle** section of the Expert guide: open **Help** and choose the **Expert** tab. Pressing a task's page opens that section of the booklet in the **Knowledge base**, for admins and experts alike.
 
 ## Overview {#admin-overview}
 
@@ -103,8 +103,8 @@ Open **Overview** for three cards. Press a card to go to its page.
 **Needs attention** lists what is waiting on you. Press an item to go to it. If it says "Nothing waiting on you", all is well. The list can show:
 
 - A booklet that stopped being read. Open it and press **Resume**.
-- A drafted edition waiting for your review. Review it on **Manage crops**.
-- A draft that failed. Discard it on **Manage crops** and draft again.
+- A drafted edition waiting for your review. Review it on **Update crop cycle**.
+- A draft that failed. Discard it on **Update crop cycle** and draft again.
 - A live edition that was not drafted from a PAU booklet. Draft a new one from a booklet so the days can be checked against the source.
 
 ## What the words mean {#admin-words}

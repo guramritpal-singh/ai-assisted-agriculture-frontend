@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
+import { Fragment, type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/common/api/client';
 import type { EditionDetail, EditionStage, EditionSummary, EditionTask } from '@/features/admin/model/types';
 import {
@@ -14,18 +14,28 @@ import { AddStageForm, AddTaskForm, StageEditForm, TaskEditForm, VarietyEditRow 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
 /**
- * The PAU editions list and the review of the one chosen (its id is in the page's ?id=). Shared by the admin's "PAU
- * editions" page and the "Manage crops" page, so it calls only the edition endpoints that experts may use; drafting
- * is the admin page's own (pass it as `top`). Links into the knowledge base show only where `knowledge` is true.
+ * What `top` gets: the editions as listed (`loadError` if listing failed), the id of the one open, and ways to reload
+ * them and to open one (`reveal` scrolls to it).
  */
-export function EditionReview({ basePath, knowledge = false, top }: {
-  basePath: string; knowledge?: boolean; top?: (tools: { refresh: () => void; open: (id?: number) => void }) => ReactNode;
+export type EditionTools = {
+  editions: EditionSummary[] | undefined; loadError: string | undefined; selected: number | undefined;
+  refresh: () => void; open: (id?: number, reveal?: boolean) => void;
+};
+
+/**
+ * The PAU editions list and the review of the one chosen (its id is in the page's ?id=). Shared by the admin's "PAU
+ * editions" page and the "Update crop cycle" page, so it calls only the edition endpoints that experts may use; drafting
+ * is the admin page's own (pass it as `top`). Links into the knowledge base show only where `knowledge` is true.
+ * With `showList` false there is no list: `top` is then what lists and opens the editions.
+ */
+export function EditionReview({ basePath, knowledge = false, showList = true, top }: {
+  basePath: string; knowledge?: boolean; showList?: boolean; top?: (tools: EditionTools) => ReactNode;
 }) {
-  return <Suspense><Editions basePath={basePath} knowledge={knowledge} top={top} /></Suspense>;
+  return <Suspense><Editions basePath={basePath} knowledge={knowledge} showList={showList} top={top} /></Suspense>;
 }
 
-function Editions({ basePath, knowledge, top }: {
-  basePath: string; knowledge: boolean; top?: (tools: { refresh: () => void; open: (id?: number) => void }) => ReactNode;
+function Editions({ basePath, knowledge, showList, top }: {
+  basePath: string; knowledge: boolean; showList: boolean; top?: (tools: EditionTools) => ReactNode;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -35,37 +45,44 @@ function Editions({ basePath, knowledge, top }: {
   const refresh = useCallback(() => listEditions().then((e) => { setEditions(e); setError(undefined); })
     .catch((e) => setError(message(e))), []);
   useEffect(() => { refresh(); }, [refresh]);
-  const open = (id?: number) => router.replace(id ? `${basePath}?id=${id}` : basePath);
+  // The edition to scroll to once it has loaded; `n` so that asking again for the open one scrolls again.
+  const [shown, setShown] = useState<{ id: number; n: number }>();
+  const open = (id?: number, reveal = false) => {
+    setShown((now) => (reveal && id ? { id, n: (now?.n ?? 0) + 1 } : undefined));
+    router.replace(id ? `${basePath}?id=${id}` : basePath, { scroll: !reveal });
+  };
 
   return (
     <div className="stack-lg">
-      {top?.({ refresh, open })}
-      <section className="stack">
-        <h2>Editions <HelpTip id="admin-editions" /></h2>
-        {error && <p className="error" role="alert">{error}</p>}
-        {!editions ? <p className="muted">Loading…</p> : (
-          <div className="edition-list">
-            {editions.map((e) => (
-              <button key={e.id} type="button" className={`card edition-item${e.id === selected ? ' on' : ''}`} onClick={() => open(e.id)}>
-                <span className="row between">
-                  <strong>{cap(e.cropCode)} · {e.season}</strong>
-                  <StatusBadge edition={e} />
-                </span>
-                <small className="muted">
-                  {e.title ?? 'No title'}{e.status === 'draft' && e.draftingState === null && ' · Made by hand'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
-                  {e.liveSince && e.status === 'live' && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
-                </small>
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-      {selected && <Review key={selected} id={selected} knowledge={knowledge} onChanged={refresh} onGone={() => { refresh(); open(); }} />}
+      {top?.({ editions, loadError: error, selected, refresh, open })}
+      {showList && (
+        <section className="stack" aria-label="Editions">
+          <h2>Editions <HelpTip id="admin-editions" /></h2>
+          {error && <p className="error" role="alert">{error}</p>}
+          {!editions ? <p className="muted">Loading…</p> : (
+            <div className="edition-list">
+              {editions.map((e) => (
+                <button key={e.id} type="button" className={`card edition-item${e.id === selected ? ' on' : ''}`} onClick={() => open(e.id)}>
+                  <span className="row between">
+                    <strong>{cap(e.cropCode)} · {e.season}</strong>
+                    <StatusBadge edition={e} />
+                  </span>
+                  <small className="muted">
+                    {e.title ?? 'No title'}{e.status === 'draft' && e.draftingState === null && ' · Made by hand'} · {e.cropRecords} crop record{e.cropRecords === 1 ? '' : 's'}
+                    {e.liveSince && e.status === 'live' && ` · live since ${new Date(e.liveSince).toLocaleDateString()}`}
+                  </small>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      {selected && <Review key={selected} id={selected} knowledge={knowledge} reveal={shown?.id === selected ? shown.n : 0} onChanged={refresh} onGone={() => { refresh(); open(); }} />}
     </div>
   );
 }
 
-function StatusBadge({ edition: e }: { edition: EditionSummary }) {
+export function StatusBadge({ edition: e }: { edition: EditionSummary }) {
   if (e.draftingState === 'running') return <span className="badge badge-busy">Claude drafting…</span>;
   if (e.status === 'draft' && e.draftingState === 'failed') return <span className="badge badge-bad">Drafting failed</span>;
   if (e.status === 'draft') return <span className="badge badge-due">To review</span>;
@@ -73,7 +90,9 @@ function StatusBadge({ edition: e }: { edition: EditionSummary }) {
   return <span className="badge">Retired</span>;
 }
 
-function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: boolean; onChanged: () => void; onGone: () => void }) {
+function Review({ id, knowledge, reveal, onChanged, onGone }: {
+  id: number; knowledge: boolean; reveal: number; onChanged: () => void; onGone: () => void;
+}) {
   const [detail, setDetail] = useState<EditionDetail>();
   const [error, setError] = useState<string>();
   const load = useCallback(() => editionDetail(id).then((d) => { setDetail(d); setError(undefined); return d; })
@@ -86,6 +105,12 @@ function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: b
     const timer = setInterval(() => load().then((d) => { if (d && d.edition.draftingState !== 'running') onChanged(); }), 5000);
     return () => clearInterval(timer);
   }, [running, load, onChanged]);
+
+  const section = useRef<HTMLElement>(null);
+  const loaded = !!detail;
+  useEffect(() => {
+    if (reveal && loaded) section.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [reveal, loaded]);
 
   if (!detail) return error ? <p className="error" role="alert">{error}</p> : <p className="muted">Loading…</p>;
   const e = detail.edition;
@@ -108,7 +133,7 @@ function Review({ id, knowledge, onChanged, onGone }: { id: number; knowledge: b
   const sourced = detail.tasks.filter((t) => t.sourcePage).length;
 
   return (
-    <section className="card stack-lg edition-review">
+    <section className="card stack-lg edition-review" ref={section}>
       <header className="row between wrap">
         <div className="stack-sm">
           <h2>{cap(e.cropCode)} · {e.season} <HelpTip id="admin-review" /></h2>
@@ -253,7 +278,7 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
   );
 }
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const monthDay = (md: string | null) => {
   if (!md) return '—';

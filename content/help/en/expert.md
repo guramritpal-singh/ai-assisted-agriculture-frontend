@@ -12,17 +12,20 @@ Experts answer farmers' photos, check farmers' tips, publish alerts, look at far
 
 ### The menu {#expert-menu}
 
-The menu at the top has five items:
+The menu at the top has three items:
+
+- **Knowledge base**: browse and search what the PAU booklets say. Read only.
+- **Update crop cycle**: the days of each crop's calendar, drafted from PAU booklets. You check and correct them, then publish.
+- **Pending queries**: the Expert desk, opening on the farmers' queries waiting for an answer. It also has photos, tips, alerts, varieties and products.
+
+Press your name at the top right to open the user menu. It has:
 
 - **Farmers**: the farmers, and the stages of their crops. Read only.
-- **Expert**: the Expert desk, for photos, tips, alerts, varieties and products.
-- **Manage crops**: the days of each crop's calendar, drafted from PAU booklets. You check and correct them, then publish.
-- **Knowledge base**: browse and search what the PAU booklets say. Read only.
 - **Products**: not ready yet.
+- **Help**: these guides.
+- **Sign out**. Press it when you finish, especially on a shared computer.
 
-Press your name at the top right to open the user menu. It has **Help** (these guides) and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
-
-> The admin pages are only for admins. If you open one, you see "This part is for admins only" and a link to **Manage crops**.
+> The admin pages are only for admins. If you open one, you see "This part is for admins only" and a link to **Update crop cycle**.
 
 ### What the Expert desk is for {#expert-desk}
 
@@ -44,16 +47,23 @@ Press your name at the top right to open the user menu. It has **Help** (these g
 
 > This view is only for looking. Experts cannot mark a task **Done** or **Skip** or add a photo; the farmer does that. A farmer with no crop shows "No active crop" in the list, and "This farmer has no active crop." when opened.
 
-## Manage crops {#expert-manage-crops}
+## Update crop cycle {#expert-manage-crops}
 
 ### The editions list {#admin-editions}
 
 Each season, PAU publishes new days for each crop: when each stage starts and ends, and when each task is due. An edition is one season's set of days for one crop. Farmers see the **live** edition.
 
-1. Press **Manage crops** at the top. The list shows every edition: the crop and season, its status, its title, how many crop records follow it and, for the live one, since when.
-2. Press an edition to open it below the list. Its stages, tasks and varieties appear.
+1. Press **Update crop cycle** at the top. You see a tile for each crop, with the date its live edition went live and how many farmers' crop records it has. A crop with a draft shows **Update in progress**.
+2. To look at another version, press **History** on the crop's tile, then press the version. Its stages, tasks and varieties appear. Press **← All crops** to go back to the tiles.
 
-An admin drafts a new edition from a PAU booklet. You review the draft, correct its days and publish it.
+An admin drafts a new edition from a PAU booklet. You review the draft, correct its days and publish it. You can also start an update yourself, without a booklet.
+
+### Update a crop's stages and tasks {#expert-update-crop-cycle}
+
+1. Open **Update crop cycle**.
+2. Press **Update** on the crop's tile. A working copy (draft) of the live edition opens, named with today's date, e.g. *Updated 21 Dec 2026*. If the crop already has a draft, the tile shows **Continue update** instead; press it to carry on.
+3. In the draft, press **Edit** on a stage or task to change its days, names or advice. You can also add or remove stages and tasks.
+4. Press **Publish** and confirm. Farmers already growing the crop keep the version they started with; new crops follow the published one.
 
 ### While Claude is drafting {#admin-drafting}
 
@@ -67,7 +77,7 @@ Nothing reaches farmers until a draft is published.
 
 ### Review a draft {#admin-review}
 
-1. Open **Manage crops** and press the draft in the list.
+1. Open **Update crop cycle** and press **Continue update** on the crop's tile.
 2. Read **Claude's summary**. It also says how many rows differ from the live edition and how many tasks give a booklet page.
 3. Compare the tables. **Live** shows the days farmers use now. **This edition** shows the new days. Rows that differ are marked.
 4. Read **Claude's note** on a row to see why Claude chose those days.
@@ -143,7 +153,7 @@ This is the search the farmers' chat uses, so you can see what the booklets give
 
 A result found in only one of the two is still shown. If nothing is found you see "Nothing found for" and your question.
 
-> On **Manage crops**, the page of a task opens its section here. See **Check the source page**.
+> On **Update crop cycle**, the page of a task opens its section here. See **Check the source page**.
 
 ## Answering farmers {#expert-answering}
 

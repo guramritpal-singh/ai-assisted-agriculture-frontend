@@ -19,12 +19,6 @@ export default function KnowledgePage() {
   }
   if (!account) return null;
   return (
-    <div className="stack-lg">
-      <div className="stack">
-        <h1>{t('navKnowledgeBase')}</h1>
-        <p className="muted">{t('knowledgeBaseIntro')}</p>
-      </div>
-      <KnowledgeBrowser basePath="/knowledge" />
-    </div>
+    <KnowledgeBrowser basePath="/knowledge" />
   );
 }
