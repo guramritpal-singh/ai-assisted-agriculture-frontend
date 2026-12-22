@@ -195,6 +195,9 @@ const en = {
   reasonRainLikely: 'Rain is forecast soon.',
   reasonWindyToday: 'Today is windy.',
   reasonForecastMissing: 'There was no forecast, so rain and wind ahead are not taken into account.',
+  notifications: 'Notifications', notificationsCount: 'Notifications, {n} unread', notificationUnread: 'Unread',
+  notificationsNone: 'No notifications yet.', markAllRead: 'Mark all read', seeAll: 'See all', closeLabel: 'Close',
+  justNow: 'Just now', minutesAgo: '{n} min ago', hoursAgo: '{n} h ago', daysAgo: '{n} d ago',
 };
 
 export type Key = keyof typeof en;
@@ -391,6 +394,9 @@ const pa: Record<Key, string> = {
   reasonRainLikely: 'ਜਲਦੀ ਮੀਂਹ ਪੈਣ ਦਾ ਅਨੁਮਾਨ ਹੈ।',
   reasonWindyToday: 'ਅੱਜ ਹਵਾ ਤੇਜ਼ ਹੈ।',
   reasonForecastMissing: 'ਮੌਸਮ ਦਾ ਅਨੁਮਾਨ ਨਹੀਂ ਮਿਲਿਆ, ਇਸ ਲਈ ਆਉਣ ਵਾਲੇ ਮੀਂਹ ਅਤੇ ਹਵਾ ਨੂੰ ਨਹੀਂ ਗਿਣਿਆ ਗਿਆ।',
+  notifications: 'ਸੂਚਨਾਵਾਂ', notificationsCount: 'ਸੂਚਨਾਵਾਂ, {n} ਅਣਪੜ੍ਹੀਆਂ', notificationUnread: 'ਅਣਪੜ੍ਹੀ',
+  notificationsNone: 'ਅਜੇ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ।', markAllRead: 'ਸਭ ਪੜ੍ਹੀਆਂ ਮੰਨੋ', seeAll: 'ਸਾਰੀਆਂ ਵੇਖੋ', closeLabel: 'ਬੰਦ ਕਰੋ',
+  justNow: 'ਹੁਣੇ', minutesAgo: '{n} ਮਿੰਟ ਪਹਿਲਾਂ', hoursAgo: '{n} ਘੰਟੇ ਪਹਿਲਾਂ', daysAgo: '{n} ਦਿਨ ਪਹਿਲਾਂ',
 };
 
 export type Lang = 'en' | 'pa';

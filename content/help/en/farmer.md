@@ -80,6 +80,20 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
+### Notifications (the bell) {#notifications-bell}
+
+The **bell** at the top of the screen tells you what is new. The red number is how many you have not read.
+
+- **Expert alerts** for your district and crop.
+- **Work starting today**: sent at 6 in the morning.
+- **An expert's answer** to a record you sent.
+
+1. Press the bell to see the latest ones. Press one to mark it read and open the page it is about.
+2. Press **Mark all read** to clear the number, or **See all** for the whole list.
+3. While the app is open, a new one also shows for a few seconds at the bottom of the screen.
+
+> These show inside the app: open it to see them. They are not sent as SMS or as alerts from your phone.
+
 ### See the weather {#weather}
 
 Press **Weather**. It shows the weather now and for the next 7 days, for each district where you have a field.

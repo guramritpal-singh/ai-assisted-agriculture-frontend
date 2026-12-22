@@ -9,6 +9,8 @@ import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farm
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { ChatWidget } from '@/features/chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { NotificationBell } from '@/features/notification/components/NotificationBell';
+import { NotificationsProvider } from '@/features/notification/components/NotificationsProvider';
 import { NavIcon } from './NavIcon';
 import { UserMenu } from './UserMenu';
 
@@ -84,7 +86,7 @@ function AppShell({ children }: { children: ReactNode }) {
   // The Ask AI chat fills the window below the header, so it has no page margins or footer. A farmer only gets a notice there.
   const chatPage = on('/ask') && role !== 'farmer';
   return (
-    <>
+    <NotificationsProvider>
       <header className="top">
         <Brand />
         <nav className="nav" aria-label="Main">
@@ -99,12 +101,13 @@ function AppShell({ children }: { children: ReactNode }) {
                 lang={lang === 'en' ? 'pa' : 'en'}>
           {t('switchLanguage')}
         </button>
+        <NotificationBell />
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
       <main className={chatPage ? 'page page-chat'
         : path === '/' || on('/manage-crops') || on('/knowledge') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
       {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}</footer>}
       {role === 'farmer' && <ChatWidget />}
-    </>
+    </NotificationsProvider>
   );
 }
