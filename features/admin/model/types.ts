@@ -66,6 +66,8 @@ export type EditionSummary = {
   status: 'draft' | 'live' | 'retired';
   draftingState: 'running' | 'ready' | 'failed' | null; draftingError: string | null;
   sourceDocId: string | null; createdAt: string; liveSince: string | null; cropRecords: number;
+  /** The crop's usual sowing window as "MM-DD"; absent from an older server. */
+  sowingFrom?: string | null; sowingTo?: string | null;
 };
 
 /** A stage as the edition has it, beside the live edition's days (null when this is the live one). */
@@ -81,6 +83,8 @@ export type EditionTask = {
   sourceSectionId: string | null; sourcePage: string | null; note: string | null;
   /** Days that depend on the sowing date; offsetDay and windowDays are then only one row's. */
   bySowing?: SowingDay[];
+  /** Whether the task's day moves when the crop is ahead or behind; absent from an older server. */
+  followsCrop?: boolean;
 };
 
 /** Sowing window as month-day, e.g. "10-25". */

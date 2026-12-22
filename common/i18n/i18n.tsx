@@ -263,6 +263,21 @@ const en = {
   adviceRuleName: 'Wheat irrigation rule',
   adviceRuleNote: 'Its confidence is worked out for each crop: see Irrigation rule.',
   pushTitle: 'Notifications on this device', pushTurnOn: 'Turn on', pushOn: 'On', pushTurnOff: 'Turn off', pushDenied: "Notifications are blocked. Allow them for this site in your browser's site settings.", pushUnsupported: 'This browser cannot show notifications while the app is closed.', pushIos: 'On iPhone: tap Share, then Add to Home Screen, open the app from there and turn this on', pushFailed: 'That did not work. Please try again.',
+  lateSowing: 'This is later than the usual sowing time, {from} to {to}. Some advice may be different for a late crop.',
+  latePlanting: 'This is later than the usual planting time, {from} to {to}. Some advice may be different for a late crop.',
+  lateTransplant: 'This is later than the usual transplanting time, {from} to {to}. Some advice may be different for a late crop.',
+  lateAskLater: 'You can ask an expert about this once the crop is started.',
+  shiftBehind: 'Your crop is about {n} days behind these dates. Move the tasks still to do {n} days later?',
+  shiftAhead: 'Your crop is about {n} days ahead of these dates. Move the tasks still to do {n} days earlier?',
+  shiftStays: 'Tasks fixed by the sowing date, such as weed spraying and wheat watering, stay where they are.',
+  shiftMove: 'Move the dates', shiftNotNow: 'Not now',
+  checkSowingDate: 'The stage you reported is {n} days away from these dates. Check that the sowing date is right.',
+  checkPlantingDate: 'The stage you reported is {n} days away from these dates. Check that the planting date is right.',
+  checkTransplantDate: 'The stage you reported is {n} days away from these dates. Check that the transplanting date is right.',
+  movedLater: 'Tasks moved {n} days later to match your crop.', movedEarlier: 'Tasks moved {n} days earlier to match your crop.',
+  backToPauDates: "Go back to PAU's dates",
+  cycleMovedLater: "Your own crop's tasks were moved {n} days later to match it. This page shows PAU's days.",
+  cycleMovedEarlier: "Your own crop's tasks were moved {n} days earlier to match it. This page shows PAU's days.",
 };
 
 export type Key = keyof typeof en;
@@ -527,6 +542,21 @@ const pa: Record<Key, string> = {
   adviceRuleName: 'ਕਣਕ ਦਾ ਸਿੰਚਾਈ ਨਿਯਮ',
   adviceRuleNote: 'ਇਸ ਦਾ ਭਰੋਸਾ ਹਰ ਫ਼ਸਲ ਲਈ ਵੱਖਰਾ ਕੱਢਿਆ ਜਾਂਦਾ ਹੈ: ਸਿੰਚਾਈ ਨਿਯਮ ਪੰਨਾ ਵੇਖੋ।',
   pushTitle: 'ਇਸ ਫ਼ੋਨ/ਕੰਪਿਊਟਰ ਉੱਤੇ ਸੂਚਨਾਵਾਂ', pushTurnOn: 'ਚਾਲੂ ਕਰੋ', pushOn: 'ਚਾਲੂ', pushTurnOff: 'ਬੰਦ ਕਰੋ', pushDenied: 'ਸੂਚਨਾਵਾਂ ਰੋਕੀਆਂ ਹੋਈਆਂ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸਾਈਟ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਸਾਈਟ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ।', pushUnsupported: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਐਪ ਬੰਦ ਹੋਣ ਵੇਲੇ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਵਿਖਾ ਸਕਦਾ।', pushIos: 'iPhone ਉੱਤੇ: Share ਦਬਾਓ, ਫਿਰ Add to Home Screen, ਉੱਥੋਂ ਐਪ ਖੋਲ੍ਹੋ ਅਤੇ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ', pushFailed: 'ਇਹ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  lateSowing: 'ਇਹ ਬਿਜਾਈ ਪਛੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਪਛੇਤੀ ਫ਼ਸਲ ਲਈ ਕੁਝ ਸਲਾਹ ਵੱਖਰੀ ਹੋ ਸਕਦੀ ਹੈ।',
+  latePlanting: 'ਇਹ ਬਿਜਾਈ ਪਛੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਪਛੇਤੀ ਫ਼ਸਲ ਲਈ ਕੁਝ ਸਲਾਹ ਵੱਖਰੀ ਹੋ ਸਕਦੀ ਹੈ।',
+  lateTransplant: 'ਇਹ ਲੁਆਈ ਪਛੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਪਛੇਤੀ ਫ਼ਸਲ ਲਈ ਕੁਝ ਸਲਾਹ ਵੱਖਰੀ ਹੋ ਸਕਦੀ ਹੈ।',
+  lateAskLater: 'ਫ਼ਸਲ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਬਾਅਦ ਤੁਸੀਂ ਇਸ ਬਾਰੇ ਮਾਹਿਰ ਨੂੰ ਪੁੱਛ ਸਕਦੇ ਹੋ।',
+  shiftBehind: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਇਹਨਾਂ ਤਾਰੀਖ਼ਾਂ ਤੋਂ ਲਗਭਗ {n} ਦਿਨ ਪਿੱਛੇ ਹੈ। ਬਾਕੀ ਕੰਮ {n} ਦਿਨ ਅੱਗੇ ਪਾ ਦੇਈਏ?',
+  shiftAhead: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਇਹਨਾਂ ਤਾਰੀਖ਼ਾਂ ਤੋਂ ਲਗਭਗ {n} ਦਿਨ ਅੱਗੇ ਹੈ। ਬਾਕੀ ਕੰਮ {n} ਦਿਨ ਪਹਿਲਾਂ ਕਰ ਦੇਈਏ?',
+  shiftStays: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਨਾਲ ਬੱਝੇ ਕੰਮ, ਜਿਵੇਂ ਨਦੀਨਾਂ ਦੀ ਸਪਰੇਅ ਅਤੇ ਕਣਕ ਦਾ ਪਾਣੀ, ਉੱਥੇ ਹੀ ਰਹਿਣਗੇ।',
+  shiftMove: 'ਤਾਰੀਖ਼ਾਂ ਬਦਲੋ', shiftNotNow: 'ਹੁਣ ਨਹੀਂ',
+  checkSowingDate: 'ਤੁਹਾਡੇ ਦੱਸੇ ਪੜਾਅ ਅਤੇ ਇਹਨਾਂ ਤਾਰੀਖ਼ਾਂ ਵਿੱਚ {n} ਦਿਨਾਂ ਦਾ ਫ਼ਰਕ ਹੈ। ਜਾਂਚੋ ਕਿ ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਸਹੀ ਹੈ।',
+  checkPlantingDate: 'ਤੁਹਾਡੇ ਦੱਸੇ ਪੜਾਅ ਅਤੇ ਇਹਨਾਂ ਤਾਰੀਖ਼ਾਂ ਵਿੱਚ {n} ਦਿਨਾਂ ਦਾ ਫ਼ਰਕ ਹੈ। ਜਾਂਚੋ ਕਿ ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਸਹੀ ਹੈ।',
+  checkTransplantDate: 'ਤੁਹਾਡੇ ਦੱਸੇ ਪੜਾਅ ਅਤੇ ਇਹਨਾਂ ਤਾਰੀਖ਼ਾਂ ਵਿੱਚ {n} ਦਿਨਾਂ ਦਾ ਫ਼ਰਕ ਹੈ। ਜਾਂਚੋ ਕਿ ਲੁਆਈ ਦੀ ਤਾਰੀਖ਼ ਸਹੀ ਹੈ।',
+  movedLater: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਮੁਤਾਬਕ ਕੰਮ {n} ਦਿਨ ਅੱਗੇ ਪਾਏ ਗਏ ਹਨ।', movedEarlier: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਮੁਤਾਬਕ ਕੰਮ {n} ਦਿਨ ਪਹਿਲਾਂ ਕੀਤੇ ਗਏ ਹਨ।',
+  backToPauDates: 'PAU ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਤੇ ਵਾਪਸ ਜਾਓ',
+  cycleMovedLater: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਕੰਮ ਉਸ ਮੁਤਾਬਕ {n} ਦਿਨ ਅੱਗੇ ਪਾਏ ਗਏ ਹਨ। ਇਹ ਪੰਨਾ PAU ਦੇ ਦਿਨ ਦਿਖਾਉਂਦਾ ਹੈ।',
+  cycleMovedEarlier: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਕੰਮ ਉਸ ਮੁਤਾਬਕ {n} ਦਿਨ ਪਹਿਲਾਂ ਕੀਤੇ ਗਏ ਹਨ। ਇਹ ਪੰਨਾ PAU ਦੇ ਦਿਨ ਦਿਖਾਉਂਦਾ ਹੈ।',
 };
 
 export type Lang = 'en' | 'pa';

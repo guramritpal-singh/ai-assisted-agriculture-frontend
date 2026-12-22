@@ -21,6 +21,13 @@ export type Calendar = {
   /** The stage the farmer last reported, which can differ from the one the sowing date suggests. */
   reportedStage: Stage | null; reportedStageSince: string | null;
   editionSeason: string | null;
+  // The rest are absent from an older server.
+  /** The variety's usual sowing window, else the crop's, as "MM-DD". */
+  sowingWindowFrom?: string | null; sowingWindowTo?: string | null; sownLate?: boolean;
+  /** Days the tasks still to do were moved; 0 means PAU's days. */
+  shiftDays?: number;
+  /** Days the reported stage is behind (+) or ahead (-) of the dates, and whether the tasks can be moved by that. */
+  stageGap?: number | null; canShift?: boolean;
 };
 
 export type CropCycle = {

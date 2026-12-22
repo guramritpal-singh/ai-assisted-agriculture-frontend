@@ -54,6 +54,8 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 5. Fill in the sowing method, seed rate, previous crop and residue handling if you know them. They help experts advise you.
 6. Press **Save**. The app plans all the season's tasks.
 
+> Sown later than the usual time? The app says so. It still starts the crop, and on the crop's page you can press **Ask an expert** during the first 30 days.
+
 > Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
 
 ### Correct the sowing date {#correct-sowing}
@@ -61,12 +63,15 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 1. Open the crop (from **Today**, press **Open crop**) and press **Correct the sowing date**.
 2. Enter the right date and press **Save**.
 3. Tasks still to do move with the new date. Tasks you already marked keep their dates.
+4. If you had moved the dates to match your crop, correcting the sowing date puts the tasks back on PAU's days.
 
 ### Tell the app your crop's stage {#report-stage}
 
 1. Open **Crop guide** and move to the stage your crop has reached.
 2. Press **My crop has reached this stage**.
 3. Your crop now shows at that stage, from today.
+4. If your crop is well behind or ahead of the dates, the app asks whether to move the tasks still to do. Press **Move the dates** or **Not now**. Tasks fixed by the sowing date, such as weed spraying and wheat watering, stay where they are.
+5. To undo the move, press **Go back to PAU's dates**.
 
 ### Close the crop at harvest {#harvest}
 

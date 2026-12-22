@@ -43,6 +43,7 @@ export default function CropCyclePage() {
   // A crop keeps the calendar it started with, which may be older than the one on this page.
   const calendar = useLoad<Calendar>(own ? cyclePath(own.cycleId) : null);
   const startedOn = calendar.data?.editionSeason;
+  const shifted = calendar.data?.shiftDays ?? 0;
   const stages = guide.data;
   const tasks = stages?.flatMap((stage) => stage.tasks.map((task) => ({ stage, task }))) ?? [];
   const hasPages = tasks.some(({ task }) => task.sourcePage);
@@ -102,6 +103,9 @@ export default function CropCyclePage() {
       </div>
       {startedOn && edition.data && startedOn !== edition.data.season && (
         <p className="notice">{t('cycleOlder', { season: startedOn })}</p>
+      )}
+      {!!shifted && (
+        <p className="notice">{t(shifted > 0 ? 'cycleMovedLater' : 'cycleMovedEarlier', { n: Math.abs(shifted) })}</p>
       )}
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!stages && !guide.error && !crops.error && <Loading />}

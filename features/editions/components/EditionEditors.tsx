@@ -5,6 +5,7 @@ import { ApiError } from '@/common/api/client';
 import type { EditionDetail, EditionStage, EditionTask, EditionVariety } from '@/features/admin/model/types';
 import {
   addStage, addTask, addVariety, changeStage, changeTask, changeVariety, deleteStage, deleteTask, deleteVariety,
+  setSowingWindow,
 } from '@/features/admin/api/adminApi';
 
 /** The forms that edit a hand-made draft. Each save returns the whole edition, which `onSaved` shows; a failure is shown beside the form. */
@@ -15,6 +16,18 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const CODE = /^[A-Z][A-Z0-9_]{1,39}$/;
 
 type Saved = (d: EditionDetail) => void;
+
+/** Weed work and sprays are timed by date, so a new task of those kinds does not move with the stage unless ticked. */
+const followsByKind = (kind: string) => kind !== 'weed' && kind !== 'spray';
+
+function FollowsCrop({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div>
+      <label className="row"><input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} /> Moves with the crop&apos;s stage</label>
+      <small className="muted">Untick for sprays, weed control and work fixed by date.</small>
+    </div>
+  );
+}
 
 /** Runs a save, keeping its error beside the form that failed. */
 function useAction(onSaved: Saved) {
@@ -105,9 +118,12 @@ export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; tas
   const [instructionsMd, setInstructionsMd] = useState(t.instructionsMd ?? '');
   const [instructionsPa, setInstructionsPa] = useState(t.instructionsPa ?? '');
   const [photo, setPhoto] = useState(t.requiresPhoto);
+  const [follows, setFollows] = useState(t.followsCrop ?? true);
   const { busy, error, run } = useAction(onSaved);
   const save = () => run(() => changeTask(id, t.code, {
     offsetDay: t.offsetDay, windowDays: t.windowDays, kind, stageCode, titleEn, titlePa, instructionsMd, instructionsPa, requiresPhoto: photo,
+    // Left out when not changed, which keeps what the task has.
+    followsCrop: follows === (t.followsCrop ?? true) ? undefined : follows,
   }));
   const remove = () => {
     if (!window.confirm(`Delete the task "${t.titleEn}"? This cannot be undone.`)) return;
@@ -127,6 +143,7 @@ export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; tas
         <Field label="Instructions (Punjabi)"><textarea rows={4} value={instructionsPa} onChange={(e) => setInstructionsPa(e.target.value)} maxLength={4000} /></Field>
       </div>
       <label className="row"><input type="checkbox" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /> Requires a photo</label>
+      <FollowsCrop checked={follows} onChange={setFollows} />
       <Err error={error} />
       <div className="row">
         <button type="button" className="btn btn-small" disabled={busy || !titleEn.trim()} onClick={save}>{busy ? 'Saving…' : 'Save task'}</button>
@@ -148,6 +165,9 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
   const [day, setDay] = useState('');
   const [win, setWin] = useState('0');
   const [photo, setPhoto] = useState(false);
+  // Follows the kind until the box is touched.
+  const [followsPicked, setFollows] = useState<boolean>();
+  const follows = followsPicked ?? followsByKind(kind);
   const { busy, error, setError, run } = useAction(onSaved);
   if (!open) return <div><button type="button" className="btn ghost btn-small" onClick={() => setOpen(true)}>Add task</button></div>;
   const submit = () => {
@@ -156,8 +176,8 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
     run(() => addTask(id, {
       code, stageCode: stageCode || stages[0]?.code, kind, titleEn, titlePa: titlePa.trim() || null,
       instructionsMd: instructionsMd.trim() || null, instructionsPa: instructionsPa.trim() || null,
-      offsetDay: num(day), windowDays: num(win), requiresPhoto: photo,
-    }), () => { setOpen(false); setCode(''); setTitleEn(''); setTitlePa(''); setInstructionsMd(''); setInstructionsPa(''); setDay(''); setWin('0'); setPhoto(false); });
+      offsetDay: num(day), windowDays: num(win), requiresPhoto: photo, followsCrop: follows,
+    }), () => { setOpen(false); setCode(''); setTitleEn(''); setTitlePa(''); setInstructionsMd(''); setInstructionsPa(''); setDay(''); setWin('0'); setPhoto(false); setFollows(undefined); });
   };
   return (
     <form className="stack edition-edit" onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -176,6 +196,7 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
         <Field label="Instructions (Punjabi)"><textarea rows={3} value={instructionsPa} onChange={(e) => setInstructionsPa(e.target.value)} maxLength={4000} /></Field>
       </div>
       <label className="row"><input type="checkbox" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /> Requires a photo</label>
+      <FollowsCrop checked={follows} onChange={setFollows} />
       <Err error={error} />
       <div className="row">
         <button className="btn btn-small" disabled={busy || stages.length === 0}>{busy ? 'Adding…' : 'Add task'}</button>
@@ -206,6 +227,27 @@ const split = (md: string | null) => {
   return [m ? String(Number(m)) : '', d ? String(Number(d)) : ''];
 };
 const join = (m: string, d: string) => (m && d ? `${m.padStart(2, '0')}-${d.padStart(2, '0')}` : m || d ? `${m}-${d}` : null);
+
+/** The crop's usual sowing window in this edition: both dates, or neither. */
+export function SowingWindowForm({ id, from, to, onSaved }: { id: number; from: string | null; to: string | null; onSaved: Saved }) {
+  const [fm, setFm] = useState(split(from)[0]);
+  const [fd, setFd] = useState(split(from)[1]);
+  const [tm, setTm] = useState(split(to)[0]);
+  const [td, setTd] = useState(split(to)[1]);
+  const { busy, error, run } = useAction(onSaved);
+  const body = { sowingFrom: join(fm, fd), sowingTo: join(tm, td) };
+  const dirty = body.sowingFrom !== from || body.sowingTo !== to;
+  return (
+    <>
+      <div className="row">
+        <MonthDayPick label="Usual sowing from" month={fm} day={fd} onMonth={setFm} onDay={setFd} /> to
+        <MonthDayPick label="Usual sowing to" month={tm} day={td} onMonth={setTm} onDay={setTd} />
+        <button type="button" className="btn btn-small" disabled={busy || !dirty} onClick={() => run(() => setSowingWindow(id, body))}>Save</button>
+      </div>
+      <Err error={error} />
+    </>
+  );
+}
 
 /** One variety row to edit (or, with no `variety`, the row that adds one). */
 export function VarietyEditRow({ id, variety: v, onSaved }: { id: number; variety?: EditionVariety; onSaved: Saved }) {

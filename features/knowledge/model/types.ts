@@ -30,6 +30,8 @@ export type GuideStage = Stage & { tasks: GuideTask[] };
 export type Edition = {
   id: number; cropCode: string; season: string; title: string | null; sourceDocId: string | null;
   status: 'draft' | 'live' | 'retired'; notes: string | null; liveSince: string | null;
+  /** The crop's usual sowing window as "MM-DD"; absent from an older server. */
+  sowingFrom?: string | null; sowingTo?: string | null;
 };
 
 export type Rule = {

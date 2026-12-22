@@ -9,7 +9,7 @@ import {
   changeStage, changeTask, discardEdition, editionDetail, listEditions, publishEdition,
 } from '@/features/admin/api/adminApi';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import { AddStageForm, AddTaskForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
+import { AddStageForm, AddTaskForm, SowingWindowForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -164,6 +164,12 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
       )}
       {!running && e.draftingState !== 'failed' && (
         <>
+          <section className="stack">
+            <h3>Sowing window <small className="muted">· when the crop is usually sown; later than this counts as late</small></h3>
+            {editable ? (
+              <SowingWindowForm key={`${e.sowingFrom}-${e.sowingTo}`} id={id} from={e.sowingFrom ?? null} to={e.sowingTo ?? null} onSaved={setDetail} />
+            ) : e.sowingFrom && e.sowingTo ? <p>{monthDay(e.sowingFrom)} – {monthDay(e.sowingTo)}</p> : <p className="muted">Not set for this edition.</p>}
+          </section>
           <section className="stack">
             <h3>Stages <small className="muted">· days after sowing</small> <HelpTip id="admin-stages" /></h3>
             <div className="table-wrap">

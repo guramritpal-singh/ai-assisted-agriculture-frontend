@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { use } from 'react';
+import { use, useState } from 'react';
 import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, StatusChip, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
@@ -14,10 +14,12 @@ import { WaterCard } from '@/features/irrigation/components/WaterCard';
 import { guidePath } from '@/features/knowledge/api/knowledgeApi';
 import type { GuideStage } from '@/features/knowledge/model/types';
 import { observationsPath, outcomePath, saveHarvest } from '@/features/record/api/recordApi';
+import { AskExpertDialog } from '@/features/record/components/AskExpertDialog';
 import { RecordForm, RecordList } from '@/features/record/components/Records';
 import type { Harvest, Observation } from '@/features/record/model/types';
 import { changeSowingDate, cropsPath, cyclePath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
+import { ShiftOffer } from '../components/ShiftOffer';
 import { TaskItem } from '../components/TaskItem';
 import { termsFor } from '../model/cropTerms';
 import type { Calendar, Crop, Task } from '../model/types';
@@ -36,6 +38,8 @@ export default function CropPage({ params, searchParams }: {
   const harvested = calendar.data?.status === 'harvested';
   const harvest = useLoad<Harvest>(harvested ? outcomePath(id) : null);
   const guide = useLoad<GuideStage[]>(calendar.data ? guidePath(calendar.data.cropCode) : null);
+
+  const [askOpen, setAskOpen] = useState(false);
 
   const resow = useSubmit((form) => changeSowingDate(id, formBody(form)),
     (next) => calendar.setData(next));
@@ -94,6 +98,15 @@ export default function CropPage({ params, searchParams }: {
         </p>
       </div>
       <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
+      {c.sownLate && c.sowingWindowFrom && c.sowingWindowTo && !harvested && c.daysAfterSowing <= 30 && (
+        <div className="notice">
+          <p>{t(terms.lateText, { from: date(`2000-${c.sowingWindowFrom}`), to: date(`2000-${c.sowingWindowTo}`) })}</p>
+          <button type="button" className="link" onClick={() => setAskOpen(true)}>{t('askAnExpert')} →</button>
+        </div>
+      )}
+      {askOpen && (
+        <AskExpertDialog cycleId={id} tasks={c.tasks} taskId="" onAdded={addRecord} onClose={() => setAskOpen(false)} />
+      )}
 
       <div className="columns">
         <div className="stack-lg">
@@ -119,6 +132,7 @@ export default function CropPage({ params, searchParams }: {
           )}
           <section className="stack">
             <h2>{t('tasksTitle')}</h2>
+            <ShiftOffer key={id} calendar={c} onChange={calendar.setData} />
             {earlier.length > 0 && (
               <details className="earlier">
                 <summary>{t('earlierStages', { n: earlier.reduce((n, [, tasks]) => n + tasks.length, 0) })}</summary>

@@ -8,6 +8,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { AdviceHeld } from '@/features/advice/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
+import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
 import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
@@ -106,6 +107,8 @@ export default function GuidePage() {
                       onClick={() => showStage(stages[index + 1].code)}>{t('nextStage')} ›</button>
             </div>
           </div>
+
+          {mine && calendar.data && <ShiftOffer calendar={calendar.data} onChange={calendar.setData} />}
 
           {myTasks ? (
             <ul className="tasks">

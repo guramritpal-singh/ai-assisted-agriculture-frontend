@@ -162,6 +162,10 @@ A task's **Page** is the booklet page its days came from, e.g. *p. 14*. A dash m
 
 If you change a task's days, change its page too if it is wrong.
 
+### Sowing window of the crop {#expert-crop-sowing-window}
+
+**Sowing window**, above the stages, is when the crop is usually sown according to PAU. A farmer who sows later is told that the crop is late. In a draft, choose a month and a day for both ends (or for neither) and press **Save**. A variety with its own sowing window uses that instead.
+
 ### Varieties {#admin-varieties}
 
 **Varieties** lists the version's varieties with **Days to maturity** and **Sowing window**. In a draft you can change them.
@@ -201,6 +205,7 @@ Messages you may see:
 - **Title (Punjabi)**: optional; without it the English is shown.
 - **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
 - **Requires a photo**: tick it to give the farmer an **Ask Expert** button on the task.
+- **Moves with the crop's stage**: when a farmer's crop is behind or ahead and they move the dates, ticked tasks move too. Untick it for sprays, weed control and work fixed by date. In **Add task** it starts unticked for the kinds weed and spray.
 
 When you change the English, change the Punjabi too.
 

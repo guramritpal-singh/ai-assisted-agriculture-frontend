@@ -9,6 +9,8 @@ export const cyclesOnPlotPath = (plotId: string) => `/plots/${plotId}/crop-cycle
 
 export const startCycle = (body: unknown) => send<Calendar>('POST', '/crop-cycles', body);
 export const changeSowingDate = (cycleId: string, body: unknown) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/sowing-date`, body);
+/** Moves the tasks still to do; days is the new total, 0 for PAU's own days. */
+export const shiftTasks = (cycleId: string, days: number) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/shift`, { days });
 /** Removes a crop from its field. The server keeps the record. */
 export const removeCycle = (cycleId: string) => api<void>(cyclePath(cycleId), { method: 'DELETE' });
 /** The farmer reports the crop has reached a stage (from today). */
