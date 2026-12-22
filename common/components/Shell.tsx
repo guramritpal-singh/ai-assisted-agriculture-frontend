@@ -107,7 +107,9 @@ function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main className={chatPage ? 'page page-chat'
         : path === '/' || on('/manage-crops') || on('/knowledge') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
-      {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}</footer>}
+      {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}
+        {role === 'farmer' && path !== '/crop-cycle' && <> <Link href="/crop-cycle" className="link">{t('seeCycle')}</Link></>}
+      </footer>}
       {role === 'farmer' && <ChatWidget />}
     </NotificationsProvider>
   );
