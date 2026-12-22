@@ -15,7 +15,7 @@ const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 /**
  * Admin: PAU editions. Each season PAU publishes new days for each crop. Claude drafts a new edition from an uploaded
  * booklet; the admin reviews it beside the live edition, corrects what is wrong and publishes it. Crop records keep
- * the edition they started under. Experts review and publish the same editions under Manage crops.
+ * the edition they started under. Experts review and publish the same editions under Update crop cycle.
  */
 export default function EditionsAdminPage() {
   return (

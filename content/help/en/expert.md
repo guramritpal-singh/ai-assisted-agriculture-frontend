@@ -1,125 +1,45 @@
 # Expert guide
 
-Experts answer farmers' photos, check farmers' tips, publish alerts, look at farmers' crops, check the days of each crop's calendar, and read what the PAU booklets say. These pages show how, step by step.
+Experts read what the PAU booklets say, ask questions of them, update each crop's stages and tasks, answer farmers' photos, check farmers' tips and publish alerts. These pages show how, step by step.
 
 ## Getting started {#expert-start}
 
 ### Sign in as an expert {#expert-sign-in}
 
-1. Open Khet Saathi and enter the **username** and **password** you were given.
-2. Press **Sign in**. The app opens the **Expert desk**. You can come back to it any time with **Expert** at the top.
-3. Farmer accounts cannot use these pages; they see a note that it is not for them.
+1. Open Khet Saathi and enter the **Username** and **Password** you were given.
+2. Press **Sign in**. The app opens the **Knowledge base**. If you were on your way to another page, it opens that page.
+3. If the two do not match, you see "Wrong username or password."
 
-### The menu {#expert-menu}
+> Farmer accounts cannot use the expert pages. A farmer who opens one sees "This page is not available for your account."
 
-The menu at the top has five items:
+### The menus {#expert-menu}
 
-- **Farmers**: the farmers, and the stages of their crops. Read only.
-- **Expert**: the Expert desk, for photos, tips, alerts, varieties and products.
-- **Manage crops**: the days of each crop's calendar, drafted from PAU booklets. You check and correct them, then publish.
-- **Knowledge base**: browse and search what the PAU booklets say. Read only.
+The menu at the top has four items:
+
+- **Knowledge base**: browse and search what the PAU booklets say.
+- **Ask AI**: ask a question and get an answer written from the booklets.
+- **Update crop cycle**: change a crop's stages and tasks, then publish.
+- **Pending queries**: the Expert desk. It opens on the farmers' photos waiting for an answer.
+
+The button beside the menu changes the language: it reads **ਪੰਜਾਬੀ** when you are in English, and **English** when you are in Punjabi. Some pages stay in English.
+
+Press your name at the top right to open your profile menu:
+
+- **Farmers**: the farmers and the stages of their crops.
 - **Products**: not ready yet.
+- **Help**: these guides.
+- **Sign out**.
 
-Press your name at the top right to open the user menu. It has **Help** (these guides) and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
+### The ? buttons and this guide {#expert-help}
 
-> The admin pages are only for admins. If you open one, you see "This part is for admins only" and a link to **Manage crops**.
-
-### What the Expert desk is for {#expert-desk}
-
-- **Waiting** shows the photos and notes farmers sent, oldest first, for you to answer.
-- **Tips** shows tips farmers shared, for you to check before other farmers see them.
-- **Alerts** lets you publish a warning for a district and crop.
-- **Varieties & products** is the list of varieties and products you can choose from.
-- Press the **?** under the tabs to read about the tab that is open.
-
-## Farmers {#expert-farmers-section}
-
-### Look at a farmer's crops {#expert-farmers}
-
-1. Press **Farmers** at the top. You see every farmer with their village, phone number and the stage each crop is in.
-2. To find one, type in the search box. It looks at the name, the father's name, the village and the username. If nobody matches, you see "No farmer matches your search."
-3. Press a farmer to open them. Under **Active crops** each crop shows the plot, when it was sown or planted, and when harvest is expected.
-4. Under each crop, the stages are listed in order with their tasks and dates. The stage the crop is in now is marked with a dot.
-5. Press **← All farmers** to return to the list.
-
-> This view is only for looking. Experts cannot mark a task **Done** or **Skip** or add a photo; the farmer does that. A farmer with no crop shows "No active crop" in the list, and "This farmer has no active crop." when opened.
-
-## Manage crops {#expert-manage-crops}
-
-### The editions list {#admin-editions}
-
-Each season, PAU publishes new days for each crop: when each stage starts and ends, and when each task is due. An edition is one season's set of days for one crop. Farmers see the **live** edition.
-
-1. Press **Manage crops** at the top. The list shows every edition: the crop and season, its status, its title, how many crop records follow it and, for the live one, since when.
-2. Press an edition to open it below the list. Its stages, tasks and varieties appear.
-
-An admin drafts a new edition from a PAU booklet. You review the draft, correct its days and publish it.
-
-### While Claude is drafting {#admin-drafting}
-
-Claude reads the crop's sections of the booklet and proposes every stage's and task's days, with the page each comes from. This takes a few minutes. The edition shows **Claude drafting…** and the page updates by itself, so you can wait here or come back later.
-
-- When it finishes, the edition shows **To review**.
-- If it shows **Drafting failed**, the reason is shown. Discard that draft; an admin can draft again.
-- If the server was restarted while Claude was drafting, the draft stops. Discard it.
-
-Nothing reaches farmers until a draft is published.
-
-### Review a draft {#admin-review}
-
-1. Open **Manage crops** and press the draft in the list.
-2. Read **Claude's summary**. It also says how many rows differ from the live edition and how many tasks give a booklet page.
-3. Compare the tables. **Live** shows the days farmers use now. **This edition** shows the new days. Rows that differ are marked.
-4. Read **Claude's note** on a row to see why Claude chose those days.
-5. Look at the **Page** of a task to see which booklet page its days came from. Press it to read that part of the booklet in the **Knowledge base**.
-
-### Check the stages {#admin-stages}
-
-**Stages** show when each stage runs, counted in days after sowing, e.g. *0 to 25*. To correct a stage, change the **From day** or the **To day** and press **Save** on that row. The stage must not end before it starts.
-
-### Check the tasks {#admin-tasks}
-
-**Tasks** show each task's due day (counted from sowing) and its window. The window is how many days after the due day the task can still be done. A task due on day 21 with a window of 7 can be done from day 21 to day 28.
-
-1. To correct a task, change its **Day**, its **Window**, or its **Page**.
-2. Press **Save** on that row.
-3. Only a draft can be corrected. A live or retired edition cannot be changed.
-
-### Check the source page {#admin-source-page}
-
-A task's **Page** is the booklet page Claude took its days from, e.g. *p. 14*. When the page is known, you can press it to read that part of the booklet in the **Knowledge base**. On a draft, a small **Open section** link under the page does the same. The Knowledge base opens on that section, and you can read on with **←** and **→**. If Claude gave no page, you will see a dash, and there is nothing to open. Tasks without a page are the ones to check most carefully.
-
-If you change a task's days, change its page too if it is wrong.
-
-### Varieties {#admin-varieties}
-
-**Varieties** lists the varieties of the edition with their days to maturity and sowing window. Claude lists the varieties it finds in the booklet. They cannot be corrected on this page, so read them against the booklet.
-
-### Publish a draft {#admin-publish}
-
-1. Review the draft and correct any days.
-2. Press **Publish** and confirm.
-3. The draft becomes the live edition. The edition that was live until now becomes **Retired**.
-
-What publishing does for farmers:
-
-- Crops started **after** you publish use the new days, and so does the crop guide.
-- Crops already sown **keep the days of the edition they started with**. Their tasks do not move.
-
-You cannot publish a draft that is still being drafted or has failed.
-
-### Discard a draft {#admin-discard}
-
-1. Open the draft and press **Discard**, then confirm.
-2. The draft is deleted. This cannot be undone.
-
-Only a draft can be discarded. Farmers are not affected, because nothing in a draft reaches them. A live or retired edition is kept, because crops are following its days.
+- Press a **?** beside a heading or a box to read what it means. Press **More in Help** to open that part of this guide.
+- On the **Help** page, **For experts** is this guide and **For farmers** shows what farmers are told. Use **Contents** to jump to a part, or type in **Search the help, e.g. sowing date**.
 
 ## Knowledge base {#expert-knowledge-base}
 
 ### Browse what the booklets say {#admin-knowledge}
 
-Use **Knowledge base** to check what the PAU booklets say before you answer a farmer or correct an edition. It only reads; nothing you do here changes the booklets. Admins add the booklets.
+Use **Knowledge base** to check what the PAU booklets say before you answer a farmer or change a crop cycle. It only reads; nothing you do here changes the booklets. Admins add the booklets.
 
 1. Press **Knowledge base** at the top.
 2. Each booklet is a tree of its headings, e.g. crop, then part, then topic. Next to the booklet's name you see how many sections and passages it has. Press a heading to open it, and a section to read its text as it was stored.
@@ -134,22 +54,238 @@ Beside each heading and in the section's top line you see the pages it covers, e
 
 1. At the top of **Knowledge base**, type a question, e.g. *Which herbicide controls gulli danda in wheat?*
 2. Choose a crop, or leave it on **Any crop**, and press **Search**.
-3. You get the passages that answer the question, best first, with the booklet and page each came from. Press a heading to open that section.
+3. You get the passages that answer the question, best first, with the booklet and page each came from. Press a heading to read that section in a window over the page. Close it with **✕** or the **Esc** key.
 
-This is the search the farmers' chat uses, so you can see what the booklets give a farmer for the same question. Only booklets that an admin left **In search** are searched. Under each result a small line says how it was found:
+The farmers' chat and **Ask AI** find their passages with the same kind of search. Only booklets that an admin left **In search** are searched. Under each result a small line says how it was found:
 
 - **meaning** means the passage is about the same thing as your question. The number is its place in that list, and the figure in brackets is how close it is (nearer 1 is closer).
 - **words** means it contains your words. The number is its place in that list.
 
 A result found in only one of the two is still shown. If nothing is found you see "Nothing found for" and your question.
 
-> On **Manage crops**, the page of a task opens its section here. See **Check the source page**.
+> On **Update crop cycle**, some task pages open their section here. See **Check the source page**.
 
-## Answering farmers {#expert-answering}
+## Ask AI {#expert-ask-ai}
+
+### Ask a question {#expert-ask}
+
+**Ask AI** opens **Ask PAU research assistant**. It answers technical questions from the PAU Package of Practices booklets in the knowledge base.
+
+1. Press **Ask AI** at the top.
+2. Type your question, or press one of the example questions to ask it straight away.
+3. To look in one crop's parts of the booklets only, choose the crop in the box below the question. Otherwise leave **Any crop**.
+4. Press **Enter** or the arrow button (**Send**). **Shift + Enter** starts a new line.
+5. You see "Looking in the PAU booklets…", then "Writing the answer…", and the answer appears as it is written. The square button (**Stop**) stops it.
+6. To follow up, type the next question in the same chat. The chat so far is used to understand it.
+
+The answer is written in the language the app is in. In Punjabi, names of products and varieties, units and numbers stay in English letters and digits.
+
+> Crop choices appear only when the knowledge base has crops marked.
+
+### Check where an answer comes from {#expert-ask-sources}
+
+1. The small numbers in an answer are citations: each points to a passage of a booklet.
+2. Press **Sources** under the answer. It shows how many there are, e.g. **Sources (3)**.
+3. Each source gives its numbers, the booklet, the page and the headings it is under.
+4. The sources are not links. To read the passage, open **Knowledge base**, find the heading with **Find a heading**, and read the section.
+
+> Answers are written by AI from the booklets only. Check the cited passage before advising a farmer. If the booklets do not cover your question, the answer should say so. Do not take that to mean there is no recommendation anywhere.
+
+### Your chats {#expert-ask-chats}
+
+- Your chats are listed beside the conversation under **Today**, **Yesterday**, **Previous 7 days** and **Older**. Each is named after its first question. On a phone, press **Chats** to see the list.
+- Press a chat to open it again.
+- Press **+ New chat** to start on a new subject.
+- Press **×** beside a chat to delete it, then confirm.
+
+## Update crop cycle {#expert-manage-crops}
+
+### What a crop cycle is {#expert-crop-cycle}
+
+A crop cycle is a crop's timeline from PAU: what happens, and when, from sowing to harvest. It is what you change on **Update crop cycle**.
+
+- Days are counted from sowing. Day 0 is the sowing day (for paddy, the transplanting day). A day below 0, e.g. -7, is before sowing.
+- **Stages** are the parts of the crop's life, each running from one day to another, e.g. Tillering, days 41 to 60.
+- **Tasks** are the jobs, each due on a day, with a window of days around it.
+- Each crop has one **live** version of the cycle.
+- When a farmer adds a crop with a sowing date, the app turns the live version into that farmer's own dated task list: due date = sowing date + day.
+- The farmer keeps that version, even after you publish a new one.
+
+> A farmer who adds a crop already under way sees tasks whose window has passed as skipped. The sowing day's task (day 0) is marked done if the sowing date is today or earlier.
+
+### The crop tiles {#admin-editions}
+
+A version (also called an edition) is one set of a crop's stages, tasks and varieties. Farmers use the **live** version. On **Update crop cycle** there is a tile for each crop that has a live version.
+
+1. Press **Update crop cycle** at the top.
+2. Each tile shows the crop, the date its version went live (**Live since**) and how many farmers' crop records follow that version.
+3. **Update in progress** means a working copy of this crop is not yet published.
+4. Each tile has a **History** button and an **Update** or **Continue update** button.
+
+### Update a crop's stages and tasks {#expert-update-crop-cycle}
+
+1. Press **Update** on the crop's tile. A working copy (draft) of the live version is made and opened. It is named with today's date, e.g. *Updated 21 Dec 2026*. Farmers do not see it.
+2. If the crop already has a draft, the button reads **Continue update**. It opens that draft, so you carry on where you or a colleague left off.
+3. Change the stages, tasks and varieties. Each change is kept in the draft when you press its save button.
+4. Press **Publish** when it is right, or **Discard** to throw the draft away.
+5. Press **← All crops** to go back to the tiles. The draft stays until it is published or discarded.
+
+### Check the stages {#admin-stages}
+
+**Stages** show when each stage runs, counted in days after sowing, e.g. *0 to 25*.
+
+1. To change the days, type in the two day boxes on the row, then press **Save** on that row.
+2. To change the name, press **Edit** beside the stage, change the names, and press **Save names**.
+3. To add a stage, press **Add stage**, fill in the boxes, then press **Add stage**.
+4. To remove one, press **Edit**, then **Delete stage**, and confirm. Its tasks are deleted with it.
+
+### Check the tasks {#admin-tasks}
+
+**Tasks** show each task's due day (counted from sowing) and its window. The farmer's app shows the task from that many days before the due day to that many days after it. A task due on day 21 with a window of 7 shows dates for day 14 to day 28.
+
+1. To change the days, type in the **Day**, **Window** or **Page** box on the row, then press **Save** on that row.
+2. To change anything else, press **Edit** beside the task, then press **Save task**.
+3. To add a task, press **Add task**, fill in the boxes, then press **Add task**.
+4. To remove one, press **Edit**, then **Delete task**, and confirm.
+
+> Save the days on the row before you press **Edit**.
+
+### Check the source page {#admin-source-page}
+
+A task's **Page** is the booklet page its days came from, e.g. *p. 14*. A dash means no page is given.
+
+- In a draft that Claude wrote from a booklet, press **Open section** under the page to read that part in the **Knowledge base**. In a published version of such a draft, press the page number itself.
+- In a copy you made with **Update**, the page shows without a link. Find the part in the **Knowledge base** yourself.
+
+If you change a task's days, change its page too if it is wrong.
+
+### Varieties {#admin-varieties}
+
+**Varieties** lists the version's varieties with **Days to maturity** and **Sowing window**. In a draft you can change them.
+
+1. Change the name, the days or the dates on a row and press **Save** on that row.
+2. To add one, fill in the last row (**New variety**) and press **Add variety**.
+3. To remove one, press **Delete** on its row and confirm.
+
+> A live or retired version's varieties cannot be changed.
+
+### The fields you can change: stages {#expert-crop-cycle-fields}
+
+Only a draft can be changed. A live or retired version is read only. Changes reach farmers only after **Publish**, and then only crops started afterwards: moving a task's day does not move it for farmers already growing the crop.
+
+- **From day** and **To day**: the first and last day of the stage, in whole days from sowing. Both are needed. The end cannot be before the start. They decide which stage the farmer's crop is shown in.
+- **Code** (only in **Add stage**): a short fixed name the farmer does not see. Needed. 2 to 40 capital letters, digits and underscores, starting with a letter, e.g. LATE_TILLERING. It cannot be changed later, and cannot repeat in the version.
+- **Name (English)**: the stage's name farmers see. Needed.
+- **Name (Punjabi)**: the name in Punjabi. Optional; without it, Punjabi readers see the English.
+
+Messages you may see:
+
+- "The code is capital letters, digits and underscores, starting with a letter, e.g. LATE_TILLERING."
+- "Give the first and last day."
+- "The stage ends before it starts"
+- "This edition already has a stage" and the code.
+- "An edition needs at least one stage": the last stage cannot be deleted.
+
+### The fields you can change: tasks {#expert-fields-tasks}
+
+- **Day** (**Due day after sowing** in **Add task**): when the job is due. Needed. Whole days from sowing; below 0 means before sowing.
+- **Window** (**Days before and after it** in **Add task**): 0 or more. The farmer's dates run from this many days before the due day to this many days after. Once the last date passes, an open task shows as overdue.
+- **Page** (on the row): the booklet page, up to 20 characters, e.g. 12-14. It also changes the **Source** line the farmer reads. Emptying the box does not remove a saved page.
+- **Code** (only in **Add task**): needed, same rule as a stage code, e.g. WHEAT_ZINC_SPRAY. It cannot be changed later.
+- **Kind**: irrigation, fertilizer, spray, scout, photo, weed, harvest or other. It sets the coloured mark beside the task. A **harvest** task's day also gives the expected harvest date when the farmer's variety has no days to maturity. The kind **photo** does not by itself ask for a photo.
+- **Stage**: the stage the task is listed under.
+- **Title (English)**: the task's name farmers see. Needed.
+- **Title (Punjabi)**: optional; without it the English is shown.
+- **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
+- **Requires a photo**: tick it to give the farmer an **Add photo** button on the task.
+
+When you change the English, change the Punjabi too.
+
+> The photo guide (how to take the photo) cannot be changed here. A copy keeps the live version's guide; it shows only while **Requires a photo** is ticked. A task you add has none, and its **Source** reads "Added by hand".
+
+Messages you may see:
+
+- "The code is capital letters, digits and underscores, starting with a letter, e.g. WHEAT_ZINC_SPRAY."
+- "Give the due day and the window."
+- "This edition already has a task" and the code.
+- "The task needs an English title"
+
+### The fields you can change: varieties {#expert-fields-varieties}
+
+- **Variety** (the name box): needed, up to 100 characters, e.g. PBW 826.
+- **Days to maturity**: 1 or more. Optional. It gives the farmer's expected harvest date.
+- **Sowing window**: a **from** and a **to** date, each a month and a day. Optional: give both or neither. It may run past the new year.
+
+Messages you may see:
+
+- "The variety needs a name"
+- "Give both ends of the sowing window, or neither"
+- "Sowing dates must be month-day, like 10-25": for a date that does not exist, such as 31 February.
+- "Only a draft can be changed: crop records follow this edition's days": the version is no longer a draft, perhaps because someone published it.
+- "Claude is still drafting this edition": wait for it to finish.
+
+### Review a draft {#admin-review}
+
+1. Open the draft with **Continue update** on the crop's tile.
+2. Compare the columns. **Live** shows the days farmers use now. **This edition** (for stages), **Day** and **Window** (for tasks) show the draft's days. Rows whose days differ are marked.
+3. In a draft Claude wrote, read **Claude's summary**. It also says how many rows differ and how many tasks give a booklet page.
+4. Read **Claude's note** on a row to see why Claude chose those days, and check the **Page**. A copy you made yourself has no summary and no notes.
+
+### Publish a draft {#admin-publish}
+
+1. Review the draft.
+2. Press **Publish** and confirm.
+3. The draft becomes the live version. The one that was live becomes **Retired**.
+
+What publishing does for farmers:
+
+- Crops started **after** you publish use the new days, and so does the crop guide.
+- Crops already sown **keep the version they started with**. Their tasks do not move.
+
+You cannot publish a draft that is still being drafted or has failed.
+
+### Discard a draft {#admin-discard}
+
+1. Open the draft and press **Discard**, then confirm.
+2. The draft is deleted. This cannot be undone.
+
+Only a draft can be discarded. Farmers are not affected. A live or retired version is kept, because crops are following its days.
+
+### See a crop's other versions {#expert-versions}
+
+1. On the crop's tile press **History**. The number beside it counts the versions in the list.
+2. The list starts with the live version. Each line shows the name, **Live**, **Draft** or **Retired**, and a date.
+3. Press a version to open it. Its stages, tasks and varieties appear. A live or retired version can only be read.
+4. Press **← All crops** to go back.
+
+The draft behind **Continue update** is not in this list. An open version has a badge: **Live**, **Retired**, **To review** (a draft), **Claude drafting…** or **Drafting failed**. A draft that was not drafted by Claude also says **Made by hand**.
+
+### Drafts written by Claude {#admin-drafting}
+
+An admin can have Claude draft a new version from a PAU booklet. You review it and publish it.
+
+- While Claude reads the booklet, you see **Claude drafting…**. This takes a few minutes, and an open draft updates by itself.
+- When it finishes, the draft shows **To review**.
+- If you see **Drafting failed**, the reason is shown. Press **Discard**; an admin can draft again.
+- If the server was restarted while Claude was drafting, the draft stops. Tell an admin.
+
+Nothing reaches farmers until a draft is published.
+
+## Pending queries: answering farmers {#expert-answering}
+
+### What the Expert desk is for {#expert-desk}
+
+**Pending queries** in the menu opens the **Expert desk** on its first tab.
+
+- **Waiting** shows the photos and notes farmers sent, oldest first, for you to answer.
+- **Tips** shows tips farmers shared, for you to check before other farmers see them.
+- **Alerts** lets you publish a warning for a district and crop.
+- **Varieties & products** is the list of varieties and products you can choose from.
+- Press the **?** under the tabs to read about the tab that is open.
 
 ### Answer a waiting photo {#expert-queue}
 
-1. Open **Waiting**. Each card shows the photo, the field, district, crop, days after sowing, the date and the farmer's note.
+1. Press **Pending queries**; it opens on **Waiting**. Each card shows the photo, the field, district, crop, days after sowing, the date, the task if there is one, and the farmer's note.
 2. Under **What it is**, write what the problem is. Pick from the suggestions or type your own.
 3. Add a **Comment for the farmer** and the **Advice** if you want to.
 4. To recommend a product, choose it under **Product**, and write how to use it in **Advice**.
@@ -158,7 +294,7 @@ A result found in only one of the two is still shown. If nothing is found you se
 
 > To check what the PAU booklets say before you answer, use **Knowledge base**.
 
-> Once answered, a card cannot be answered again. If another expert answered it first, the app says so.
+> Once answered, a card cannot be answered again. If another expert answered it first, you see "Another expert has already answered this one".
 
 ### What the farmer sees next {#expert-farmer-sees}
 
@@ -192,7 +328,7 @@ A result found in only one of the two is still shown. If nothing is found you se
 4. Check the **From** date. It starts as today. Add an **Until** date if the alert should end.
 5. Press **Publish**. The alert joins the list below.
 
-> A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date.
+> A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date. A published alert cannot be changed or removed on this page, so check it before you press **Publish**.
 
 ## Varieties & products {#expert-catalog}
 
@@ -217,6 +353,18 @@ A result found in only one of the two is still shown. If nothing is found you se
 
 > A product that is not PAU-approved cannot be recommended in an answer.
 
+## Farmers {#expert-farmers-section}
+
+### Look at a farmer's crops {#expert-farmers}
+
+1. Press your name at the top right, then **Farmers**. You see every farmer with their village, phone number and the stage each crop is in.
+2. To find one, type in the search box. It looks at the name, the father's name, the village and the username. If nobody matches, you see "No farmer matches your search."
+3. Press a farmer to open them. Under **Active crops** each crop shows the plot, when it was sown or planted, and when harvest is expected.
+4. Under each crop, the stages are listed in order with their tasks and dates. The stage the crop is in now is marked with a dot.
+5. Press **← All farmers** to return to the list.
+
+> This view is only for looking. Experts cannot mark a task **Done** or **Skip** or add a photo; the farmer does that. A farmer with no crop shows "No active crop" in the list, and "This farmer has no active crop." when opened.
+
 ## Products {#expert-products-section}
 
 ### The Products page {#expert-products}
@@ -225,7 +373,50 @@ A result found in only one of the two is still shown. If nothing is found you se
 
 > Do not confuse it with the **Products** list on the Expert desk, in **Varieties & products**. That list holds the medicines and fertilisers you can recommend in an answer, and it works now.
 
+## Signing out {#expert-account}
+
+### Sign out {#expert-sign-out}
+
+Press your name at the top right, then **Sign out**. Always sign out on a shared computer.
+
+## If something goes wrong {#expert-trouble}
+
+### "Not allowed", or Update does not work {#expert-trouble-access}
+
+- A message such as "Your account (expert) cannot do this" means the server refused the action.
+- If this happens on **Update crop cycle**, for example after the app has been updated, tell whoever looks after the server. The server may need a restart.
+- "This part is for admins only" means you opened an admin page. Press **Go to Update crop cycle**.
+
+### The booklets cannot be reached {#expert-trouble-library}
+
+- "The document library is not set up on this server.": the **Knowledge base** cannot work. Tell whoever looks after the server.
+- "The knowledge base cannot be reached." or a message that the embeddings service cannot be reached: try again later, then tell whoever looks after the server.
+- "No sections yet": no booklet has been read yet. Ask an admin to add one.
+
+### Search or Ask AI does not help {#expert-trouble-ask}
+
+- "Nothing found for" your question, or an answer saying the booklets do not cover it: try the booklet's words or the scientific name, check the crop chosen, and browse the headings.
+- An answer looks wrong: read the cited passage. If the booklet text itself looks wrong or muddled, tell an admin. Do not pass the answer to a farmer until you have checked it.
+- "The assistant is busy right now. Please try again in a minute.": wait a minute.
+- "You have asked the most questions allowed today. Please ask again tomorrow.": there is a daily limit for each expert.
+- "The advice service is not available right now. Please try again later." or "Could not write an answer. Please try again.": try later. If it goes on, tell whoever looks after the server.
+
+### The connection drops {#expert-trouble-connection}
+
+- "Cannot reach the server. Check your connection and try again.": check your internet, then press **Try again** where it is shown.
+- "The connection was lost. Open the chat again to see the answer.": open the chat from your list. The answer is saved on the server.
+- "Stopped. Open the chat again later to see the full answer.": you pressed **Stop**.
+
 ## What the words mean {#expert-words}
+
+### Words on the screens {#expert-words-screens}
+
+- **Ask AI** {#expert-word-ask}: the page where you ask questions and get answers written from the booklets.
+- **Citation** {#expert-word-citation}: the small number in an answer that points to a passage under **Sources**.
+- **Update crop cycle** {#expert-word-update}: the page for changing a crop's stages and tasks.
+- **Version** {#expert-word-version}: one set of a crop's stages, tasks and varieties. The screens also call it an edition.
+- **Working copy, or draft** {#expert-word-draft}: a version being changed. Farmers do not see it until it is published.
+- **Pending queries** {#expert-word-pending}: the menu item that opens the Expert desk.
 
 ### Answering a photo {#expert-words-answer}
 
@@ -249,7 +440,7 @@ A result found in only one of the two is still shown. If nothing is found you se
 - **Crop** {#expert-crop}: the crop the alert is for. **All crops** reaches every crop.
 - **Severity** {#expert-severity}: **Info** for news, **Warning** for a risk to watch, **Urgent** for what needs action now. It starts as **Warning**.
 - **From** {#expert-valid-from}: the first day the alert is shown. Required.
-- **Until** {#expert-valid-to}: the last day it is shown. Empty means it stays until you change it.
+- **Until** {#expert-valid-to}: the last day it is shown. Empty means it has no end date.
 
 ### Varieties and products {#expert-words-catalog}
 
@@ -270,23 +461,23 @@ A result found in only one of the two is still shown. If nothing is found you se
 - **Passage** {#admin-passage}: a short piece of a section, saved so that it can be searched. A section is made of one or more passages.
 - **Meaning and words** {#admin-meaning-words}: the two ways a search finds a passage. By meaning finds passages about the same thing, even in different words. By words finds passages that contain your words. The best results are found by both.
 
-### Editions {#expert-words-editions}
+### Versions {#expert-words-editions}
 
-- **Edition** {#admin-edition}: one season's days for one crop, from PAU's booklet: when each stage runs and when each task is due.
-- **Live** {#admin-live}: the edition farmers use now. A crop has one live edition.
-- **To review** {#admin-draft-status}: a draft that Claude finished. It reaches nobody until it is published. You can correct its days and then publish or discard it.
-- **Retired** {#admin-retired}: an edition that was live before and was replaced. It is kept because crops sown under it still use its days.
+- **Version, or edition** {#admin-edition}: a crop's days: when each stage runs and when each task is due, with its varieties.
+- **Live** {#admin-live}: the version farmers use now. A crop has one live version.
+- **To review** {#admin-draft-status}: a draft that can be changed, then published or discarded. It reaches nobody until it is published.
+- **Retired** {#admin-retired}: a version that was live before and was replaced. It is kept because crops sown under it still use its days.
 - **Claude drafting** {#admin-drafting-word}: Claude is still reading the booklet and writing the draft. Wait for it to finish.
 - **Drafting failed** {#admin-drafting-failed}: Claude could not finish the draft. The reason is shown. Discard it.
-- **Crop records** {#admin-crop-records}: the crops farmers have started. Each follows the edition it was started under, and the edition list shows how many follow each one.
-- **Live since** {#admin-live-since}: the date the edition became live.
-- **Days after sowing** {#admin-days-after-sowing}: every day in an edition is counted from the day the farmer sowed. Day 0 is the sowing day.
+- **Crop records** {#admin-crop-records}: the crops farmers have started. Each follows the version it was started under.
+- **Live since** {#admin-live-since}: the date the version became live.
+- **Days after sowing** {#admin-days-after-sowing}: every day in a version is counted from the day the farmer sowed. Day 0 is the sowing day.
 - **Stage** {#admin-stage}: a part of the crop's life, such as germination or tillering, with the days it runs from and to.
 - **Task** {#admin-task}: a job for the farmer, such as an irrigation or a spray, due on one day after sowing.
-- **Window** {#admin-window}: how many days after its due day a task can still be done. A task is due on day 21 with a window of 7: it can be done from day 21 to day 28.
-- **Source page** {#admin-page}: the booklet page that the days of a stage or task come from. Press it to read that section in the **Knowledge base**. A dash means there is no page.
-- **Claude's note** {#admin-note}: Claude's reason for the days it chose, or a remark if it could not find them in the booklet. A note saying it was kept from the live edition means the booklet had no days for it, and the live edition's days were kept.
-- **Claude's summary** {#admin-summary}: a short overview of the draft written by Claude, with the count of rows that differ from the live edition.
+- **Window** {#admin-window}: the days of leeway around a task's due day. With day 21 and a window of 7, the farmer's dates run from day 14 to day 28.
+- **Source page** {#admin-page}: the booklet page that the days of a stage or task come from. A dash means there is no page.
+- **Claude's note** {#admin-note}: Claude's reason for the days it chose, or a remark if it could not find them in the booklet. A note saying it was kept from the live edition means the booklet had no days for it, and the live days were kept.
+- **Claude's summary** {#admin-summary}: a short overview of a draft Claude wrote, with the count of rows that differ from the live version.
 - **Live column** {#admin-live-column}: the days farmers use now, shown beside the draft's days so you can see what changed.
 - **Days to maturity** {#admin-maturity}: how many days a variety takes from sowing to harvest.
 - **Sowing window** {#admin-sowing-window}: the dates between which a variety should be sown, shown as day and month.

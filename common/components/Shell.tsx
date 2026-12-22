@@ -9,12 +9,12 @@ import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farm
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { ChatWidget } from '@/features/chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { NavIcon } from './NavIcon';
 import { UserMenu } from './UserMenu';
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   if (path.startsWith('/login')) return <main className="page login-page">{children}</main>;
-  if (path.startsWith('/admin')) return <AdminShell>{children}</AdminShell>;
   return <AppShell>{children}</AppShell>;
 }
 
@@ -28,31 +28,6 @@ function Brand() {
         <small>{t('tagline')}</small>
       </span>
     </Link>
-  );
-}
-
-/**
- * The admin pages keep the app's header and footer, but nothing of a farmer's: no farmer profile or chat. The admin
- * gets their own account menu (UserMenu), which includes a link back to the app; the admin's page menu is the left
- * pane of each admin page (AdminGate).
- */
-function AdminShell({ children }: { children: ReactNode }) {
-  const { t, lang, setLang } = useI18n();
-  const { account } = useAccount();
-  return (
-    <>
-      <header className="top">
-        <Brand />
-        <span className="admin-badge">Admin</span>
-        <button type="button" className="lang" onClick={() => setLang(lang === 'en' ? 'pa' : 'en')}
-                lang={lang === 'en' ? 'pa' : 'en'}>
-          {t('switchLanguage')}
-        </button>
-        <UserMenu name={account?.name} />
-      </header>
-      <main className="page page-wide admin">{children}</main>
-      <footer className="foot foot-wide">{t('draftNotice')}</footer>
-    </>
   );
 }
 
@@ -79,18 +54,24 @@ function AppShell({ children }: { children: ReactNode }) {
     setLang(next);
     if (role === 'farmer') saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
   };
-  const guide = { href: '/', label: t('navGuide'), active: path === '/' };
+  const guide = { href: '/', label: t('navGuide'), icon: 'guide', active: path === '/' } as const;
   const on = (prefix: string) => path === prefix || path.startsWith(prefix + '/');
   const staffLinks = [
-    { href: '/farmers', label: t('navFarmers'), active: on('/farmers') },
-    { href: '/expert', label: t('navExpert'), active: on('/expert') },
-    { href: '/manage-crops', label: t('navManageCrops'), active: on('/manage-crops') },
-    { href: '/knowledge', label: t('navKnowledgeBase'), active: on('/knowledge') },
-    { href: '/products', label: t('navProducts'), active: on('/products') },
+    { href: '/farmers', icon: 'farmers' as const, label: t('navFarmers'), active: on('/farmers') },
+    { href: '/expert', icon: 'expert' as const, label: t('navExpert'), active: on('/expert') },
+    { href: '/manage-crops', icon: 'crops' as const, label: t('navManageCrops'), active: on('/manage-crops') },
+    { href: '/knowledge', icon: 'knowledge' as const, label: t('navKnowledgeBase'), active: on('/knowledge') },
+    { href: '/products', icon: 'products' as const, label: t('navProducts'), active: on('/products') },
   ];
+  // An expert starts in the knowledge base, so it comes first in their menu. Their Expert link is named for what it
+  // opens on, the farmers' queries waiting for an answer; Farmers and Products are in their account menu instead.
+  const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
+  const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
+  const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
+    { ...staff('/expert'), label: t('navPendingQueries') }];
   const links = role === 'farmer'
-    ? [guide, { href: '/today', label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') }]
-    : role === 'admin' ? [...staffLinks, { href: '/admin', label: t('navAdmin'), active: false }] : staffLinks;
+    ? [guide, { href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') }]
+    : role === 'admin' ? [...staffLinks, ask, { href: '/admin', icon: 'admin' as const, label: t('navAdmin'), active: on('/admin') }] : expertLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {
@@ -99,6 +80,8 @@ function AppShell({ children }: { children: ReactNode }) {
     }
     return <main className="page login-page"><p className="muted" role="status">{t('loading')}</p></main>;
   }
+  // The Ask AI chat fills the window below the header, so it has no page margins or footer. A farmer only gets a notice there.
+  const chatPage = on('/ask') && role !== 'farmer';
   return (
     <>
       <header className="top">
@@ -106,7 +89,8 @@ function AppShell({ children }: { children: ReactNode }) {
         <nav className="nav" aria-label="Main">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={l.active ? 'on' : undefined} aria-current={l.active ? 'page' : undefined}>
-              {l.label}
+              <NavIcon name={l.icon} />
+              <span>{l.label}</span>
             </Link>
           ))}
         </nav>
@@ -116,8 +100,9 @@ function AppShell({ children }: { children: ReactNode }) {
         </button>
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
-      <main className={path === '/' || path.startsWith('/manage-crops') || path.startsWith('/knowledge') ? 'page page-wide' : 'page'}>{children}</main>
-      <footer className="foot">{t('draftNotice')}</footer>
+      <main className={chatPage ? 'page page-chat'
+        : path === '/' || on('/manage-crops') || on('/knowledge') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
+      {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}</footer>}
       {role === 'farmer' && <ChatWidget />}
     </>
   );
