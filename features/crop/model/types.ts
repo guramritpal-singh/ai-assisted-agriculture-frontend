@@ -1,3 +1,5 @@
+import type { AdviceState } from '@/features/advice/model/types';
+
 export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
 
 export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
@@ -9,6 +11,8 @@ export type Task = {
   sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
   /** When the field was irrigated, on a done wheat irrigation task; null or absent on others. */
   irrigatedOn?: string | null;
+  /** The advice's confidence out of 10, and whether farmers see it; its text is null for a farmer unless shown. */
+  confidence?: number | null; adviceState?: AdviceState | null;
 };
 
 export type Calendar = {

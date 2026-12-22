@@ -1,3 +1,4 @@
+import type { AdviceState } from '@/features/advice/model/types';
 import type { Stage } from '@/features/crop/model/types';
 
 export type Variety = {
@@ -20,6 +21,7 @@ export type GuideTask = {
   sourcePage: string | null;
   /** Empty when the days do not depend on the sowing date; offsetDay and windowDays are then the whole answer. */
   bySowing?: SowingDay[];
+  confidence?: number | null; adviceState?: AdviceState | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };

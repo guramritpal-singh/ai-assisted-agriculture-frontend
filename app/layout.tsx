@@ -11,7 +11,7 @@ import './globals.css';
 const font = Mukta_Mahee({ subsets: ['latin', 'gurmukhi'], weight: ['400', '600', '700'], display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Khet Saathi',
+  title: 'Crop Guide',
   description: 'Crop calendar and advice for Punjab farmers',
 };
 

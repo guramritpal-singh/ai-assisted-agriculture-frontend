@@ -7,7 +7,7 @@ import { chatApi, type ChatAudience } from '../api/chatApi';
 import type { ChatMessage, ChatSource } from '../model/types';
 
 /** The answer being written: what it is doing, the passages it was given, and the text so far. */
-type Pending = { stage: 'searching' | 'writing'; text: string; sources: ChatSource[] };
+type Pending = { stage: 'searching' | 'writing' | 'checking'; text: string; sources: ChatSource[] };
 
 /** The words for a refused question that differ between the farmer's chat and the expert's. */
 const REFUSALS = {

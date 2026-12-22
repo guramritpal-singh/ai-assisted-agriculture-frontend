@@ -1,12 +1,12 @@
 # Farmer guide
 
-Khet Saathi plans your crop's season from the day you sow, and tells you what to do and when. These pages show how to use it, step by step.
+Crop Guide plans your crop's season from the day you sow, and tells you what to do and when. These pages show how to use it, step by step.
 
 ## Getting started {#getting-started}
 
 ### Sign in {#sign-in}
 
-1. Open Khet Saathi and enter the **username** and **password** you were given.
+1. Open Crop Guide and enter the **username** and **password** you were given.
 2. Press **Sign in**. The app opens your crop guide.
 3. Forgot your password? Ask the person who set up your account to give you a new one.
 
@@ -124,6 +124,10 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 > The rain figure is an estimate for the whole district, so your field can be different.
 
+**Irrigation advice** at the top of the card says whether it is time to irrigate, the dates, what the rain changed, the PAU page and the confidence. **Today** shows one line when there is something to do or to wait for.
+
+- *Not sure enough to advise yet*: if the card asks you to, answer **Did it rain here?**, or give the day you irrigated. The advice is worked out again.
+
 ### Record what you see in the field {#record}
 
 1. Open the crop and scroll to **Record what you see**.
@@ -139,12 +143,22 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 ## Advice {#advice}
 
-### Ask Khet Saathi {#chat}
+### The confidence number {#confidence}
+
+**Confidence 9/10** says how well PAU's booklets support the advice. It is not the chance that the advice is right. You see advice with a confidence of 6 or more.
+
+- *This advice is being checked*: it has no number yet. Look again later.
+- *We are not sure enough of this advice to show it*: ask an expert.
+- A crop task itself, with its title and dates, always shows. Only its advice can be held back.
+- Sometimes advice has no number at all.
+
+### Ask Crop Guide {#chat}
 
 1. Press **Ask** at the bottom of the screen.
 2. Type a question about your crop, e.g. *Which herbicide for gulli danda in wheat?*
 3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**.
-4. Press **Earlier chats** to read old answers, or **New chat** to start again.
+4. Where answers are checked before you see them, you first see *Checking the answer against PAU…*, and then the whole answer with its confidence. *Not sure enough, please ask an expert* means the answer is held back. *This answer could not be checked* means you should ask again.
+5. Press **Earlier chats** to read old answers, or **New chat** to start again.
 
 > Answers are written by AI from the PAU booklets. Check doses on the product label, and record a photo for an expert when unsure. There is a limit on questions per day.
 

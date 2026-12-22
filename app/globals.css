@@ -169,6 +169,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .task-more summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: .95rem; }
 .task-more[open] { display: flex; flex-direction: column; gap: .4rem; }
 .task-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.task-photo { display: inline-flex; align-items: center; gap: .1rem; }
 .kind { width: 12px; height: 12px; margin-top: .45rem; border-radius: 3px; flex: none; background: var(--muted); }
 .kind-irrigation { background: #2d7fb8; border-radius: 50%; }
 .kind-weed, .kind-spray { background: var(--stage-4); }
@@ -615,3 +616,22 @@ body:has(.page-chat) .top { flex: none; }
     border-width: 0 0 1px; border-radius: 0 0 var(--radius) var(--radius); }
   .notif-toasts { left: calc(var(--rail) + .75rem); right: .75rem; width: auto; }
 }
+/* ---------- confidence in advice ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.confidence { display: inline-flex; align-items: center; }
+.confidence-n { padding: .05rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--green-soft); color: var(--green); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.advice-held { font-size: .95rem; background: var(--sarson-soft); border-radius: 8px; padding: .45rem .65rem; }
+.advice-label { font-size: .95rem; }
+.water-advice { display: flex; flex-direction: column; gap: .3rem; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 10px; padding: .75rem .85rem; }
+.water-advice.unsure { border-left-color: var(--sarson); }
+.water-advice .eyebrow { margin: 0; }
+.water-advice-result { font-size: 1.15rem; font-weight: 700; }
+.water-today { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.chat-withheld { background: var(--sarson-soft); }
+.advice-list { display: flex; flex-direction: column; gap: .75rem; }
+.advice-texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .75rem; }
+.advice-texts p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.advice-claims { display: flex; flex-direction: column; gap: .5rem; }
+.advice-claims li { border-top: 1px solid var(--line); padding-top: .5rem; overflow-wrap: anywhere; }
+.advice-claims blockquote { margin: .25rem 0; padding-left: .6rem; border-left: 3px solid var(--line); font-size: .95rem; }
+.advice-crop { width: auto; }

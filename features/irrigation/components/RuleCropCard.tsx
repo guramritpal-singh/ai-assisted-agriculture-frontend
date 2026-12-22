@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useChoices } from '@/common/choices/choices';
 import { useI18n, type Key } from '@/common/i18n/i18n';
-import type { Result, RuleCrop } from '../model/types';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
+import type { Deduction, Result, RuleCrop } from '../model/types';
 
 export const RESULT_KEYS: Record<Result, Key> = {
   LATE: 'resultLate', DUE: 'resultDue', WAIT_FOR_RAIN: 'resultWaitForRain', WINDY: 'resultWindy',
@@ -25,6 +26,11 @@ const NOT_KNOWN_KEYS: Record<string, Key> = {
 const REASON_KEYS: Record<string, Key> = {
   LIGHT_SOIL: 'reasonLightSoil', RAIN_LIKELY: 'reasonRainLikely', WINDY_TODAY: 'reasonWindyToday',
   FORECAST_MISSING: 'reasonForecastMissing',
+};
+
+const DEDUCTION_KEYS: Record<Deduction['code'], Key> = {
+  DATE_GUESSED: 'deductionDateGuessed', RAIN_UNCONFIRMED: 'deductionRainUnconfirmed',
+  NO_FORECAST: 'deductionNoForecast', NUMBER_NOT_DECIDED: 'deductionNotDecided',
 };
 
 /** One crop's result, with the rule's window beside the timeline's and the reasons in words. */
@@ -78,6 +84,18 @@ export function RuleCropCard({ crop }: { crop: RuleCrop }) {
         </div>
       </dl>
       <ul className="rule-why">{why.map((w, i) => <li key={i}>{w}</li>)}</ul>
+      {typeof crop.confidence === 'number' && (
+        <div className="stack-sm">
+          <p><ConfidenceTag n={crop.confidence} help={false} /></p>
+          {!!crop.deductions?.length && (
+            <ul className="rule-why">
+              {crop.deductions.map((x) => (
+                <li key={x.code}>{DEDUCTION_KEYS[x.code] ? t(DEDUCTION_KEYS[x.code]) : x.code} (−{x.points})</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
       <dl className="rule-facts">
         {facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd>{value || '—'}</dd></div>)}
       </dl>

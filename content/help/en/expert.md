@@ -6,7 +6,7 @@ Experts read what the PAU booklets say, ask questions of them, update each crop'
 
 ### Sign in as an expert {#expert-sign-in}
 
-1. Open Khet Saathi and enter the **Username** and **Password** you were given.
+1. Open Crop Guide and enter the **Username** and **Password** you were given.
 2. Press **Sign in**. The app opens the **Knowledge base**. If you were on your way to another page, it opens that page.
 3. If the two do not match, you see "Wrong username or password."
 
@@ -28,6 +28,7 @@ Press your name at the top right to open your profile menu:
 - **Farmers**: the farmers and the stages of their crops.
 - **Products**: not ready yet.
 - **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
+- **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 - **Help**: these guides.
 - **Sign out**.
 
@@ -199,7 +200,7 @@ Messages you may see:
 - **Title (English)**: the task's name farmers see. Needed.
 - **Title (Punjabi)**: optional; without it the English is shown.
 - **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
-- **Requires a photo**: tick it to give the farmer an **Add photo** button on the task.
+- **Requires a photo**: tick it to give the farmer an **Ask Expert** button on the task.
 
 When you change the English, change the Punjabi too.
 
@@ -371,7 +372,7 @@ Nothing reaches farmers until a draft is published.
 
 ### The irrigation rule page {#expert-irrigation-rule}
 
-A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. **Farmers do not see its results yet**: this page is for experts to check them.
+A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. Farmers see its result when its confidence is 6 or more.
 
 1. Press your name at the top right, then **Irrigation rule**. It is also linked from **Update crop cycle**.
 2. **Settings** holds the numbers PAU does not give. Each has a line saying what it does. **Not decided yet** shows what happens until you decide.
@@ -387,6 +388,30 @@ The results:
 - **Not yet**: the window has not started.
 - **Finished**: no more irrigation, because the next one would fall after the last date for it.
 - **Not known**: the rule cannot say; the card gives the reason, such as no soil type or rain figures missing.
+
+Each card also shows the confidence out of 10 and what lowered it. It starts at 8, and loses points when the irrigation date is only the day a task was ticked, rain is not confirmed, there is no forecast, or the result rests on a number nobody has decided. A crop that is **Not known** has no number.
+
+## Advice check {#expert-advice-section}
+
+### The Advice check page {#expert-advice-check}
+
+Advice reaches farmers without an expert approving it first. Each piece has a confidence from 0 to 10 for how well PAU's booklets support it, and farmers see 6 or more. On this page you can see why, and hide what is wrong.
+
+1. Press your name at the top right, then **Advice check**.
+2. The line at the top says whether scoring is on and how many are waiting. While some are waiting, the page refreshes by itself.
+3. Narrow the list by state or by crop. The lowest confidence comes first.
+4. Each card shows the English and Punjabi text. Press **What was checked** to see every claim, whether PAU supports it, the words relied on, and the booklet and page.
+5. Press **Check again** after you upload or correct a booklet.
+6. To hold something back, press **Hide from farmers**, write why, and confirm. It stays hidden, even if the text changes, until you press **Stop hiding**.
+
+The states:
+
+- **Shown**: farmers see it.
+- **Not sure**: under 6. Farmers are told to ask an expert.
+- **Checking**: not checked yet, or the check could not run.
+- **Hidden**: an expert hid it.
+
+> The number is not the chance that the advice is right, and the check can miss a mistake. Read what farmers are being shown, and hide what is wrong.
 
 ## Products {#expert-products-section}
 

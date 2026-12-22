@@ -5,6 +5,8 @@ import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { AdviceHeld } from '@/features/advice/components/AdviceHeld';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
 import { TaskItem } from '@/features/crop/components/TaskItem';
 import { termsFor } from '@/features/crop/model/cropTerms';
@@ -126,7 +128,16 @@ export default function GuidePage() {
                       ))}
                     </ul>
                   )}
-                  {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
+                  {/* Not shown to farmers: they get no text, experts and admins get it with a note. */}
+                  {task.adviceState && task.adviceState !== 'shown' && (task.instructionsMd
+                    ? <p><span className="chip chip-warning">{t('farmersNotSee')}</span></p>
+                    : <AdviceHeld state={task.adviceState} />)}
+                  {task.instructionsMd && (typeof task.confidence === 'number' ? (
+                    <div>
+                      <p className="row"><strong className="advice-label">{t('advice')}</strong> <ConfidenceTag n={task.confidence} /></p>
+                      <p>{pick(task.instructionsMd, task.instructionsPa)}</p>
+                    </div>
+                  ) : <p>{pick(task.instructionsMd, task.instructionsPa)}</p>)}
                   {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
                 </li>
               ))}

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { MIN_CONFIDENCE } from '@/features/advice/model/types';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { ruleCropsPath, rulePath } from '../api/irrigationApi';
@@ -39,7 +40,7 @@ export default function IrrigationRulePage() {
   return (
     <div className="stack-lg">
       <h1>{t('navIrrigationRule')} <HelpTip id="expert-irrigation-rule" /></h1>
-      <p className="notice">{t('ruleNotShown')}</p>
+      <p className="notice">{t('ruleShownFrom', { n: MIN_CONFIDENCE })} <HelpTip id="confidence" /></p>
       <ErrorBox error={rule.error} retry={rule.reload} />
       {!rule.data && !rule.error && <Loading />}
       {rule.data && (

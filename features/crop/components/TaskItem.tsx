@@ -7,6 +7,9 @@ import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { WHEAT_IRRIGATION_CODES } from '@/features/irrigation/model/types';
+import { AdviceHeld } from '@/features/advice/components/AdviceHeld';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
+import { HelpTip } from '@/features/help/components/HelpTip';
 import { updateTask } from '../api/cropApi';
 import type { Calendar, Task } from '../model/types';
 
@@ -16,7 +19,7 @@ const PAST_AT_START = 'Window had already passed when this crop record was creat
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
 export function TaskItem({ task, cycleId, sowingDate, onChange, photoHref, readOnly = false }: {
   task: Task; cycleId: string; sowingDate?: string; onChange: (calendar: Calendar) => void; photoHref?: string;
-  /** An expert looking at a farmer's crop: no Done / Skip / Add photo. */
+  /** An expert looking at a farmer's crop: no Done / Skip / Ask Expert. */
   readOnly?: boolean;
 }) {
   const { t, pick, date } = useI18n();
@@ -29,6 +32,14 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, photoHref, readO
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
     : notes === PAST_AT_START ? t('notePastAtStart') : notes;
+
+  // Advice farmers do not get: the server sends them no text, and sends experts and admins all of it.
+  const held = !!task.adviceState && task.adviceState !== 'shown';
+  const hasText = !!(task.instructionsMd || task.photoGuide);
+  // The line in place of the advice then links to an expert, by the same form the Ask Expert button opens.
+  const asksExpert = held && !hasText && task.adviceState !== 'checking';
+  // Farmers read how to take the photo from the "?" by Ask Expert; only a read-only card, with no button, has it in Advice.
+  const guideInAdvice = readOnly && task.requiresPhoto && !!task.photoGuide;
 
   async function mark(status: 'pending' | 'done' | 'skipped', doneOn?: string) {
     setBusy(true);
@@ -58,11 +69,21 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, photoHref, readO
         </div>
         <StatusChip status={task.status} />
       </div>
-      {(task.instructionsMd || task.photoGuide || task.notes) && (
-        <details className="task-more">
-          <summary>{t('advice')}</summary>
+      {held && !hasText ? (
+        <>
+          <AdviceHeld state={task.adviceState!}
+                      askHref={readOnly ? undefined : photoHref ?? `/crops/${cycleId}?task=${task.id}#record`} />
+          {task.notes && <p className="muted">{noteText(task.notes)}</p>}
+        </>
+      ) : (task.instructionsMd || task.notes || guideInAdvice) && (
+        <details className="task-more" open>
+          <summary>
+            {t('advice')}
+            {typeof task.confidence === 'number' && <> <ConfidenceTag n={task.confidence} /></>}
+            {held && <> <span className="chip chip-warning">{t('farmersNotSee')}</span></>}
+          </summary>
           {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
-          {task.requiresPhoto && task.photoGuide && <p><strong>{t('photoGuide')}:</strong> {pick(task.photoGuide, task.photoGuidePa)}</p>}
+          {guideInAdvice && <p><strong>{t('photoGuide')}:</strong> {pick(task.photoGuide!, task.photoGuidePa)}</p>}
           {task.notes && <p className="muted">{noteText(task.notes)}</p>}
           {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
         </details>
@@ -91,8 +112,11 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, photoHref, readO
         ) : (
           <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>
         )}
-        {task.requiresPhoto && (
-          <Link className="btn ghost" href={photoHref ?? `/crops/${cycleId}?task=${task.id}#record`}>{t('taskAddPhoto')}</Link>
+        {task.requiresPhoto && !asksExpert && (
+          <span className="task-photo">
+            <Link className="btn ghost" href={photoHref ?? `/crops/${cycleId}?task=${task.id}#record`}>{t('taskAskExpert')}</Link>
+            {task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
+          </span>
         )}
       </div>}
       {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
