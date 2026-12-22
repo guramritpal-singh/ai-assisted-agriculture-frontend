@@ -27,6 +27,7 @@ Press your name at the top right to open your profile menu:
 
 - **Farmers**: the farmers and the stages of their crops.
 - **Products**: not ready yet.
+- **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
 - **Help**: these guides.
 - **Sign out**.
 
@@ -149,6 +150,7 @@ A version (also called an edition) is one set of a crop's stages, tasks and vari
 4. To remove one, press **Edit**, then **Delete task**, and confirm.
 
 > Save the days on the row before you press **Edit**.
+> Some tasks list different days by sowing date under their name. Saving a new **Day** or **Window** replaces that list: one day then applies to every sowing date. Changing only the **Page** or the text keeps it.
 
 ### Check the source page {#admin-source-page}
 
@@ -364,6 +366,27 @@ Nothing reaches farmers until a draft is published.
 5. Press **← All farmers** to return to the list.
 
 > This view is only for looking. Experts cannot mark a task **Done** or **Skip** or add a photo; the farmer does that. A farmer with no crop shows "No active crop" in the list, and "This farmer has no active crop." when opened.
+
+## Irrigation rule {#expert-irrigation-section}
+
+### The irrigation rule page {#expert-irrigation-rule}
+
+A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. **Farmers do not see its results yet**: this page is for experts to check them.
+
+1. Press your name at the top right, then **Irrigation rule**. It is also linked from **Update crop cycle**.
+2. **Settings** holds the numbers PAU does not give. Each has a line saying what it does. **Not decided yet** shows what happens until you decide.
+3. Change what you need and press **Save**. The results are worked out again, and the page shows who changed the settings and when.
+4. Each card under **Results for wheat crops** shows the rule's window beside the window in the crop timeline, and the reasons. Press a result above the cards to see only those crops.
+
+The results:
+
+- **Late**: the rule's window has passed.
+- **Due**: inside the window, with nothing to wait for.
+- **Wait for rain**: inside the window, but enough rain is forecast soon.
+- **Windy**: inside the window, but today is too windy.
+- **Not yet**: the window has not started.
+- **Finished**: no more irrigation, because the next one would fall after the last date for it.
+- **Not known**: the rule cannot say; the card gives the reason, such as no soil type or rain figures missing.
 
 ## Products {#expert-products-section}
 

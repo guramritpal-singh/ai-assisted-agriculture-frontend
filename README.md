@@ -49,6 +49,7 @@ New → Web Service → this repository, in the same region as the backend:
 | `/` Crop guide (home) | Farmer | One tile per stage; opens on the stage the farmer's crop is at, where they can report the next stage. Share a tip for experts to check. `/guide` redirects here |
 | `/profile` | Farmer | Name, village, district, language; the crops they grow and the stage each is at. Their name shows at the top right |
 | `/today` | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
+| `/weather` | Farmer | Weather now and for 7 days in each district the farmer has a field in, rain first. Facts only, no farming advice; data from Open-Meteo, through the backend |
 | `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
@@ -70,6 +71,7 @@ features/
   crop/       crops, crop records, task calendar, Today
   record/     photos and notes, expert answers, advice feedback, harvest
   knowledge/  crop guide, varieties, products, tips, alerts, expert desk
+  weather/    the district weather forecast
   chat/       the farmer's chat (answers stream in over server-sent events, read with fetch)
 ```
 

@@ -80,11 +80,35 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
+### See the weather {#weather}
+
+Press **Weather**. It shows the weather now and for the next 7 days, for each district where you have a field.
+
+- **Rain** is shown first for each day: how much may fall, in mm, and the **chance of rain**. A day with 2.5 mm or more is marked **Rain day**.
+- The forecast is for the whole district, so rain in your village can be different.
+- **Updated** tells you when the forecast was fetched. If it says the forecast is old, press **Try again** later.
+- No weather shown? Add a field and choose its district.
+
+> These are weather facts only, not advice on what to do in the field.
+
 ### Mark a task done or skipped {#mark-task}
 
 1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
 2. Pressed the wrong button? Press **Undo**.
 3. Some tasks show **Source**: the PAU page the advice comes from.
+
+### Water and rain {#water-rain}
+
+Open a wheat crop and go to **Water and rain**. It keeps a record of the water you have given the field and of rain near it.
+
+- On a wheat irrigation task, press **Done**, choose the date under **When did you irrigate?** and press **Save**.
+- Gave water that is not one of these tasks? Under **Add an irrigation**, choose the date and press **Add**.
+- Entered one by mistake? Press **Remove** beside it. If it came from a task, that task goes back to *To do*.
+- Under **Rain in your district**, answer **Did it rain here?** with **Yes** or **No**. You can change your answer.
+- If you measured the rain, write the mm and press **Save**. This is optional.
+- **Today** asks the same question for the latest rain day you have not answered.
+
+> The rain figure is an estimate for the whole district, so your field can be different.
 
 ### Record what you see in the field {#record}
 

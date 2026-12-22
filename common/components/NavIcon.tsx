@@ -1,5 +1,5 @@
 /** Line icons for the main links; shown only in the phone's left bar, above a small label. */
-export type NavIconName = 'guide' | 'ask' | 'today' | 'farmers' | 'expert' | 'crops' | 'knowledge' | 'products' | 'admin';
+export type NavIconName = 'guide' | 'ask' | 'today' | 'weather' | 'farmers' | 'expert' | 'crops' | 'knowledge' | 'products' | 'admin';
 
 const paths: Record<NavIconName, string> = {
   // A sprout: the crop guide.
@@ -8,6 +8,8 @@ const paths: Record<NavIconName, string> = {
   ask: 'M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8z M19 3v4 M17 5h4 M18 17v4 M16 19h4',
   // A calendar with today marked.
   today: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M11 14h2v2h-2z',
+  // The sun behind a cloud.
+  weather: 'M8 10.5a3.5 3.5 0 1 1 6-3 M9 2v1.5 M3 8h1.5 M4.8 3.8l1.1 1.1 M15.2 3.8l-1.1 1.1 M8 20h9.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.5-.5A3.8 3.8 0 0 0 8 20z',
   // Two people.
   farmers: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6 M16 5.5a3 3 0 0 1 0 5.5 M18 14.5c1.8.8 3 2.7 3 5.5',
   // A speech bubble: the expert desk.

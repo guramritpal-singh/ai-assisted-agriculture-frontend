@@ -1,0 +1,25 @@
+/* The Weather page. Rain is what a farmer looks for first, so it is the largest thing on each day. */
+.now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.nowMain { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0; }
+.nowMain strong { font-size: 2rem; line-height: 1; }
+
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: .6rem; }
+.day { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .75rem .85rem; background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; }
+/* A rain day has a heavier border and a written badge, so it does not rely on colour alone. */
+.wet { border: 2px solid #1d6391; border-left-width: 7px; background: #e8f2fa; }
+.dayHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+.dayHead h4 { margin: 0; font-size: 1rem; }
+.badge { padding: .1rem .55rem; border-radius: 999px; background: #1d6391; color: #fff; font-size: .8rem; font-weight: 700; }
+.rain { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; margin: 0; }
+.rain strong { font-size: 1.6rem; line-height: 1.2; }
+.rain span:last-child { flex-basis: 100%; }
+.rain b { font-size: 1.15rem; }
+.condition { display: flex; align-items: center; gap: .4rem; margin: 0; }
+.condition svg { flex: none; }
+
+.facts { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; font-size: .92rem; }
+.facts div { display: flex; gap: .3rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.credit { margin: 0; font-size: .85rem; }

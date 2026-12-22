@@ -11,4 +11,6 @@ export const startCycle = (body: unknown) => send<Calendar>('POST', '/crop-cycle
 export const changeSowingDate = (cycleId: string, body: unknown) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/sowing-date`, body);
 /** The farmer reports the crop has reached a stage (from today). */
 export const reportStage = (cycleId: string, stageCode: string) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/stage`, { stageCode });
-export const updateTask = (taskId: string, status: 'pending' | 'done' | 'skipped') => send<Calendar>('PATCH', `/tasks/${taskId}`, { status });
+/** doneOn is the day a wheat irrigation was done. */
+export const updateTask = (taskId: string, status: 'pending' | 'done' | 'skipped', doneOn?: string) =>
+  send<Calendar>('PATCH', `/tasks/${taskId}`, { status, doneOn });

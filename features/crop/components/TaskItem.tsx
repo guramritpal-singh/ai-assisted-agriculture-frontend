@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { ApiError } from '@/common/api/client';
 import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
+import { todayInPunjab } from '@/common/lib/dates';
+import { WHEAT_IRRIGATION_CODES } from '@/features/irrigation/model/types';
 import { updateTask } from '../api/cropApi';
 import type { Calendar, Task } from '../model/types';
 
@@ -11,30 +14,39 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, onChange, photoHref, readOnly = false }: {
-  task: Task; cycleId: string; onChange: (calendar: Calendar) => void; photoHref?: string;
+export function TaskItem({ task, cycleId, sowingDate, onChange, photoHref, readOnly = false }: {
+  task: Task; cycleId: string; sowingDate?: string; onChange: (calendar: Calendar) => void; photoHref?: string;
   /** An expert looking at a farmer's crop: no Done / Skip / Add photo. */
   readOnly?: boolean;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  // Done on a wheat irrigation first asks which day it was.
+  const [asking, setAsking] = useState(false);
+  const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const open = task.status === 'pending' || task.status === 'overdue';
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
     : notes === PAST_AT_START ? t('notePastAtStart') : notes;
 
-  async function mark(status: 'pending' | 'done' | 'skipped') {
+  async function mark(status: 'pending' | 'done' | 'skipped', doneOn?: string) {
     setBusy(true);
     setError(undefined);
     try {
-      onChange(await updateTask(task.id, status));
+      onChange(await updateTask(task.id, status, doneOn));
+      setAsking(false);
     } catch (e) {
       setError(e);
     } finally {
       setBusy(false);
     }
   }
+
+  const saveDate = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    mark('done', (e.currentTarget.elements.namedItem('doneOn') as HTMLInputElement).value);
+  };
 
   return (
     <li className={`task task-${task.status}`}>
@@ -55,10 +67,25 @@ export function TaskItem({ task, cycleId, onChange, photoHref, readOnly = false 
           {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
         </details>
       )}
-      {!readOnly && <div className="task-actions">
+      {task.status === 'done' && task.irrigatedOn && <p>{t('irrigatedOn', { date: date(task.irrigatedOn) })}</p>}
+      {!readOnly && asking && open && (
+        <form className="stack" onSubmit={saveDate}>
+          <label className="field">
+            <span className="field-label">{t('whenIrrigated')}</span>
+            <input name="doneOn" type="date" required autoFocus defaultValue={todayInPunjab()} min={sowingDate}
+                   max={todayInPunjab()} />
+          </label>
+          <div className="task-actions">
+            <button className="btn" disabled={busy}>{t('save')}</button>
+            <button type="button" className="btn ghost" disabled={busy}
+                    onClick={() => { setAsking(false); setError(undefined); }}>{t('cancel')}</button>
+          </div>
+        </form>
+      )}
+      {!readOnly && !(asking && open) && <div className="task-actions">
         {open ? (
           <>
-            <button type="button" className="btn" disabled={busy} onClick={() => mark('done')}>{t('taskDone')}</button>
+            <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
             <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>
           </>
         ) : (
@@ -68,7 +95,7 @@ export function TaskItem({ task, cycleId, onChange, photoHref, readOnly = false 
           <Link className="btn ghost" href={photoHref ?? `/crops/${cycleId}?task=${task.id}#record`}>{t('taskAddPhoto')}</Link>
         )}
       </div>}
-      {!readOnly && <ErrorBox error={error} />}
+      {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
     </li>
   );
 }

@@ -7,6 +7,8 @@ export type Task = {
   windowStart: string; dueDate: string; windowEnd: string; status: TaskStatus; completedAt: string | null;
   notes: string | null; instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null;
   sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
+  /** When the field was irrigated, on a done wheat irrigation task; null or absent on others. */
+  irrigatedOn?: string | null;
 };
 
 export type Calendar = {
