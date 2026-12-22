@@ -300,6 +300,15 @@ a.list-item:hover { border-color: var(--green); }
 .admin-page .in-search { gap: .35rem; font-size: .95rem; cursor: pointer; }
 
 /* The chat (farmers' and experts'): an Ask button at the bottom right, opening a panel (the whole screen on a phone). */
+/* The help page's Back: a floating button at the bottom left, in view however far the page is scrolled (right of the
+   phone's left nav bar). */
+.help-back { position: fixed; left: 1rem; bottom: 1rem; z-index: 40; display: inline-flex; align-items: center;
+  gap: .3rem; min-height: 48px; padding: .5rem 1.1rem; border: 1.5px solid var(--green); border-radius: 999px;
+  background: var(--card); color: var(--green); font: inherit; font-weight: 700; box-shadow: 0 6px 20px rgb(0 0 0 / .15);
+  cursor: pointer; }
+.help-back:hover { background: var(--green-soft); }
+@media (max-width: 720px) { .help-back { left: calc(var(--rail) + .75rem); } }
+
 .chat-fab { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: inline-flex; align-items: center; gap: .4rem;
   min-height: 52px; padding: .6rem 1.2rem; border: 0; border-radius: 999px; background: var(--green); color: #fff;
   font: inherit; font-weight: 700; box-shadow: 0 6px 20px rgb(0 0 0 / .2); cursor: pointer; }
@@ -407,8 +416,9 @@ a.list-item:hover { border-color: var(--green); }
 .block { display: block; }
 .small { font-size: .85rem; }
 .btn-small { min-height: 30px; padding: .2rem .7rem; font-size: .85rem; margin-left: .4rem; }
-/* The upload form's button keeps its own width instead of stretching across the card. */
-.upload-form > .btn { align-self: flex-start; min-width: 9rem; }
+/* A form's submit button keeps its own width instead of stretching across the form (sign-in keeps its full width). */
+form.stack > .btn { align-self: flex-start; min-width: 9rem; }
+.login-page form.stack > .btn { align-self: stretch; }
 .edition-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .9rem; }
 .edition-form select, .edition-form input { width: 100%; }
 .edition-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .75rem; }

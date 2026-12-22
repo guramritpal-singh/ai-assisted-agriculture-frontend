@@ -175,7 +175,7 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
             {editable && <AddStageForm id={id} onSaved={setDetail} />}
           </section>
           <section className="stack">
-            <h3>Tasks <small className="muted">· due day after sowing, and days allowed after it</small> <HelpTip id="admin-tasks" /></h3>
+            <h3>Tasks <small className="muted">· due day after sowing, and days allowed before and after it</small> <HelpTip id="admin-tasks" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
                 <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window<HelpTip id="admin-window" /></th><th>Page<HelpTip id="admin-source-page" /></th><th>Claude&apos;s note<HelpTip id="admin-note" /></th></tr></thead>
@@ -260,9 +260,9 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
     <Fragment>
     <tr className={differs ? 'differs' : undefined}>
       <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small></td>
-      {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} +${t.liveWindowDays}`}</td>}
+      {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} ±${t.liveWindowDays}`}</td>}
       <td>{editable ? <input className="day" type="number" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Due day" /> : t.offsetDay}</td>
-      <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days" /> : `+${t.windowDays}`}</td>
+      <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days, before and after the due day" /> : `±${t.windowDays}`}</td>
       <td>{editable ? (
         <input className="page-no" value={page} onChange={(e) => setPage(e.target.value)} aria-label="Booklet page" maxLength={20} />
       ) : t.sourceSectionId && docId && knowledge ? (
