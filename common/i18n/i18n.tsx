@@ -259,6 +259,7 @@ const en = {
   adviceHiddenBy: 'Hidden by {name} on {date}',
   adviceRuleName: 'Wheat irrigation rule',
   adviceRuleNote: 'Its confidence is worked out for each crop: see Irrigation rule.',
+  pushTitle: 'Notifications on this device', pushTurnOn: 'Turn on', pushOn: 'On', pushTurnOff: 'Turn off', pushDenied: "Notifications are blocked. Allow them for this site in your browser's site settings.", pushUnsupported: 'This browser cannot show notifications while the app is closed.', pushIos: 'On iPhone: tap Share, then Add to Home Screen, open the app from there and turn this on', pushFailed: 'That did not work. Please try again.',
 };
 
 export type Key = keyof typeof en;
@@ -324,8 +325,8 @@ const pa: Record<Key, string> = {
   recordTitle: 'ਜੋ ਦਿਸਦਾ ਹੈ ਦਰਜ ਕਰੋ', forTask: 'ਕਿਸ ਕੰਮ ਲਈ', noTask: 'ਆਮ',
   note: 'ਨੋਟ', notePlaceholder: 'ਤੁਹਾਨੂੰ ਕੀ ਦਿਸਦਾ ਹੈ? ਜਿਵੇਂ ਹੇਠਲੇ ਪੱਤਿਆਂ ਉੱਤੇ ਪੀਲੀਆਂ ਧਾਰੀਆਂ',
   photo: 'ਫ਼ੋਟੋ', askExpert: 'ਮਾਹਿਰ ਨੂੰ ਦਿਖਾਓ', sendRecord: 'ਭੇਜੋ',
-  needPhotoOrNote: 'ਫ਼ੋਟੋ ਜਾਂ ਨੋਟ ਪਾਓ।',
   askSentExpert: 'ਭੇਜ ਦਿੱਤਾ। ਮਾਹਿਰ ਇਸ ਨੂੰ ਵੇਖੇਗਾ, ਅਤੇ ਜਵਾਬ ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਰਿਕਾਰਡ ਵਿੱਚ ਦਿਸੇਗਾ।', askSaved: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਰਿਕਾਰਡ ਵਿੱਚ ਸੰਭਾਲ ਲਿਆ।', askSeeRecords: 'ਰਿਕਾਰਡ ਵੇਖੋ',
+  needPhotoOrNote: 'ਫ਼ੋਟੋ ਜਾਂ ਨੋਟ ਪਾਓ।',
   recordsTitle: 'ਰਿਕਾਰਡ', noRecords: 'ਅਜੇ ਕੋਈ ਰਿਕਾਰਡ ਨਹੀਂ।',
   waitingExpert: 'ਮਾਹਿਰ ਦੀ ਉਡੀਕ', expertSays: 'ਮਾਹਿਰ: {label}', advice: 'ਸਲਾਹ',
   noteSownAtStart: 'ਇਹ ਫ਼ਸਲ ਦਾ ਰਿਕਾਰਡ ਬਣਾਉਣ ਵੇਲੇ ਦਰਜ ਹੋਇਆ।',
@@ -519,6 +520,7 @@ const pa: Record<Key, string> = {
   adviceHiddenBy: '{date} ਨੂੰ {name} ਨੇ ਲੁਕਾਈ',
   adviceRuleName: 'ਕਣਕ ਦਾ ਸਿੰਚਾਈ ਨਿਯਮ',
   adviceRuleNote: 'ਇਸ ਦਾ ਭਰੋਸਾ ਹਰ ਫ਼ਸਲ ਲਈ ਵੱਖਰਾ ਕੱਢਿਆ ਜਾਂਦਾ ਹੈ: ਸਿੰਚਾਈ ਨਿਯਮ ਪੰਨਾ ਵੇਖੋ।',
+  pushTitle: 'ਇਸ ਫ਼ੋਨ/ਕੰਪਿਊਟਰ ਉੱਤੇ ਸੂਚਨਾਵਾਂ', pushTurnOn: 'ਚਾਲੂ ਕਰੋ', pushOn: 'ਚਾਲੂ', pushTurnOff: 'ਬੰਦ ਕਰੋ', pushDenied: 'ਸੂਚਨਾਵਾਂ ਰੋਕੀਆਂ ਹੋਈਆਂ ਹਨ। ਬ੍ਰਾਊਜ਼ਰ ਦੀਆਂ ਸਾਈਟ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਸਾਈਟ ਲਈ ਇਜਾਜ਼ਤ ਦਿਓ।', pushUnsupported: 'ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਐਪ ਬੰਦ ਹੋਣ ਵੇਲੇ ਸੂਚਨਾਵਾਂ ਨਹੀਂ ਵਿਖਾ ਸਕਦਾ।', pushIos: 'iPhone ਉੱਤੇ: Share ਦਬਾਓ, ਫਿਰ Add to Home Screen, ਉੱਥੋਂ ਐਪ ਖੋਲ੍ਹੋ ਅਤੇ ਇਸ ਨੂੰ ਚਾਲੂ ਕਰੋ', pushFailed: 'ਇਹ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
 };
 
 export type Lang = 'en' | 'pa';

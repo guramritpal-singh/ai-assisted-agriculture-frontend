@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, toLogin } from '@/common/api/client';
+import { disablePush } from '@/features/notification/push';
 import { currentAccount, logout } from '../api/accountApi';
 import type { Account } from '../model/types';
 
@@ -42,6 +43,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const signOut = useCallback(async () => {
+    // First, while still signed in: the next person on this device must not get these notifications.
+    await disablePush();
     try { await logout(); } catch { /* the session is dropped on the server's side anyway when it is gone */ }
     setAccount(null);
     window.location.assign('/login');

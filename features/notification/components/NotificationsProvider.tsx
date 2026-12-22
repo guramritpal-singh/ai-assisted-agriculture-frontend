@@ -6,6 +6,7 @@ import {
   listNotifications, markAllNotificationsRead, markNotificationRead, notificationStreamPath,
   type Inbox, type Notification,
 } from '../api';
+import { syncPush } from '../push';
 import { NotificationsContext } from '../useNotifications';
 import { NotificationToasts } from './NotificationToasts';
 
@@ -100,6 +101,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       source?.close();
     };
   }, [reload]);
+
+  useEffect(() => {
+    syncPush().catch(() => { /* tried again at the next start */ });
+  }, []);
 
   const dismissToast = useCallback((id: string) => setToasts((list) => list.filter((n) => n.id !== id)), []);
 

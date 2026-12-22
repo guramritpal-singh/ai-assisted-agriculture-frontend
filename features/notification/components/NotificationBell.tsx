@@ -7,6 +7,7 @@ import { ErrorBox, Loading } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { useNotifications, useOpenNotification } from '../useNotifications';
 import { NotificationList } from './NotificationList';
+import { PushPrompt } from './PushControl';
 
 const SHOWN = 8;
 
@@ -54,6 +55,7 @@ export function NotificationBell() {
             <h2>{t('notifications')}</h2>
             {unread > 0 && <button type="button" className="link" onClick={markAllRead}>{t('markAllRead')}</button>}
           </div>
+          <PushPrompt />
           <div className="notif-scroll">
             {items.length === 0 && <ErrorBox error={error} retry={reload} />}
             {!loaded && !error && <Loading />}

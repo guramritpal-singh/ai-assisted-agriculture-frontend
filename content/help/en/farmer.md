@@ -92,7 +92,14 @@ The **bell** at the top of the screen tells you what is new. The red number is h
 2. Press **Mark all read** to clear the number, or **See all** for the whole list.
 3. While the app is open, a new one also shows for a few seconds at the bottom of the screen.
 
-> These show inside the app: open it to see them. They are not sent as SMS or as alerts from your phone.
+**Get them when the app is closed**
+
+1. Open **See all** under the bell and press **Turn on** next to **Notifications on this device**. Then press **Allow** when your browser asks.
+2. On iPhone or iPad, first tap **Share**, then **Add to Home Screen**. Open the app from there and then turn it on.
+3. Turn it on separately on each phone or computer you use. **Turn off** stops them on that one.
+4. **Sign out** also stops them on that device, so the next person using it does not get yours. Turn it on again after you sign in.
+
+> If you have blocked notifications, allow them for this site in your browser's site settings. They are not sent as SMS.
 
 ### See the weather {#weather}
 
