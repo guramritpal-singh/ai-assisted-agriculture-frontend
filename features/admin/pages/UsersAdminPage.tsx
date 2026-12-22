@@ -15,7 +15,7 @@ const roles: AdminUser['role'][] = ['farmer', 'expert', 'admin'];
 export default function UsersAdminPage() {
   return (
     <AdminGate title="Users" needsLibrary={false}
-               intro="Everyone who can sign in. Farmers see the farmers' app, experts the expert desk and Manage crops, admins also this list.">
+               intro="Everyone who can sign in. Farmers see the farmers' app, experts the expert desk and Update crop cycle, admins also this list.">
       <Users />
     </AdminGate>
   );

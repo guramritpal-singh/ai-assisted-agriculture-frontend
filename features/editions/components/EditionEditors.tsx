@@ -169,7 +169,7 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
         <Field label="Title (English)"><input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} maxLength={200} required /></Field>
         <Field label="Title (Punjabi)"><input value={titlePa} onChange={(e) => setTitlePa(e.target.value)} maxLength={200} /></Field>
         <Field label="Due day after sowing"><input type="number" value={day} onChange={(e) => setDay(e.target.value)} required /></Field>
-        <Field label="Days allowed after it"><input type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} required /></Field>
+        <Field label="Days before and after it"><input type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} required /></Field>
       </div>
       <div className="edition-form">
         <Field label="Instructions (English)"><textarea rows={3} value={instructionsMd} onChange={(e) => setInstructionsMd(e.target.value)} maxLength={4000} /></Field>

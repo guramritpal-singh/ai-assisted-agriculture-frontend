@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useI18n, type Key, type Lang } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
-import type { Role } from '@/features/account/model/types';
+import { HOME, type Role } from '@/features/account/model/types';
 import { guideOf, search, type GuideName, type Guides } from '@/features/help/model/guide';
 import { Blocks, Inline } from '@/features/help/components/GuideText';
 import styles from '@/features/help/help.module.css';
@@ -24,6 +25,15 @@ export default function HelpPage({ guides }: { guides: Record<Lang, Guides> }) {
   const [query, setQuery] = useState('');
   const [here, setHere] = useState<string>();
   const shown = useMemo(() => (guide ? search(guide, query) : []), [guide, query]);
+  const router = useRouter();
+  // Where the visitor came from: the history length on arrival. Jumping between topics (#id) adds entries, so Back
+  // steps over all of them; opened on its own (a new tab), Back goes to the role's start page.
+  const arrived = useRef(0);
+  useEffect(() => { arrived.current = window.history.length; }, []);
+  const back = () => {
+    if (arrived.current > 1) window.history.go(-(window.history.length - arrived.current + 1));
+    else router.push(HOME[account?.role ?? 'farmer']);
+  };
 
   // Follow the address's #id: open the guide that holds it, clear the search so the entry is on the page, then bring
   // it into view and mark it.
@@ -47,6 +57,7 @@ export default function HelpPage({ guides }: { guides: Record<Lang, Guides> }) {
   if (!guide) return null;
   return (
     <div className={styles.page}>
+      <button type="button" className="help-back" onClick={back}>← {t('chatBack')}</button>
       {names.length > 1 && (
         <div className="tabs" role="tablist">
           {names.map((n) => (

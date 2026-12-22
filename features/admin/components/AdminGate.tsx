@@ -29,7 +29,7 @@ const groups: Group[] = [
 
 /**
  * The frame of every admin page: the left pane of operations and the page title. The whole admin section is for admins
- * only (experts review the crop editions under Manage crops); a page that needs the document library (needsLibrary)
+ * only (experts review the crop editions under Update crop cycle); a page that needs the document library (needsLibrary)
  * also waits for it to be set up on the server.
  */
 export function AdminGate({ title, intro, needsLibrary = true, children }: {
@@ -58,7 +58,7 @@ export function AdminGate({ title, intro, needsLibrary = true, children }: {
         <h1>{title}</h1>
         <p className="notice">This part is for admins only.</p>
         {account.role === 'expert'
-          ? <Link href="/manage-crops" className="link">Go to Manage crops</Link>
+          ? <Link href="/manage-crops" className="link">Go to Update crop cycle</Link>
           : <Link href="/" className="link">Go home</Link>}
       </div>
     );

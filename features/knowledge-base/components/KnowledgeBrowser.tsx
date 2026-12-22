@@ -23,6 +23,10 @@ export function KnowledgeBrowser({ basePath }: { basePath: '/knowledge' | '/admi
   const [query, setQuery] = useState('');
   const [openDoc, setOpenDoc] = useState<string>();
   const [selected, setSelected] = useState<string>();
+  // A section opened from a search result, shown in a dialog over the page.
+  const [popup, setPopup] = useState<string>();
+  // The right column shows either the search results or the open section, the one last asked for.
+  const [view, setView] = useState<'search' | 'section'>('section');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -34,8 +38,8 @@ export function KnowledgeBrowser({ basePath }: { basePath: '/knowledge' | '/admi
     });
   }, []);
 
-  const textPane = useRef<HTMLElement>(null);
   const open = useCallback((section: SectionOutline) => {
+    setView('section');
     setSelected(section.id);
     setOpenDoc(section.jobId);
     window.history.replaceState(null, '', `${basePath}?doc=${section.jobId}&section=${section.id}`);
@@ -74,15 +78,10 @@ export function KnowledgeBrowser({ basePath }: { basePath: '/knowledge' | '/admi
   }
 
   const openById = (sectionId: string) => {
-    const section = all.find((s) => s.id === sectionId);
-    if (!section) return;
-    open(section);
-    textPane.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (all.some((s) => s.id === sectionId)) setPopup(sectionId);
   };
 
   return (
-    <div className="stack-lg">
-    <SearchPanel crops={crops} onOpen={openById} />
     <div className="kb">
       <aside className="kb-tree card stack" aria-label="Sections">
         <div className="row">
@@ -109,11 +108,14 @@ export function KnowledgeBrowser({ basePath }: { basePath: '/knowledge' | '/admi
         ))}
         {filtering && shown.every((s) => s.sections.length === 0) && <p className="muted">No heading matches.</p>}
       </aside>
-      <section className="kb-text" ref={textPane}>
-        {selected ? <SectionPane id={selected} all={all} onOpen={open} />
-          : <p className="muted card">Open a section on the left to read its text as it was stored.</p>}
-      </section>
-    </div>
+      {/* Beside the sections: the search, then the text of the open section. */}
+      <div className="stack kb-main">
+        <SearchPanel crops={crops} onOpen={openById} showResults={view === 'search'} onSearched={() => setView('search')} />
+        {view === 'section' && selected && (
+          <section className="kb-text"><SectionPane id={selected} all={all} onOpen={open} /></section>
+        )}
+      </div>
+      {popup && <SectionDialog id={popup} all={all} onOpen={(sec) => setPopup(sec.id)} onClose={() => setPopup(undefined)} />}
     </div>
   );
 }
@@ -122,7 +124,9 @@ export function KnowledgeBrowser({ basePath }: { basePath: '/knowledge' | '/admi
  * Asks the knowledge base a question and lists the passages found, best first, with why each was found: by meaning
  * (its place and similarity) and by words (its place). Only uploads ticked "In search" are searched.
  */
-function SearchPanel({ crops, onOpen }: { crops: string[]; onOpen: (sectionId: string) => void }) {
+function SearchPanel({ crops, onOpen, showResults, onSearched }: {
+  crops: string[]; onOpen: (sectionId: string) => void; showResults: boolean; onSearched: () => void;
+}) {
   const [question, setQuestion] = useState('');
   const [crop, setCrop] = useState('');
   const [hits, setHits] = useState<SearchHit[]>();
@@ -138,6 +142,7 @@ function SearchPanel({ crops, onOpen }: { crops: string[]; onOpen: (sectionId: s
     try {
       setHits(await searchKnowledge(question.trim(), crop));
       setAsked(question.trim());
+      onSearched();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err));
     } finally {
@@ -158,8 +163,8 @@ function SearchPanel({ crops, onOpen }: { crops: string[]; onOpen: (sectionId: s
         <HelpTip id="admin-kb-search" />
       </form>
       {error && <p className="error" role="alert">{error}</p>}
-      {hits && hits.length === 0 && <p className="muted">Nothing found for “{asked}”.</p>}
-      {hits && hits.length > 0 && (
+      {showResults && hits && hits.length === 0 && <p className="muted">Nothing found for “{asked}”.</p>}
+      {showResults && hits && hits.length > 0 && (
         <ol className="kb-hits">
           {hits.map((h) => (
             <li key={h.chunkId}>
@@ -265,9 +270,32 @@ function pages(sections: SectionOutline[]) {
   return last.pageTo !== first.pageFrom ? `PDF p. ${first.pageFrom}–${last.pageTo}` : `PDF p. ${first.pageFrom}`;
 }
 
+/** A section in a large dialog over the page, scrolling on its own; Escape, the backdrop or Close shuts it. */
+function SectionDialog({ id, all, onOpen, onClose }: {
+  id: string; all: SectionOutline[]; onOpen: (s: SectionOutline) => void; onClose: () => void;
+}) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = box.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog ref={box} className="kb-dialog" onClose={onClose}
+            onClick={(e) => { if (e.target === box.current) box.current?.close(); }}>
+      <button type="button" className="btn ghost kb-dialog-close" onClick={() => box.current?.close()} aria-label="Close">
+        ✕
+      </button>
+      <SectionPane id={id} all={all} onOpen={onOpen} />
+    </dialog>
+  );
+}
+
 function SectionPane({ id, all, onOpen }: { id: string; all: SectionOutline[]; onOpen: (s: SectionOutline) => void }) {
   const [section, setSection] = useState<SectionText>();
   const [error, setError] = useState<string>();
+  const text = useRef<HTMLDivElement>(null);
+  // A newly opened section starts at its top.
+  useEffect(() => { text.current?.scrollTo({ top: 0 }); }, [section?.id]);
 
   useEffect(() => {
     let current = true;
@@ -285,7 +313,7 @@ function SectionPane({ id, all, onOpen }: { id: string; all: SectionOutline[]; o
   if (!section || section.id !== id) return <p className="muted card">Loading…</p>;
   const outline = all[at];
   return (
-    <article className="card stack">
+    <article className="card stack kb-section">
       <p className="eyebrow">{section.documentTitle}</p>
       <h2>{section.path.length ? section.path.join(' › ') : 'Introduction'}</h2>
       <p className="muted kb-meta">
@@ -296,8 +324,8 @@ function SectionPane({ id, all, onOpen }: { id: string; all: SectionOutline[]; o
         {' · '}{section.embedded ? `${section.chunkCount} passage${section.chunkCount === 1 ? '' : 's'} stored` : 'not stored yet'}
         {section.crop && <> · crop <strong>{section.crop}</strong></>}
       </p>
-      <div className="kb-content">{section.content}</div>
-      <div className="row between">
+      <div className="kb-content" ref={text}>{section.content}</div>
+      <div className="row between kb-section-nav">
         {prev ? <button type="button" className="btn ghost" onClick={() => onOpen(prev)}>← {last(prev)}</button> : <span />}
         {next && <button type="button" className="btn ghost" onClick={() => onOpen(next)}>{last(next)} →</button>}
       </div>
