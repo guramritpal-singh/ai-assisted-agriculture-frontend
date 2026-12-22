@@ -1,4 +1,4 @@
-import { send } from '@/common/api/client';
+import { api, send } from '@/common/api/client';
 import type { Calendar } from '../model/types';
 
 export const cropsPath = '/crops';
@@ -9,6 +9,8 @@ export const cyclesOnPlotPath = (plotId: string) => `/plots/${plotId}/crop-cycle
 
 export const startCycle = (body: unknown) => send<Calendar>('POST', '/crop-cycles', body);
 export const changeSowingDate = (cycleId: string, body: unknown) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/sowing-date`, body);
+/** Removes a crop from its field. The server keeps the record. */
+export const removeCycle = (cycleId: string) => api<void>(cyclePath(cycleId), { method: 'DELETE' });
 /** The farmer reports the crop has reached a stage (from today). */
 export const reportStage = (cycleId: string, stageCode: string) => send<Calendar>('PUT', `/crop-cycles/${cycleId}/stage`, { stageCode });
 /** doneOn is the day a wheat irrigation was done. */

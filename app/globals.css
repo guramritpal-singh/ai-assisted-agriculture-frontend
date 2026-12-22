@@ -200,6 +200,11 @@ blockquote { margin: 0; padding: .5rem .8rem; border-left: 4px solid var(--line)
   border-radius: 10px; padding: .8rem 1rem; text-decoration: none; color: inherit; }
 a.list-item:hover { border-color: var(--green); }
 .list-item strong { margin-right: auto; }
+/* A crop on a field: the card holds the link and, beside it, a Delete button. */
+.crop-row { flex-wrap: nowrap; }
+.crop-row:has(> a:hover) { border-color: var(--green); }
+.crop-row > a { flex: 1; min-width: 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; color: inherit; text-decoration: none; }
+.crop-row > button { flex: none; min-height: 44px; margin: -.6rem -.25rem -.6rem 0; padding: 0 .25rem; color: var(--red); }
 .alert { border-radius: var(--radius); padding: .9rem 1rem; border: 1px solid var(--line); border-left-width: 6px; background: #fff;
   display: flex; flex-direction: column; gap: .35rem; }
 .alert-info { border-left-color: #2d7fb8; }

@@ -37,6 +37,12 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 
 - Open **Fields** and press a field. **Crops on this field** lists every crop recorded there, growing and harvested.
 
+### Delete a crop {#delete-crop}
+
+1. Open **Fields** and press the field.
+2. Under **Crops on this field**, press **Delete** beside the crop, then confirm.
+3. The crop, with its tasks, records and photos, no longer shows in the app.
+
 ## Your crop {#crop}
 
 ### Start a crop {#start-crop}
