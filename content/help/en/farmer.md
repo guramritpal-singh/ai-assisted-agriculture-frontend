@@ -173,7 +173,7 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 - **Crop guide** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
 - The days come from the PAU Package of Practices edition named under the guide.
-- To see every stage, task and variety on one page, press **See the full crop cycle** at the bottom of any page.
+- To see every stage, task and variety on one page, press **See the full crop cycle** at the bottom of any page. Its dates and weeks follow your sowing date; choose another day to see the dates for that day.
 
 ### Share a tip with other farmers {#share-tip}
 

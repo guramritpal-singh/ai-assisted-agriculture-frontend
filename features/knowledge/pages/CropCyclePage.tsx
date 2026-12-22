@@ -4,14 +4,26 @@ import { useState } from 'react';
 import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { cropsPath } from '@/features/crop/api/cropApi';
-import type { Crop } from '@/features/crop/model/types';
+import { addDays, todayInPunjab } from '@/common/lib/dates';
+import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
+import { termsFor } from '@/features/crop/model/cropTerms';
+import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { editionPath, guidePath, varietiesPath } from '../api/knowledgeApi';
-import type { Edition, GuideStage, Variety } from '../model/types';
+import type { Edition, GuideStage, GuideTask, Variety } from '../model/types';
 
-/** A crop's whole cycle on one page, to read only: its stages, tasks and varieties. */
+/** The week a day falls in, counted from 1: days 0 to 6 are week 1, and the 7 days before day 0 are the first week before. */
+const weekOf = (day: number) => (day < 0 ? Math.ceil(-day / 7) : Math.floor(day / 7) + 1);
+
+/** A task's days for a crop sown on this date, picked as the server does: the range covering it, else the task's own days. */
+function daysFor(task: GuideTask, sown: string): { offsetDay: number; windowDays: number } {
+  const day = sown.slice(5);
+  return task.bySowing?.find(({ sownFrom, sownTo }) => (sownFrom <= sownTo
+    ? day >= sownFrom && day <= sownTo : day >= sownFrom || day <= sownTo)) ?? task;
+}
+
+/** A crop's whole cycle on one page, to read only: its stages and tasks with their dates, and its varieties. */
 export default function CropCyclePage() {
   const { t, pick, date } = useI18n();
   const crops = useLoad<Crop[]>(cropsPath);
@@ -24,6 +36,13 @@ export default function CropCyclePage() {
   const edition = useLoad<Edition>(code ? editionPath(code) : null);
   const varieties = useLoad<Variety[]>(code ? varietiesPath(code) : null);
   const crop = crops.data?.find((c) => c.code === code);
+  // Dates count from the farmer's own sowing date, else from today, until another day is chosen.
+  const own = me.data?.crops.find((c) => c.cropCode === code);
+  const [pickedDate, setPickedDate] = useState<string>();
+  const sown = pickedDate ?? own?.sowingDate ?? todayInPunjab();
+  // A crop keeps the calendar it started with, which may be older than the one on this page.
+  const calendar = useLoad<Calendar>(own ? cyclePath(own.cycleId) : null);
+  const startedOn = calendar.data?.editionSeason;
   const stages = guide.data;
   const tasks = stages?.flatMap((stage) => stage.tasks.map((task) => ({ stage, task }))) ?? [];
   const hasPages = tasks.some(({ task }) => task.sourcePage);
@@ -38,6 +57,23 @@ export default function CropCyclePage() {
   // date() reads a full date; the year is not shown.
   const sownDate = (monthDay: string) => date(`2000-${monthDay}`);
 
+  const week = (n: number) => {
+    if (n >= 0) return t('cycleWeek', { n: weekOf(n) });
+    return weekOf(n) === 1 ? t('cycleWeekBefore') : t('cycleWeeksBefore', { n: weekOf(n) });
+  };
+  const weeks = (from: number, to: number) => {
+    if (week(from) === week(to)) return week(from);
+    if (from >= 0) return t('cycleWeeks', { from: weekOf(from), to: weekOf(to) });
+    return to < 0 ? t('cycleWeeksBefore', { n: `${weekOf(from)}–${weekOf(to)}` }) : `${week(from)} – ${week(to)}`;
+  };
+  /** The dates for a run of days after sowing, with the weeks and the days themselves in small text below. */
+  const when = (from: number, to: number, days: string) => (
+    <>
+      {date(addDays(sown, from))}{to !== from && ` – ${date(addDays(sown, to))}`}
+      <small className="muted" style={{ display: 'block' }}>{weeks(from, to)} · {days}</small>
+    </>
+  );
+
   return (
     <div className="stack-lg">
       <div className="stack">
@@ -46,9 +82,16 @@ export default function CropCyclePage() {
         {crops.data && crops.data.length > 1 && (
           <label className="field">
             <span className="field-label">{t('crop')}</span>
-            <select value={code ?? ''} onChange={(e) => setCropCode(e.target.value)}>
+            <select value={code ?? ''} onChange={(e) => { setCropCode(e.target.value); setPickedDate(undefined); }}>
               {crops.data.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
             </select>
+          </label>
+        )}
+        {code && (
+          <label className="field">
+            <span className="field-label">{t(termsFor(code).dateLabel)}</span>
+            <input type="date" value={sown} onChange={(e) => { if (e.target.value) setPickedDate(e.target.value); }} />
+            <small className="muted">{own && sown === own.sowingDate ? t('cycleOwnDate', { field: own.plotName }) : t('cycleExampleDate')}</small>
           </label>
         )}
         {crop && (
@@ -57,6 +100,9 @@ export default function CropCyclePage() {
           </p>
         )}
       </div>
+      {startedOn && edition.data && startedOn !== edition.data.season && (
+        <p className="notice">{t('cycleOlder', { season: startedOn })}</p>
+      )}
       <ErrorBox error={crops.error ?? guide.error} retry={() => { crops.reload(); guide.reload(); }} />
       {!stages && !guide.error && !crops.error && <Loading />}
 
@@ -66,9 +112,9 @@ export default function CropCyclePage() {
             <h2>{t('cycleStages')}</h2>
             <div className="table-wrap">
               <table className="edition-table">
-                <thead><tr><th scope="col">{t('stage')}</th><th scope="col">{t('cycleDays')}</th></tr></thead>
+                <thead><tr><th scope="col">{t('stage')}</th><th scope="col">{t('cycleWhen')}</th></tr></thead>
                 <tbody>
-                  {stages.map((s) => <tr key={s.code}><td>{pick(s.nameEn, s.namePa)}</td><td>{range(s)}</td></tr>)}
+                  {stages.map((s) => <tr key={s.code}><td>{pick(s.nameEn, s.namePa)}</td><td>{when(s.startDay, s.endDay, range(s))}</td></tr>)}
                 </tbody>
               </table>
             </div>
@@ -80,27 +126,20 @@ export default function CropCyclePage() {
               <table className="edition-table">
                 <thead>
                   <tr>
-                    <th scope="col">{t('cycleTask')}</th><th scope="col">{t('cycleDay')}</th><th scope="col">{t('cycleWindow')}</th>
+                    <th scope="col">{t('cycleTask')}</th><th scope="col">{t('cycleWhen')}</th>
                     {hasPages && <th scope="col">{t('cyclePage')}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {tasks.map(({ stage, task }) => {
-                    // Days that depend on the sowing date are listed under the task instead of in the day columns.
-                    const bySowing = task.bySowing ?? [];
+                    const { offsetDay, windowDays } = daysFor(task, sown);
                     return (
                       <tr key={`${stage.code}-${task.code}`}>
                         <td>
                           {pick(task.titleEn, task.titlePa)}
                           <small className="muted" style={{ display: 'block' }}>{pick(stage.nameEn, stage.namePa)}</small>
-                          {bySowing.map((r) => (
-                            <small key={r.sownFrom} style={{ display: 'block' }}>
-                              {t('sownDay', { from: sownDate(r.sownFrom), to: sownDate(r.sownTo), day: `${dayName(r.offsetDay)} (±${r.windowDays})` })}
-                            </small>
-                          ))}
                         </td>
-                        <td>{bySowing.length ? '—' : dayName(task.offsetDay)}</td>
-                        <td>{bySowing.length ? '—' : `±${task.windowDays}`}</td>
+                        <td>{when(offsetDay - windowDays, offsetDay + windowDays, `${dayName(offsetDay)}${windowDays ? ` (±${windowDays})` : ''}`)}</td>
                         {hasPages && <td>{task.sourcePage ?? '—'}</td>}
                       </tr>
                     );
