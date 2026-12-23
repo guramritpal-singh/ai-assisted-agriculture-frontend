@@ -99,7 +99,7 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
         </Field>
         <Field help="variety" label={t('variety')} hint={t('optional')}>
           <select name="varietyId" value={varietyId} onChange={(e) => setVarietyId(e.target.value)}>
-            <VarietyOptions varieties={varieties.data} />
+            <VarietyOptions varieties={varieties.data} sowingDate={sowingDate} />
           </select>
         </Field>
         <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>

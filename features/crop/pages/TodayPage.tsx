@@ -82,7 +82,7 @@ export default function TodayPage() {
                   <h3 className="eyebrow">{label as string}</h3>
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
-                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} sowingDate={c.sowingDate} onChange={replace}
+                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
                                 tasks={c.tasks} />
                     ))}
                   </ul>

@@ -156,7 +156,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
           {tasks.length ? (
             <ul className="tasks">
               {tasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={cycleId} sowingDate={calendar.sowingDate}
+                <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
                           onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
                           readOnly={readOnly} recordButton />
               ))}

@@ -67,7 +67,7 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
           <fieldset className="grid2 edit-crop-details" disabled={!ready}>
             <Field help="variety" label={t('variety')} hint={t('optional')} error={edit.fields.varietyId}>
               <select name="varietyId" defaultValue={c.varietyId ?? ''} key={varieties.data ? 'ready' : 'loading'}>
-                <VarietyOptions varieties={varieties.data} />
+                <VarietyOptions varieties={varieties.data} sowingDate={c.sowingDate} />
               </select>
             </Field>
             <CropDetailInputs cropCode={c.cropCode} errors={edit.fields} defaults={c} />

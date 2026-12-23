@@ -204,6 +204,7 @@ Messages you may see:
 - **Title (English)**: the task's name farmers see. Needed.
 - **Title (Punjabi)**: optional; without it the English is shown.
 - **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
+- **Advice for a late-sown crop (English)** and **(Punjabi)**: optional. Shown in place of the instructions when the crop was sown after the usual sowing window; leave empty to show the same advice. Same limit as the instructions. It is checked like the normal advice, together with it, with one confidence number for the task.
 - **Requires a photo**: tick it to give the farmer an **Ask Expert** button on the task.
 - **Moves with the crop's stage**: when a farmer's crop is behind or ahead and they move the dates, ticked tasks move too. Untick it for sprays, weed control and work fixed by date. In **Add task** it starts unticked for the kinds weed and spray.
 

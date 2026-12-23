@@ -35,10 +35,12 @@ export type NewStage = { code: string; nameEn: string; namePa: string | null; st
 export type TaskChange = {
   offsetDay: number; windowDays: number; sourcePage?: string; kind?: string; stageCode?: string; titleEn?: string;
   titlePa?: string; instructionsMd?: string; instructionsPa?: string; requiresPhoto?: boolean; followsCrop?: boolean;
+  lateInstructionsMd?: string; lateInstructionsPa?: string;
 };
 export type NewTask = {
   code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
   instructionsPa: string | null; offsetDay: number; windowDays: number; requiresPhoto: boolean; followsCrop?: boolean;
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
 };
 export type VarietyBody = { name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
 export const setSowingWindow = (id: number, body: { sowingFrom: string | null; sowingTo: string | null }) =>

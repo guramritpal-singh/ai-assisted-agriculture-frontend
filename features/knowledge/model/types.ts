@@ -22,6 +22,8 @@ export type GuideTask = {
   /** Empty when the days do not depend on the sowing date; offsetDay and windowDays are then the whole answer. */
   bySowing?: SowingDay[];
   confidence?: number | null; adviceState?: AdviceState | null;
+  /** Advice for a late-sown crop; absent from an older server. */
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };

@@ -81,6 +81,8 @@ export type EditionTask = {
   instructionsPa: string | null; requiresPhoto: boolean; offsetDay: number; windowDays: number;
   liveOffsetDay: number | null; liveWindowDays: number | null;
   sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+  /** Advice for a late-sown crop; absent from an older server. */
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
   /** Days that depend on the sowing date; offsetDay and windowDays are then only one row's. */
   bySowing?: SowingDay[];
   /** Whether the task's day moves when the crop is ahead or behind; absent from an older server. */

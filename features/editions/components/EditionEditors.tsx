@@ -41,6 +41,8 @@ function useAction(onSaved: Saved) {
   return { busy, error, setError, run };
 }
 
+const LATE_HINT = 'Shown in place of the instructions when the crop was sown after the usual sowing window. Leave empty to show the same advice.';
+
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 
 function Err({ error }: { error?: string }) {
@@ -117,11 +119,14 @@ export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; tas
   const [titlePa, setTitlePa] = useState(t.titlePa ?? '');
   const [instructionsMd, setInstructionsMd] = useState(t.instructionsMd ?? '');
   const [instructionsPa, setInstructionsPa] = useState(t.instructionsPa ?? '');
+  const [lateMd, setLateMd] = useState(t.lateInstructionsMd ?? '');
+  const [latePa, setLatePa] = useState(t.lateInstructionsPa ?? '');
   const [photo, setPhoto] = useState(t.requiresPhoto);
   const [follows, setFollows] = useState(t.followsCrop ?? true);
   const { busy, error, run } = useAction(onSaved);
   const save = () => run(() => changeTask(id, t.code, {
     offsetDay: t.offsetDay, windowDays: t.windowDays, kind, stageCode, titleEn, titlePa, instructionsMd, instructionsPa, requiresPhoto: photo,
+    lateInstructionsMd: lateMd, lateInstructionsPa: latePa,
     // Left out when not changed, which keeps what the task has.
     followsCrop: follows === (t.followsCrop ?? true) ? undefined : follows,
   }));
@@ -141,6 +146,10 @@ export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; tas
       <div className="edition-form">
         <Field label="Instructions (English)"><textarea rows={4} value={instructionsMd} onChange={(e) => setInstructionsMd(e.target.value)} maxLength={4000} /></Field>
         <Field label="Instructions (Punjabi)"><textarea rows={4} value={instructionsPa} onChange={(e) => setInstructionsPa(e.target.value)} maxLength={4000} /></Field>
+      </div>
+      <div className="edition-form">
+        <Field label="Advice for a late-sown crop (English)"><textarea rows={4} value={lateMd} onChange={(e) => setLateMd(e.target.value)} maxLength={4000} /><small className="muted">{LATE_HINT}</small></Field>
+        <Field label="Advice for a late-sown crop (Punjabi)"><textarea rows={4} value={latePa} onChange={(e) => setLatePa(e.target.value)} maxLength={4000} /></Field>
       </div>
       <label className="row"><input type="checkbox" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /> Requires a photo</label>
       <FollowsCrop checked={follows} onChange={setFollows} />
@@ -162,6 +171,8 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
   const [titlePa, setTitlePa] = useState('');
   const [instructionsMd, setInstructionsMd] = useState('');
   const [instructionsPa, setInstructionsPa] = useState('');
+  const [lateMd, setLateMd] = useState('');
+  const [latePa, setLatePa] = useState('');
   const [day, setDay] = useState('');
   const [win, setWin] = useState('0');
   const [photo, setPhoto] = useState(false);
@@ -176,8 +187,9 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
     run(() => addTask(id, {
       code, stageCode: stageCode || stages[0]?.code, kind, titleEn, titlePa: titlePa.trim() || null,
       instructionsMd: instructionsMd.trim() || null, instructionsPa: instructionsPa.trim() || null,
+      lateInstructionsMd: lateMd.trim() || null, lateInstructionsPa: latePa.trim() || null,
       offsetDay: num(day), windowDays: num(win), requiresPhoto: photo, followsCrop: follows,
-    }), () => { setOpen(false); setCode(''); setTitleEn(''); setTitlePa(''); setInstructionsMd(''); setInstructionsPa(''); setDay(''); setWin('0'); setPhoto(false); setFollows(undefined); });
+    }), () => { setOpen(false); setCode(''); setTitleEn(''); setTitlePa(''); setInstructionsMd(''); setInstructionsPa(''); setLateMd(''); setLatePa(''); setDay(''); setWin('0'); setPhoto(false); setFollows(undefined); });
   };
   return (
     <form className="stack edition-edit" onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -194,6 +206,10 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
       <div className="edition-form">
         <Field label="Instructions (English)"><textarea rows={3} value={instructionsMd} onChange={(e) => setInstructionsMd(e.target.value)} maxLength={4000} /></Field>
         <Field label="Instructions (Punjabi)"><textarea rows={3} value={instructionsPa} onChange={(e) => setInstructionsPa(e.target.value)} maxLength={4000} /></Field>
+      </div>
+      <div className="edition-form">
+        <Field label="Advice for a late-sown crop (English)"><textarea rows={3} value={lateMd} onChange={(e) => setLateMd(e.target.value)} maxLength={4000} /><small className="muted">{LATE_HINT}</small></Field>
+        <Field label="Advice for a late-sown crop (Punjabi)"><textarea rows={3} value={latePa} onChange={(e) => setLatePa(e.target.value)} maxLength={4000} /></Field>
       </div>
       <label className="row"><input type="checkbox" checked={photo} onChange={(e) => setPhoto(e.target.checked)} /> Requires a photo</label>
       <FollowsCrop checked={follows} onChange={setFollows} />

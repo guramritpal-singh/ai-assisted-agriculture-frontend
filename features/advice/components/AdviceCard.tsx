@@ -91,8 +91,20 @@ export function AdviceCard({ item, cropName, onChecked, onChanged }: {
       {item.error && <p className="error">{t('adviceCheckFailed', { error: item.error })}</p>}
       {rule ? <p className="muted">{t('adviceRuleNote')}</p> : (
         <div className="advice-texts">
-          {item.instructionsMd && <div lang="en"><h3 className="eyebrow">English</h3><p>{item.instructionsMd}</p></div>}
-          {item.instructionsPa && <div lang="pa"><h3 className="eyebrow">ਪੰਜਾਬੀ</h3><p>{item.instructionsPa}</p></div>}
+          {(item.instructionsMd || item.lateInstructionsMd) && (
+            <div lang="en">
+              <h3 className="eyebrow">English</h3>
+              {item.instructionsMd && <p>{item.instructionsMd}</p>}
+              {item.lateInstructionsMd && <><h4>{t('lateCropFor')}</h4><p>{item.lateInstructionsMd}</p></>}
+            </div>
+          )}
+          {(item.instructionsPa || item.lateInstructionsPa) && (
+            <div lang="pa">
+              <h3 className="eyebrow">ਪੰਜਾਬੀ</h3>
+              {item.instructionsPa && <p>{item.instructionsPa}</p>}
+              {item.lateInstructionsPa && <><h4>{t('lateCropFor')}</h4><p>{item.lateInstructionsPa}</p></>}
+            </div>
+          )}
         </div>
       )}
       {item.sourceRef && <p className="source">{t('source')}: {item.sourceRef}</p>}

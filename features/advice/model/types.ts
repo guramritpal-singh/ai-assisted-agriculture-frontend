@@ -16,6 +16,7 @@ export type Claim = {
 export type AdviceItem = {
   kind: 'task' | 'rule'; subjectId: string; cropCode: string | null; season: string | null; code: string | null;
   titleEn: string | null; titlePa: string | null; instructionsMd: string | null; instructionsPa: string | null;
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
   sourceRef: string | null; confidence: number | null; state: AdviceState; verdict: Verdict | null;
   punjabiSame: boolean | null; error: string | null; checkedAt: string | null; claims: Claim[] | null;
   hidden: { by: string | null; at: string; reason: string | null } | null;

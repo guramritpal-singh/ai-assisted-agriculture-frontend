@@ -12,6 +12,7 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 import { AskExpertDialog } from '@/features/record/components/AskExpertDialog';
 import type { Observation } from '@/features/record/model/types';
 import { updateTask } from '../api/cropApi';
+import { termsFor } from '../model/cropTerms';
 import type { Calendar, Task } from '../model/types';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
 import { refreshQuestions, useCycleQuestions } from './useCycleQuestions';
@@ -20,8 +21,8 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false }: {
-  task: Task; cycleId: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
+export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false }: {
+  task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
   /** An expert looking at a farmer's crop: no Done / Skip / Ask Expert. */
@@ -95,6 +96,7 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
             {held && hasText && <> <span className="chip chip-warning">{t('farmersNotSee')}</span></>}
           </summary>
           {withheld && <AdviceHeld state={task.adviceState!} onAsk={readOnly ? undefined : () => setAskOpen(true)} />}
+          {task.lateAdvice && task.instructionsMd && <p><span className="chip chip-pending">{t(termsFor(cropCode).lateAdviceLabel)}</span></p>}
           {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
           {guideInAdvice && <p><strong>{t('photoGuide')}:</strong> {pick(task.photoGuide!, task.photoGuidePa)}</p>}
           {task.notes && <p className="muted">{noteText(task.notes)}</p>}
@@ -134,8 +136,10 @@ export function TaskItem({ task, cycleId, sowingDate, onChange, tasks = [task], 
           </span>
         ) : task.requiresPhoto && !asksExpert && (
           <span className="task-photo">
-            <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
-            {task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
+            <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>
+              <span aria-hidden>📷</span> {t('recordTitle')}
+            </button>
+            {task.requiresPhoto && task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
           </span>
         )}
         {questionsButton}
