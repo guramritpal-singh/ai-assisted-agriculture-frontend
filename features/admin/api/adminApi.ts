@@ -19,7 +19,7 @@ export const pauseJob = (id: string) => admin<IngestJob>(`/documents/${id}/pause
 export const setSearchable = (id: string, searchable: boolean) => admin<IngestJob>(`/documents/${id}/searchable`, {
   method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ searchable }),
 });
-export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/knowledge-base/api/knowledgeBaseApi';
+export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/booklet-library/api/knowledgeBaseApi';
 
 const json = (method: string, body?: unknown): RequestInit => ({
   method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),

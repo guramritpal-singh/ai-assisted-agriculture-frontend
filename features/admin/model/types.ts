@@ -1,4 +1,4 @@
-import type { SowingDay } from '@/features/knowledge/model/types';
+import type { SowingDay } from '@/features/expert-desk/model/types';
 import type { VillageDetail } from '@/features/location/model/types';
 
 /**

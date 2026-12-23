@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
-import { initials } from '@/features/farmer/model/initials';
+import { initials } from '@/features/profile/model/initials';
 
 /** The signed-in person's name in the header, opening a menu by role (a farmer's profile, fields and crops; an admin's link back to the app, users and admin pages; an expert's farmers list and products; the irrigation rule and advice check for both; and Help) and Sign out. */
 export function UserMenu({ name }: { name?: string | null }) {

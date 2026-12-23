@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { RecordList } from '@/features/record/components/Records';
-import type { Observation } from '@/features/record/model/types';
+import { RecordList } from '@/features/ask-expert/components/Records';
+import type { Observation } from '@/features/ask-expert/model/types';
 import type { Task } from '../model/types';
 import { PageDialog } from './PageDialog';
 import { refreshQuestions } from './useCycleQuestions';

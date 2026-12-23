@@ -67,12 +67,12 @@ Grouped by feature first, then by type, the same way as the backend:
 app/          Next.js routes only: each page.tsx points at a page in features/
 common/       api (fetch client), components (layout, form parts), hooks, i18n, lib (dates)
 features/
-  field/      fields
-  crop/       crops, crop records, task calendar, Today
-  record/     photos and notes, expert answers, advice feedback, harvest
-  knowledge/  crop guide, varieties, products, tips, alerts, expert desk
-  weather/    the district weather forecast
-  chat/       the farmer's chat (answers stream in over server-sent events, read with fetch)
+  field/              fields
+  crop/               crops, crop records, task calendar, Today
+  ask-expert/         photos and notes, expert answers, advice feedback, harvest
+  expert-desk/        crop guide, varieties, products, tips, alerts, expert desk
+  weather-forecast/   the district weather forecast
+  ask-ai-chat/        the farmer's chat (answers stream in over server-sent events, read with fetch)
 ```
 
 Each feature has `api/` (its server calls: names ending in `Path` are read with `useLoad`, the rest send changes),

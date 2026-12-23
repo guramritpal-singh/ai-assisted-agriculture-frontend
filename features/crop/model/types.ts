@@ -1,4 +1,4 @@
-import type { AdviceState } from '@/features/advice/model/types';
+import type { AdviceState } from '@/features/advice-check/model/types';
 
 export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
 

@@ -9,8 +9,8 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addPlot, plotsPath } from '../api/fieldApi';
 import type { Plot } from '../model/types';
-import { mePath } from '@/features/farmer/api/farmerApi';
-import type { FarmerProfile } from '@/features/farmer/model/types';
+import { mePath } from '@/features/profile/api/farmerApi';
+import type { FarmerProfile } from '@/features/profile/model/types';
 import { LocationPicker } from '@/features/location/components/LocationPicker';
 import { HelpTip } from '@/features/help/components/HelpTip';
 

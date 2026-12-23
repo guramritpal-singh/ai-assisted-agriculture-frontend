@@ -1,1 +1,1 @@
-export { default } from '@/features/irrigation/pages/IrrigationRulePage';
+export { default } from '@/features/irrigation-rule/pages/IrrigationRulePage';

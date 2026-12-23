@@ -6,7 +6,7 @@ import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import type { Variety } from '@/features/knowledge/model/types';
+import type { Variety } from '@/features/expert-desk/model/types';
 import { changeCropDetails, changeSowingDate, cyclePath, cycleVarietiesPath } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import type { Calendar, CropDetails } from '../model/types';

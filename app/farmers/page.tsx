@@ -1,1 +1,1 @@
-export { default } from '@/features/expert-farmers/pages/FarmersPage';
+export { default } from '@/features/farmers-list/pages/FarmersPage';
