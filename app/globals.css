@@ -784,3 +784,8 @@ body:has(.page-chat) .top { flex: none; }
 .returned .eyebrow { margin: .25rem 0 0; }
 .task-questions.read-only .ai-feedback-note { display: none; }
 @media (max-width: 520px) { .ai-trail { padding-left: .6rem; padding-right: .6rem; } .ai-notice .btn { width: 100%; } }
+
+/* Irrigation rule: the results come first; the settings open from a button in a dialog. */
+.rule-head { justify-content: space-between; align-items: center; gap: .75rem; }
+.rule-head h1 { margin: 0; }
+.rule-settings-dialog > .card { border: 0; box-shadow: none; padding: 0; background: none; }

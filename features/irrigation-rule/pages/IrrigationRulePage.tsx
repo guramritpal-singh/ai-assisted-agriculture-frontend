@@ -7,6 +7,7 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { MIN_CONFIDENCE } from '@/features/advice-check/model/types';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { PageDialog } from '@/features/crop/components/PageDialog';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { ruleCropsPath, rulePath } from '../api/irrigationApi';
 import { RESULT_KEYS, RuleCropCard } from '../components/RuleCropCard';
@@ -21,6 +22,7 @@ export default function IrrigationRulePage() {
   const rule = useLoad<Rule>(staff ? rulePath : null);
   const crops = useLoad<RuleCrop[]>(staff ? ruleCropsPath : null);
   const [filter, setFilter] = useState<Result>();
+  const [editing, setEditing] = useState(false);
   if (account?.role === 'farmer') {
     return (
       <div className="stack">
@@ -39,13 +41,20 @@ export default function IrrigationRulePage() {
 
   return (
     <div className="stack-lg">
-      <h1>{t('navIrrigationRule')} <HelpTip id="expert-irrigation-rule" /></h1>
+      <div className="row rule-head">
+        <h1>{t('navIrrigationRule')} <HelpTip id="expert-irrigation-rule" /></h1>
+        {rule.data && <button type="button" className="btn" onClick={() => setEditing(true)}>{t('ruleEdit')}</button>}
+      </div>
       <p className="notice">{t('ruleShownFrom', { n: MIN_CONFIDENCE })} <HelpTip id="confidence" /></p>
       <ErrorBox error={rule.error} retry={rule.reload} />
       {!rule.data && !rule.error && <Loading />}
-      {rule.data && (
-        // The results change with the settings, so they are loaded again after a save.
-        <RuleSettingsForm rule={rule.data} onSaved={(next) => { rule.setData(next); crops.reload(); }} />
+      {rule.data && editing && (
+        <PageDialog wide title={t('ruleSettingsTitle')} onClose={() => setEditing(false)}>
+          <div className="rule-settings-dialog">
+            {/* The results change with the settings, so they are loaded again after a save. */}
+            <RuleSettingsForm rule={rule.data} onSaved={(next) => { rule.setData(next); crops.reload(); setEditing(false); }} />
+          </div>
+        </PageDialog>
       )}
       <section className="stack">
         <h2>{t('ruleResultsTitle')}</h2>
