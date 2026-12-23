@@ -29,7 +29,7 @@ export function UserMenu({ name }: { name?: string | null }) {
   const items = account?.role === 'farmer'
     ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/crops', label: t('cropsTitle') }, { href: '/help', label: t('navHelp') }]
     : account?.role === 'admin'
-      ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/advice', label: t('navAdviceCheck') }, { href: '/help', label: t('navHelp') }]
+      ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/help', label: t('navHelp') }]
       : [{ href: '/farmers', label: t('navFarmers') }, { href: '/products', label: t('navProducts') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/advice', label: t('navAdviceCheck') }, { href: '/help', label: t('navHelp') }];
   const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
   const here = items.some((i) => active(i.href));

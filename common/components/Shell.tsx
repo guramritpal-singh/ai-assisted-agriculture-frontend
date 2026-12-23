@@ -76,7 +76,7 @@ function AppShell({ children }: { children: ReactNode }) {
     ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
       guide,
       { href: '/weather', icon: 'weather' as const, label: t('navWeather'), active: on('/weather') }]
-    : role === 'admin' ? [...staffLinks, ask, configuration] : expertLinks;
+    : role === 'admin' ? [configuration] : expertLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {

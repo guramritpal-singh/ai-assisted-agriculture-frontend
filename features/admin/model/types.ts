@@ -112,3 +112,15 @@ export type EditionDetail = {
   /** The live edition's season the days are compared with; null when this edition is the live one. */
   comparedWith: string | null;
 };
+
+/** The settings an admin changes on the Configuration page. */
+export type AppSettingKey =
+  | 'aiexpert.enabled' | 'aiweather.enabled' | 'recommendation.enabled' | 'recommendation.min-score'
+  | 'notification.task-reminders.enabled' | 'notification.push.enabled' | 'notification.live.enabled'
+  | 'chat.daily-limit' | 'chat.expert-daily-limit';
+
+/** value is 'true', 'false' or a whole number; min and max are null for an on/off setting. */
+export type AppSetting = {
+  key: AppSettingKey; type: 'boolean' | 'integer'; value: string; min: number | null; max: number | null;
+  updatedByName: string | null; updatedAt: string | null;
+};
