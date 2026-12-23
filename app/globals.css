@@ -75,7 +75,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
          gap: .4rem; background: var(--green); padding: .6rem .3rem calc(.6rem + env(safe-area-inset-bottom));
          box-shadow: 2px 0 10px rgba(0,0,0,.15); }
   .nav a { display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center;
-           padding: .5rem .1rem; font-size: .72rem; line-height: 1.15; border-radius: 10px; }
+           padding: .5rem .1rem; font-size: .72rem; line-height: 1.15; border-radius: 10px; hyphens: auto; overflow-wrap: anywhere; }
   .nav-icon { display: block; flex: none; }
   body { --rail: 3.75rem; }
   .page { padding: 1.1rem 1rem 6rem calc(var(--rail) + 1rem); }
@@ -91,6 +91,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
 @media (max-width: 860px) { .columns { grid-template-columns: 1fr; } }
+/* A file input is wider than a narrow phone: it must not widen the column. */
+.columns > * { min-width: 0; }
+input[type=file] { max-width: 100%; }
 @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 
@@ -166,6 +169,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .task-more summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: .95rem; }
 .task-more[open] { display: flex; flex-direction: column; gap: .4rem; }
 .task-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.task-photo { display: inline-flex; align-items: center; gap: .1rem; }
 .kind { width: 12px; height: 12px; margin-top: .45rem; border-radius: 3px; flex: none; background: var(--muted); }
 .kind-irrigation { background: #2d7fb8; border-radius: 50%; }
 .kind-weed, .kind-spray { background: var(--stage-4); }
@@ -178,7 +182,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
 /* ---------- records ---------- */
 .records { display: flex; flex-direction: column; gap: 1rem; }
-.record { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; }
+.record { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; overflow-wrap: anywhere; }
+.record > * { min-width: 0; }
+/* A link to #answers must not leave the heading under the sticky top bar. */
+.answers { scroll-margin-top: 4.5rem; }
 .record:not(:has(img)) { grid-template-columns: 1fr; }
 .record img, .review img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 @media (max-width: 520px) { .record { grid-template-columns: 1fr; } .record img { aspect-ratio: 4 / 3; } }
@@ -188,6 +195,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .review { display: grid; grid-template-columns: 260px 1fr; gap: 1.25rem; }
 .review:not(:has(img)) { grid-template-columns: 1fr; }
 @media (max-width: 720px) { .review { grid-template-columns: 1fr; } }
+/* A list row that opens in place (the Expert desk's Waiting and Replied lists). */
+.expand-row { padding: .8rem 1rem; overflow-wrap: anywhere; }
+.expand-head { display: flex; align-items: center; gap: .75rem; cursor: pointer; }
+.expand-thumb { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.expand-summary { flex: 1; min-width: 0; }
+.expand-head > .btn { flex: none; }
+.expand-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.expand-body { margin-top: .8rem; }
+@media (max-width: 520px) { .expand-head { flex-wrap: wrap; } .expand-head > .btn { flex-basis: 100%; } }
 blockquote { margin: 0; padding: .5rem .8rem; border-left: 4px solid var(--line); background: var(--paper); border-radius: 0 8px 8px 0; }
 
 /* ---------- lists, alerts, guide ---------- */
@@ -196,6 +212,11 @@ blockquote { margin: 0; padding: .5rem .8rem; border-left: 4px solid var(--line)
   border-radius: 10px; padding: .8rem 1rem; text-decoration: none; color: inherit; }
 a.list-item:hover { border-color: var(--green); }
 .list-item strong { margin-right: auto; }
+/* A crop on a field: the card holds the link and, beside it, a Delete button. */
+.crop-row { flex-wrap: nowrap; }
+.crop-row:has(> a:hover) { border-color: var(--green); }
+.crop-row > a { flex: 1; min-width: 0; display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; color: inherit; text-decoration: none; }
+.crop-row > button { flex: none; min-height: 44px; margin: -.6rem -.25rem -.6rem 0; padding: 0 .25rem; color: var(--red); }
 .alert { border-radius: var(--radius); padding: .9rem 1rem; border: 1px solid var(--line); border-left-width: 6px; background: #fff;
   display: flex; flex-direction: column; gap: .35rem; }
 .alert-info { border-left-color: #2d7fb8; }
@@ -291,6 +312,19 @@ a.list-item:hover { border-color: var(--green); }
 .kb-dialog > .card { border: 0; box-shadow: none; padding: 1.5rem 1.75rem; }
 .kb-dialog-close { position: absolute; top: .6rem; right: .6rem; z-index: 1; min-height: 40px;
   min-width: 40px; padding: 0; background: var(--card); }
+.ask-dialog { width: min(560px, 94vw); max-height: 90vh; overflow: auto; padding: 1.25rem 1.4rem; border: 0;
+  border-radius: var(--radius); background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .3); }
+.ask-dialog::backdrop { background: rgb(0 0 0 / .45); }
+.ask-dialog-close { position: absolute; top: .6rem; right: .6rem; z-index: 1; min-height: 40px;
+  min-width: 40px; padding: 0; background: var(--card); }
+/* Room for the close button beside the heading, or beside the confirmation once sent. */
+.ask-dialog h2, .ask-dialog .ok { padding-right: 2.75rem; }
+/* The sent message closes itself like a toast: this bar along the bottom runs down until it shuts; hovering pauses it. */
+.ask-toast-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--green);
+  transform-origin: left; animation: ask-toast-run linear forwards; }
+.ask-toast-bar.held { animation-play-state: paused; }
+@keyframes ask-toast-run { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .ask-toast-bar { animation: none; } }
 /* Search results scroll inside their own box, so the section text below stays in reach. */
 .kb-hits { margin: 0; padding: 0 .5rem 0 1.4rem; display: flex; flex-direction: column; gap: .9rem;
   max-height: min(60vh, 34rem); overflow-y: auto; overscroll-behavior: contain; }
@@ -447,6 +481,7 @@ form.stack > .btn { align-self: flex-start; min-width: 9rem; }
 .edition-table td.note { color: var(--muted); font-size: .85rem; min-width: 14rem; }
 .edition-table td.live { white-space: nowrap; }
 .edition-table input.day { width: 4.5rem; }
+.edition-table .by-sowing-warning { display: block; min-width: 12rem; margin-top: .35rem; }
 .edition-table input.page-no { width: 5rem; }
 
 /* ---------- sign in ---------- */
@@ -546,3 +581,200 @@ body:has(.page-chat) .top { flex: none; }
   .ask-examples { grid-template-columns: 1fr; }
   .ask-composer { padding: .25rem .6rem calc(.5rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- water and rain (farmer), irrigation rule (staff) ---------- */
+.water-ask { border: 1px solid var(--line); border-left: 5px solid #2d7fb8; border-radius: 10px; padding: .75rem .85rem; }
+.water-list, .water-rain, .rule-crops { display: flex; flex-direction: column; gap: .75rem; }
+.water-list li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.water-rain li { border-top: 1px solid var(--line); padding-top: .75rem; }
+.mm-form { align-items: flex-end; }
+.mm-form .field { flex: 1; min-width: 12rem; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: .75rem; }
+.setting { display: flex; flex-direction: column; gap: .4rem; border: 1px solid var(--line); border-radius: 10px; padding: .75rem .85rem;
+  margin: 0; min-width: 0; }
+.setting legend { padding: 0 .25rem; }
+.setting .row { gap: .4rem 1rem; }
+.setting-help { font-size: .9rem; }
+.setting-undecided { border-color: var(--sarson); }
+.rule-windows, .rule-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .5rem 1rem; margin: 0; }
+.rule-windows dt, .rule-facts dt { font-size: .8rem; color: var(--muted); }
+.rule-windows dd { margin: 0; font-weight: 700; }
+.rule-facts dd { margin: 0; }
+.rule-why { list-style: disc; padding-left: 1.2rem; }
+
+/* Notifications */
+.notif { position: relative; }
+.notif-bell { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  background: transparent; border: 1px solid transparent; border-radius: 50%; color: #fff; cursor: pointer; }
+.notif-bell:hover, .notif-bell.on { border-color: rgba(255, 255, 255, .5); }
+.notif-badge { position: absolute; top: 0; right: -2px; min-width: 1.15rem; height: 1.15rem; padding: 0 .25rem;
+  border-radius: 999px; background: var(--red); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1.15rem;
+  text-align: center; }
+.notif-panel { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 50; display: flex; flex-direction: column;
+  width: 24rem; max-height: min(34rem, calc(100dvh - 5rem)); background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+/* While the panel is open the header goes above the Ask button. */
+.top:has(.notif-panel) { z-index: 45; }
+.notif-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem .8rem;
+  border-bottom: 1px solid var(--line); }
+.notif-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .5rem; }
+.notif-none { padding: 1rem; text-align: center; }
+.notif-all { padding: .7rem; text-align: center; font-weight: 700; border-top: 1px solid var(--line); }
+.notif-list { display: flex; flex-direction: column; gap: .5rem; }
+.notif-item { width: 100%; text-align: left; cursor: pointer; padding: .6rem .75rem; gap: .2rem; border-radius: 10px;
+  overflow-wrap: anywhere; }
+.notif-item:hover { border-top-color: var(--green); border-right-color: var(--green); border-bottom-color: var(--green); }
+.notif-title { display: flex; align-items: baseline; gap: .4rem; }
+.notif-dot { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--green); }
+.notif-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  font-size: .92rem; }
+.notif-item:not(.unread) .notif-body { color: var(--muted); }
+.notif-time { font-size: .8rem; color: var(--muted); }
+.notif-toasts { position: fixed; right: 1rem; bottom: 5rem; z-index: 60; display: flex; flex-direction: column; gap: .5rem;
+  width: min(22rem, calc(100vw - 2rem)); }
+.notif-toast { position: relative; flex-direction: row; align-items: flex-start; border-radius: 10px; padding: 0;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .2); }
+.notif-toast-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; padding: .7rem .5rem .7rem .8rem;
+  background: none; border: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.notif-toast-close { flex: none; min-width: 40px; min-height: 40px; padding: 0; background: none; border: 0;
+  font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer; }
+@media (max-width: 720px) {
+  /* Room for the bell beside the language button and the name. */
+  .top { gap: .4rem; padding-left: .75rem; padding-right: .75rem; }
+  .notif-bell { width: 36px; height: 36px; }
+  .notif-panel { position: fixed; left: 0; right: 0; top: 3.6rem; width: auto; max-height: calc(100dvh - 3.6rem);
+    border-width: 0 0 1px; border-radius: 0 0 var(--radius) var(--radius); }
+  .notif-toasts { left: calc(var(--rail) + .75rem); right: .75rem; width: auto; }
+}
+.notif-push { display: flex; flex-direction: column; gap: .4rem; }
+.notif-push-on { display: inline-flex; align-items: center; gap: .75rem; }
+.notif-prompt { display: flex; align-items: center; gap: .6rem; padding: .25rem .4rem .25rem .8rem; background: var(--green-soft);
+  font-size: .92rem; }
+.notif-prompt span { flex: 1; min-width: 0; }
+.notif-prompt-close { flex: none; min-width: 36px; min-height: 36px; padding: 0; background: none; border: 0; font-size: 1.3rem;
+  line-height: 1; color: var(--muted); cursor: pointer; }
+/* ---------- confidence in advice ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.confidence { display: inline-flex; align-items: center; }
+.confidence-n { padding: .05rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--green-soft); color: var(--green); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.advice-held { font-size: .95rem; background: var(--sarson-soft); border-radius: 8px; padding: .45rem .65rem; }
+.advice-label { font-size: .95rem; }
+.water-advice { display: flex; flex-direction: column; gap: .3rem; border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: 10px; padding: .75rem .85rem; }
+.water-advice.unsure { border-left-color: var(--sarson); }
+.water-advice .eyebrow { margin: 0; }
+.water-advice-result { font-size: 1.15rem; font-weight: 700; }
+.water-today { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.chat-withheld { background: var(--sarson-soft); }
+.advice-list { display: flex; flex-direction: column; gap: .75rem; }
+.advice-texts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .75rem; }
+.advice-texts p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.advice-claims { display: flex; flex-direction: column; gap: .5rem; }
+.advice-claims li { border-top: 1px solid var(--line); padding-top: .5rem; overflow-wrap: anywhere; }
+.advice-claims blockquote { margin: .25rem 0; padding-left: .6rem; border-left: 3px solid var(--line); font-size: .95rem; }
+.advice-crop { width: auto; }
+
+/* ---------- crop page: stage pipeline ---------- */
+.pipe { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.pipe-bar { display: flex; align-items: stretch; gap: .4rem; }
+.pipe-arrow { flex: none; min-width: 44px; min-height: 44px; border: 1.5px solid var(--green); border-radius: var(--radius);
+  background: var(--card); color: var(--green); font-size: 1.6rem; font-weight: 700; cursor: pointer; }
+.pipe-arrow:disabled { opacity: .35; cursor: default; }
+/* Positioned, so that a step's offsetLeft is measured from the row. The padding leaves room for the focus ring. */
+.pipe-row { position: relative; flex: 1; min-width: 0; display: flex; gap: 1.1rem; overflow-x: auto; padding: 6px;
+  scroll-snap-type: x proximity; }
+.pipe-step { position: relative; flex: 0 0 9.5rem; min-height: 44px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: .2rem; padding: .55rem .5rem; text-align: center; line-height: 1.25; cursor: pointer;
+  scroll-snap-align: center; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); }
+/* The line and arrowhead joining a step to the one after it, in the gap between them. */
+.pipe-step:not(:last-child)::after { content: '›'; position: absolute; top: 50%; left: 100%; width: 1.1rem; margin-left: 1.5px;
+  transform: translateY(-50%); color: var(--muted); font-weight: 700; text-align: center;
+  background: linear-gradient(var(--muted), var(--muted)) left center / 45% 2px no-repeat; }
+.pipe-step strong { font-size: .95rem; overflow-wrap: anywhere; }
+.pipe-step small { font-size: .8rem; }
+.pipe-past { background: var(--green-soft); color: var(--muted); }
+.pipe-future { color: var(--muted); border-style: dashed; }
+.pipe-now { background: var(--green); border-color: var(--green); color: #fff; }
+/* The picked step, apart from the current one, which is filled: a heavy ring. */
+.pipe-step[aria-selected="true"] { border: 3px solid var(--ink); }
+.pipe-step.pipe-now[aria-selected="true"] { border-color: var(--sarson); }
+.pipe-today, .pipe-left { padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.pipe-today { background: var(--sarson-soft); color: var(--ink); }
+.pipe-left { background: var(--sarson-soft); color: #7a5c00; }
+.pipe-late { background: var(--red-soft); color: var(--red); }
+.pipe-foot { min-height: 1.5rem; }
+.pipe-back { min-height: 44px; margin-left: auto; }
+.pipe-panel-now { border-top: 6px solid var(--green); }
+.pipe-when { font-weight: 700; }
+/* The stage is the wider column; on a narrow screen it comes first (.columns stacks them). */
+@media (min-width: 861px) { .pipe-columns { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+/* Crop page: a line on the farmer's stage when earlier stages still have open tasks. */
+.pipe-leftover { background: var(--sarson-soft); color: #7a5c00; border-radius: var(--radius); padding: .6rem .8rem; margin: 0; font-weight: 600; }
+.pipe-leftover.pipe-late { background: var(--red-soft); color: var(--red); }
+.pipe-leftover .link { color: inherit; text-decoration: underline; }
+/* Crop page: record, correct the sowing date and harvest as one outlined toolbar beside the back link; each opens a
+   dialog. On a phone it takes its own full-width line under the link. */
+.crop-top { flex-wrap: wrap; gap: .6rem; }
+.crop-tools { display: inline-flex; border: 1.5px solid var(--green); border-radius: 10px; overflow: hidden; background: var(--card); }
+.crop-tools button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .45rem .9rem;
+  border: 0; background: transparent; color: var(--green); font: inherit; font-weight: 600; cursor: pointer; }
+.crop-tools button + button { border-left: 1.5px solid var(--green); }
+.crop-tools button:hover, .crop-tools button:focus-visible { background: var(--green-soft); }
+.crop-tools button.on { background: var(--green); color: #fff; }
+@media (max-width: 600px) {
+  .crop-tools { width: 100%; }
+  .crop-tools button { flex: 1 1 0; justify-content: center; flex-direction: column; gap: .1rem; font-size: .85rem; padding: .4rem .3rem; }
+}
+/* Crop page: the stage panel's name with "Record what you see" beside it. */
+.pipe-panel-head { flex-wrap: wrap; gap: .5rem; align-items: center; }
+.pipe-panel-head .btn-small { margin-left: 0; min-height: 40px; display: inline-flex; align-items: center; gap: .35rem; }
+/* Crop page: the "Tasks" heading over a stage's task cards. */
+.pipe-tasks-title { font-size: 1rem; margin: .25rem 0 -.25rem; color: var(--ink); }
+/* Crops page: one card per crop, with its buttons underneath. */
+.crops-card { flex-direction: column; align-items: stretch; gap: .4rem; }
+.crops-card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.crops-card-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.crops-card-delete { margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 .25rem; color: var(--red); }
+
+/* Edit crop dialog: the details are a fieldset so they can be switched off while their lists load. */
+.edit-crop-details { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* A task card's submitted questions: rows in a dialog, then one question with its answer. */
+.task-waiting { margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; background: var(--sarson-soft); color: #7a5c00; font-size: .8rem; }
+.ask-dialog.wide { width: min(880px, 94vw); min-height: min(520px, 80vh); padding: 1.6rem 1.9rem; }
+.task-questions h2 { margin: 0; padding-right: 2.75rem; }
+.task-questions ul { list-style: none; margin: 0; padding: 0; }
+.task-question { display: flex; gap: .75rem; align-items: flex-start; width: 100%; min-height: 44px; padding: .6rem .75rem; text-align: left;
+  font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.task-question img { width: 56px; height: 56px; flex: none; object-fit: cover; border-radius: 8px; }
+.task-question-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: .2rem; }
+.task-question-line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.task-questions-back { align-self: flex-start; }
+.task-questions .record { grid-template-columns: 1fr; border: 0; box-shadow: none; padding: 0; }
+.task-questions .record img { aspect-ratio: 4 / 3; }
+.task-questions.read-only .feedback { display: none; }
+
+/* ---------- expert desk: the AI's draft and how it got there ---------- */
+.ai-mark { white-space: normal; margin-top: .3rem; }
+.ai-notice { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+.ai-notice .row { gap: .4rem .6rem; }
+.ai-trail { border: 1px solid var(--line); border-radius: 10px; padding: 0 .75rem; min-width: 0; }
+.ai-trail summary { cursor: pointer; min-height: 44px; padding: .6rem 0; }
+.ai-trail > summary { font-weight: 700; color: var(--green); }
+.ai-trail[open] { padding-bottom: .75rem; }
+.ai-trail ol, .ai-trail ul { list-style: none; margin: 0; padding: 0; }
+.ai-step { border-top: 1px solid var(--line); }
+.ai-step-line { padding: .6rem 0; }
+/* Stage names are written for the middle of a sentence; at the head of a step they take a capital. */
+.ai-step strong { display: inline-block; }
+.ai-step strong::first-letter { text-transform: uppercase; }
+.ai-step-line .chip { margin: 0 .35rem; }
+.ai-detail { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow-y: auto; margin-bottom: .6rem;
+  padding: .5rem .65rem; background: var(--paper); border-radius: 8px; font-size: .9rem; }
+.ai-sources li { padding: .2rem 0; font-size: .95rem; overflow-wrap: anywhere; }
+.reply-mode { display: flex; flex-direction: column; gap: .6rem; }
+.check-row { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
+.check-row input { flex: none; width: 20px; height: 20px; accent-color: var(--green); }
+.returned p, .returned blockquote, .ai-note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.returned .eyebrow { margin: .25rem 0 0; }
+.task-questions.read-only .ai-feedback-note { display: none; }
+@media (max-width: 520px) { .ai-trail { padding-left: .6rem; padding-right: .6rem; } .ai-notice .btn { width: 100%; } }

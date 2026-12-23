@@ -5,7 +5,10 @@ import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { AdviceHeld } from '@/features/advice/components/AdviceHeld';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
+import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
 import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
@@ -54,6 +57,10 @@ export default function GuidePage() {
   });
   const range = (s: GuideStage) => s.endDay < 0 ? t('daysBefore', { from: -s.startDay, to: -s.endDay }) : t('days', { from: s.startDay, to: s.endDay });
 
+  const dayName = (n: number) => (n < 0 ? t('dayBefore', { n: -n }) : t('dayOffset', { n }));
+  // date() reads a full date; the year is not shown.
+  const sownDate = (monthDay: string) => date(`2000-${monthDay}`);
+
   // A tip belongs to the stage on show, so moving to another stage or crop closes the form.
   const showStage = (next?: string) => { setPicked(next); setTipOpen(false); setSent(false); };
   const chooseCrop = (next: string) => { setCropCode(next); showStage(undefined); };
@@ -101,10 +108,13 @@ export default function GuidePage() {
             </div>
           </div>
 
+          {mine && calendar.data && <ShiftOffer calendar={calendar.data} onChange={calendar.setData} />}
+
           {myTasks ? (
             <ul className="tasks">
               {myTasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                          tasks={calendar.data!.tasks} />
               ))}
             </ul>
           ) : (
@@ -113,9 +123,25 @@ export default function GuidePage() {
                 <li key={task.code} className="guide-task">
                   <div className="row between">
                     <strong>{pick(task.titleEn, task.titlePa)}</strong>
-                    <span className="muted">{task.offsetDay < 0 ? t('dayBefore', { n: -task.offsetDay }) : t('dayOffset', { n: task.offsetDay })}</span>
+                    {!task.bySowing?.length && <span className="muted">{dayName(task.offsetDay)}</span>}
                   </div>
-                  {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
+                  {!!task.bySowing?.length && (
+                    <ul className="muted">
+                      {task.bySowing.map((r) => (
+                        <li key={r.sownFrom}>{t('sownDay', { from: sownDate(r.sownFrom), to: sownDate(r.sownTo), day: dayName(r.offsetDay) })}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {/* Not shown to farmers: they get no text, experts and admins get it with a note. */}
+                  {task.adviceState && task.adviceState !== 'shown' && (task.instructionsMd
+                    ? <p><span className="chip chip-warning">{t('farmersNotSee')}</span></p>
+                    : <div><p><strong className="advice-label">{t('advice')}</strong></p><AdviceHeld state={task.adviceState} /></div>)}
+                  {task.instructionsMd && (typeof task.confidence === 'number' ? (
+                    <div>
+                      <p className="row"><strong className="advice-label">{t('advice')}</strong> <ConfidenceTag n={task.confidence} /></p>
+                      <p>{pick(task.instructionsMd, task.instructionsPa)}</p>
+                    </div>
+                  ) : <p>{pick(task.instructionsMd, task.instructionsPa)}</p>)}
                   {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
                 </li>
               ))}
@@ -126,7 +152,8 @@ export default function GuidePage() {
               <h3 className="eyebrow">{t('comingUp')}</h3>
               <ul className="tasks">
                 {nextUp.map((task) => (
-                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                            tasks={calendar.data!.tasks} />
                 ))}
               </ul>
             </div>

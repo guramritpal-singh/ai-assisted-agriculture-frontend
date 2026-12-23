@@ -1,3 +1,4 @@
+import type { AdviceState } from '@/features/advice/model/types';
 import type { Stage } from '@/features/crop/model/types';
 
 export type Variety = {
@@ -11,10 +12,16 @@ export type Product = {
   pauApproved: boolean; restrictions: string | null;
 };
 
+/** A task's days for crops sown between two month-days ("11-01"; the range may run past the new year). */
+export type SowingDay = { sownFrom: string; sownTo: string; offsetDay: number; windowDays: number };
+
 export type GuideTask = {
   code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
   instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null; sourceRefPa: string | null;
   sourcePage: string | null;
+  /** Empty when the days do not depend on the sowing date; offsetDay and windowDays are then the whole answer. */
+  bySowing?: SowingDay[];
+  confidence?: number | null; adviceState?: AdviceState | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };
@@ -23,6 +30,8 @@ export type GuideStage = Stage & { tasks: GuideTask[] };
 export type Edition = {
   id: number; cropCode: string; season: string; title: string | null; sourceDocId: string | null;
   status: 'draft' | 'live' | 'retired'; notes: string | null; liveSince: string | null;
+  /** The crop's usual sowing window as "MM-DD"; absent from an older server. */
+  sowingFrom?: string | null; sowingTo?: string | null;
 };
 
 export type Rule = {

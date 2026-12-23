@@ -7,6 +7,8 @@ import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
+import { waterKey } from '@/features/irrigation/components/changedKey';
+import { TodayRain } from '@/features/irrigation/components/TodayRain';
 import { alertsPath } from '@/features/knowledge/api/knowledgeApi';
 import type { Alert } from '@/features/knowledge/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
@@ -72,6 +74,7 @@ export default function TodayPage() {
               <Link href={`/crops/${c.cycleId}`} className="link">{t('openCrop')} →</Link>
             </div>
             <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
+            {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>
               (list as typeof open).length > 0 && (
@@ -79,7 +82,8 @@ export default function TodayPage() {
                   <h3 className="eyebrow">{label as string}</h3>
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
-                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} onChange={replace} />
+                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} sowingDate={c.sowingDate} onChange={replace}
+                                tasks={c.tasks} />
                     ))}
                   </ul>
                 </div>

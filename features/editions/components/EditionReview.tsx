@@ -9,7 +9,7 @@ import {
   changeStage, changeTask, discardEdition, editionDetail, listEditions, publishEdition,
 } from '@/features/admin/api/adminApi';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import { AddStageForm, AddTaskForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
+import { AddStageForm, AddTaskForm, SowingWindowForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -165,6 +165,12 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
       {!running && e.draftingState !== 'failed' && (
         <>
           <section className="stack">
+            <h3>Sowing window <small className="muted">· when the crop is usually sown; later than this counts as late</small></h3>
+            {editable ? (
+              <SowingWindowForm key={`${e.sowingFrom}-${e.sowingTo}`} id={id} from={e.sowingFrom ?? null} to={e.sowingTo ?? null} onSaved={setDetail} />
+            ) : e.sowingFrom && e.sowingTo ? <p>{monthDay(e.sowingFrom)} – {monthDay(e.sowingTo)}</p> : <p className="muted">Not set for this edition.</p>}
+          </section>
+          <section className="stack">
             <h3>Stages <small className="muted">· days after sowing</small> <HelpTip id="admin-stages" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
@@ -254,12 +260,19 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
   const dirty = day !== String(t.offsetDay) || win !== String(t.windowDays) || page !== (t.sourcePage ?? '');
   const differs = t.liveOffsetDay !== null && (t.offsetDay !== t.liveOffsetDay || t.windowDays !== t.liveWindowDays);
   const [editing, setEditing] = useState(false);
+  const bySowing = t.bySowing ?? [];
+  // The server drops the days by sowing date when the day or the window changes; a change of page keeps them.
+  const replacesBySowing = bySowing.length > 0 && (day !== String(t.offsetDay) || win !== String(t.windowDays));
   const save = () => changeTask(id, t.code, { offsetDay: Number(day), windowDays: Number(win), sourcePage: page })
     .then(onSaved).catch((e) => onError(message(e)));
   return (
     <Fragment>
     <tr className={differs ? 'differs' : undefined}>
-      <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small></td>
+      <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small>
+        {bySowing.map((r) => (
+          <small key={r.sownFrom} className="block">Sown {monthDay(r.sownFrom)} to {monthDay(r.sownTo)}: day {r.offsetDay} ±{r.windowDays}</small>
+        ))}
+      </td>
       {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} ±${t.liveWindowDays}`}</td>}
       <td>{editable ? <input className="day" type="number" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Due day" /> : t.offsetDay}</td>
       <td>{editable ? <input className="day" type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} aria-label="Window days, before and after the due day" /> : `±${t.windowDays}`}</td>
@@ -269,6 +282,9 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
         <Link href={`/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>p. {t.sourcePage}</Link>
       ) : t.sourcePage ?? '—'}
         {editable && dirty && <button type="button" className="btn btn-small" onClick={save}>Save</button>}
+        {editable && replacesBySowing && (
+          <small className="notice by-sowing-warning" role="status">Saving this day replaces the days by sowing date: it will apply to every sowing date.</small>
+        )}
         {editable && !dirty && t.sourceSectionId && docId && knowledge && <Link className="block small" href={`/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>Open section</Link>}
       </td>
       <td className="note">{t.note}</td>

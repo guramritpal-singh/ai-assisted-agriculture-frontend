@@ -26,7 +26,9 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     const problem = await response.json().catch(() => ({}));
     throw new ApiError(problem.detail ?? response.statusText, response.status, problem.errors ?? {});
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  // 204, and a 202 that only says "will do", have no body.
+  const body = await response.text();
+  return body ? JSON.parse(body) : (undefined as T);
 }
 
 export function send<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T> {

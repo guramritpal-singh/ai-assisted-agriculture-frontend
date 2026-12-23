@@ -11,6 +11,8 @@ export type ChatSource = {
 export type ChatMessage = {
   id: string; role: 'farmer' | 'assistant'; content: string; language: string | null;
   status: 'done' | 'failed'; sources: ChatSource[]; createdAt: string | null;
+  /** How well PAU supports the answer, out of 10. A withheld answer comes with no content and no sources. */
+  confidence?: number | null; withheld?: 'low' | 'unchecked' | null;
 };
 
 export type ChatConversation = { id: string; title: string; createdAt: string; updatedAt: string };
@@ -19,7 +21,7 @@ export type ChatConversationDetail = { id: string; title: string; messages: Chat
 /** The events of an answer being written, in order. */
 export type ChatEvent =
   | { type: 'question'; conversationId: string; messageId: string }
-  | { type: 'status'; stage: 'searching' | 'writing' }
+  | { type: 'status'; stage: 'searching' | 'writing' | 'checking' }
   | { type: 'sources'; sources: ChatSource[] }
   | { type: 'delta'; text: string }
   | { type: 'done'; message: ChatMessage };

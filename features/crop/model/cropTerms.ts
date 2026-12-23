@@ -7,17 +7,22 @@ import type { Key } from '@/common/i18n/i18n';
  */
 type Terms = {
   dateLabel: Key; dateHint?: Key; startedOn: Key; correctDate: Key; methodLabel: Key; guideIntro: Key;
+  /** Said when the crop went in after its usual window, and when the reported stage is far from the dates. */
+  lateText: Key; checkDate: Key;
 };
 
 const SOWN: Terms = {
   dateLabel: 'sowingDate', startedOn: 'sown', correctDate: 'changeSowing', methodLabel: 'sowingMethod', guideIntro: 'guideIntro',
+  lateText: 'lateSowing', checkDate: 'checkSowingDate',
 };
 
 const TERMS: Record<string, Terms> = {
   rice: {
     dateLabel: 'transplantDate', dateHint: 'transplantDateHint', startedOn: 'transplanted', correctDate: 'changeTransplant',
     methodLabel: 'transplantMethod', guideIntro: 'guideIntroTransplant',
+    lateText: 'lateTransplant', checkDate: 'checkTransplantDate',
   },
+  potato: { ...SOWN, lateText: 'latePlanting', checkDate: 'checkPlantingDate' },
 };
 
 export function termsFor(cropCode: string | undefined): Terms {

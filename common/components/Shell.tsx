@@ -9,6 +9,8 @@ import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farm
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { ChatWidget } from '@/features/chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { NotificationBell } from '@/features/notification/components/NotificationBell';
+import { NotificationsProvider } from '@/features/notification/components/NotificationsProvider';
 import { NavIcon } from './NavIcon';
 import { UserMenu } from './UserMenu';
 
@@ -67,11 +69,14 @@ function AppShell({ children }: { children: ReactNode }) {
   // opens on, the farmers' queries waiting for an answer; Farmers and Products are in their account menu instead.
   const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
   const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
+  const configuration = { href: '/admin/configuration', icon: 'admin' as const, label: t('navConfiguration'), active: on('/admin/configuration') };
   const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
     { ...staff('/expert'), label: t('navPendingQueries') }];
   const links = role === 'farmer'
-    ? [guide, { href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') }]
-    : role === 'admin' ? [...staffLinks, ask, { href: '/admin', icon: 'admin' as const, label: t('navAdmin'), active: on('/admin') }] : expertLinks;
+    ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
+      guide,
+      { href: '/weather', icon: 'weather' as const, label: t('navWeather'), active: on('/weather') }]
+    : role === 'admin' ? [...staffLinks, ask, configuration] : expertLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {
@@ -83,7 +88,7 @@ function AppShell({ children }: { children: ReactNode }) {
   // The Ask AI chat fills the window below the header, so it has no page margins or footer. A farmer only gets a notice there.
   const chatPage = on('/ask') && role !== 'farmer';
   return (
-    <>
+    <NotificationsProvider>
       <header className="top">
         <Brand />
         <nav className="nav" aria-label="Main">
@@ -98,12 +103,15 @@ function AppShell({ children }: { children: ReactNode }) {
                 lang={lang === 'en' ? 'pa' : 'en'}>
           {t('switchLanguage')}
         </button>
+        <NotificationBell />
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
       <main className={chatPage ? 'page page-chat'
         : path === '/' || on('/manage-crops') || on('/knowledge') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
-      {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}</footer>}
+      {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}
+        {role === 'farmer' && path !== '/crop-cycle' && <> <Link href="/crop-cycle" className="link">{t('seeCycle')}</Link></>}
+      </footer>}
       {role === 'farmer' && <ChatWidget />}
-    </>
+    </NotificationsProvider>
   );
 }

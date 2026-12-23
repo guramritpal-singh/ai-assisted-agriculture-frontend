@@ -24,8 +24,12 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
+export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTask = false }: {
   cycleId: string; tasks: Task[]; taskId?: string; onAdded: (o: Observation) => void;
+  /** In a dialog over a page: no card of its own, and no id, which the crop page's own form already has. */
+  inDialog?: boolean;
+  /** Opened from a task's own button: the task is shown, not chosen from a list. */
+  fixedTask?: boolean;
 }) {
   const { t, pick } = useI18n();
   const [preview, setPreview] = useState<string>();
@@ -42,7 +46,6 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
     if (data.get('taskId')) body.set('taskId', String(data.get('taskId')));
     if (text) body.set('text', text);
     if (file && file.size > 0) body.set('photo', await shrink(file), 'photo.jpg');
-    body.set('askExpert', data.get('askExpert') ? 'true' : 'false');
     return addObservation(cycleId, body);
   }, (o, form) => {
     form.reset();
@@ -51,14 +54,22 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
   });
 
   return (
-    <form className="card stack" id="record" onSubmit={onSubmit} onChange={() => setNoInput(false)}>
+    <form className={inDialog ? 'stack' : 'card stack'} id={inDialog ? undefined : 'record'} onSubmit={onSubmit} onChange={() => setNoInput(false)}>
       <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
-      <Field label={t('forTask')}>
-        <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
-          <option value="">{t('noTask')}</option>
-          {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
-        </select>
-      </Field>
+      {fixedTask && taskId && tasks.some((x) => x.id === taskId) ? (
+        <p>
+          <span className="muted">{t('forTask')}: </span>
+          <strong>{(() => { const x = tasks.find((y) => y.id === taskId)!; return pick(x.titleEn, x.titlePa); })()}</strong>
+          <input type="hidden" name="taskId" value={taskId} />
+        </p>
+      ) : (
+        <Field label={t('forTask')}>
+          <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
+            <option value="">{t('noTask')}</option>
+            {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
+          </select>
+        </Field>
+      )}
       <Field help="photo" label={t('photo')}>
         <input type="file" name="photo" accept="image/*" capture="environment"
                onChange={(e) => {
@@ -70,9 +81,6 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded }: {
       <Field help="note" label={t('note')}>
         <textarea name="text" rows={3} placeholder={t('notePlaceholder')} />
       </Field>
-      <label className="check">
-        <input type="checkbox" name="askExpert" defaultChecked /> {t('askExpert')}
-      </label>
       {noInput && <div className="error" role="alert">{t('needPhotoOrNote')}</div>}
       <ErrorBox error={error} />
       <button className="btn" disabled={busy}>{busy ? t('saving') : t('sendRecord')}</button>
@@ -99,13 +107,30 @@ export function RecordList({ records, tasks }: { records: Observation[]; tasks: 
                 {o.reviewStatus === 'waiting' && <StatusChip status="waiting" />}
               </div>
               {o.text && <p>{o.text}</p>}
-              {o.label && (
-                <div className="verdict">
-                  <strong>{t('expertSays', { label: o.label })}</strong>
-                  {o.expertComment && <p>{o.expertComment}</p>}
+              {o.reviewStatus === 'waiting' && o.aiNote && (
+                <div className="notice ai-note">
+                  <strong>{t('aiNoteTitle')}</strong>
+                  <p className="ai-note-text">{o.aiNote}</p>
+                  <p className="muted">{t('aiNoteHelp')}</p>
                 </div>
               )}
-              {o.advice.map((a) => <AdviceCard key={a.id} advice={a} />)}
+              {o.label && (
+                <div className="verdict">
+                  <strong>{t(o.answeredByAi ? 'expertSaysAi' : 'expertSays', { label: o.label })}</strong>
+                  {o.expertComment && <p>{o.expertComment}</p>}
+                  {o.answeredAt && (
+                    <p className="muted">
+                      {o.answeredBy && !o.answeredByAi
+                        ? t('answeredByOn', { name: o.answeredBy, date: date(o.answeredAt) })
+                        : t('answeredOn', { date: date(o.answeredAt) })}
+                    </p>
+                  )}
+                  {o.answeredByAi && (
+                    <p className="ai-feedback-note">{t(o.advice.length ? 'aiAnswerNote' : 'aiAnswerNoteNoAdvice')}</p>
+                  )}
+                </div>
+              )}
+              {o.advice.map((a) => <AdviceCard key={a.id} advice={a} byAi={o.answeredByAi} />)}
             </div>
           </li>
         );
@@ -114,11 +139,13 @@ export function RecordList({ records, tasks }: { records: Observation[]; tasks: 
   );
 }
 
-function AdviceCard({ advice }: { advice: Advice }) {
+function AdviceCard({ advice, byAi }: { advice: Advice; byAi?: boolean }) {
   const { t } = useI18n();
   const [feedback, setFeedback] = useState<Feedback | null>(advice.feedback);
   const [followed, setFollowed] = useState<boolean | null>(advice.feedback?.followed ?? null);
   const [error, setError] = useState<unknown>();
+  // "Did not help" on an AI answer sends the question to a person. Said only once the server has the feedback.
+  const withExpert = !!byAi && !!feedback?.followed && feedback.helped === 'no';
 
   async function answer(helped: Feedback['helped'], didFollow = followed ?? false) {
     setError(undefined);
@@ -157,7 +184,7 @@ function AdviceCard({ advice }: { advice: Advice }) {
             </div>
           </>
         )}
-        {feedback && <span className="ok">{t('feedbackThanks')}</span>}
+        <span className="ok" role="status">{withExpert ? t('aiNowWithExpert') : feedback && t('feedbackThanks')}</span>
         <ErrorBox error={error} />
       </div>
     </div>

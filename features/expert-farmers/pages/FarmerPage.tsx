@@ -8,13 +8,14 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { cyclePath } from '@/features/crop/api/cropApi';
-import { TaskItem } from '@/features/crop/components/TaskItem';
-import { SeasonRuler } from '@/features/crop/components/SeasonRuler';
+import { StagePipeline } from '@/features/crop/components/StagePipeline';
 import { termsFor } from '@/features/crop/model/cropTerms';
-import type { Calendar, Task } from '@/features/crop/model/types';
+import type { Calendar } from '@/features/crop/model/types';
+import { guidePath } from '@/features/knowledge/api/knowledgeApi';
+import type { GuideStage } from '@/features/knowledge/model/types';
 import { farmerLine } from '@/features/location/model/format';
 import { farmerPath } from '../api/farmersApi';
-import { placeLine, useCropName, useStageName } from '../components/FarmerBits';
+import { placeLine, useCropName } from '../components/FarmerBits';
 import type { FarmerCrop, FarmerSummary } from '../model/types';
 
 export default function FarmerPage({ params }: { params: Promise<{ id: string }> }) {
@@ -49,15 +50,13 @@ export default function FarmerPage({ params }: { params: Promise<{ id: string }>
   );
 }
 
-/** One crop's stages, with their tasks and dates, read-only. */
+/** One crop's stage pipeline, as the farmer sees it, read-only. */
 function CropStages({ crop, name }: { crop: FarmerCrop; name: string }) {
   const { t, date } = useI18n();
   const calendar = useLoad<Calendar>(cyclePath(crop.cycleId));
-  const stageName = useStageName(crop.cropCode);
   const terms = termsFor(crop.cropCode);
   const c = calendar.data;
-  const byStage = new Map<string, Task[]>();
-  for (const task of c?.tasks ?? []) byStage.set(task.stage, [...(byStage.get(task.stage) ?? []), task]);
+  const guide = useLoad<GuideStage[]>(c ? guidePath(c.cropCode) : null);
   return (
     <section className="card stack-lg">
       <div className="stack-sm">
@@ -72,17 +71,8 @@ function CropStages({ crop, name }: { crop: FarmerCrop; name: string }) {
       </div>
       <ErrorBox error={calendar.error} retry={calendar.reload} />
       {!c ? (!calendar.error && <Loading />) : (
-        <>
-          <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
-          {[...byStage.entries()].map(([stage, tasks]) => (
-            <div key={stage}>
-              <h4 className="eyebrow">{stage === c.currentStage?.code ? `● ${stageName(stage)}` : stageName(stage)}</h4>
-              <ul className="tasks">
-                {tasks.map((task) => <TaskItem key={task.id} task={task} cycleId={c.cycleId} onChange={calendar.setData} readOnly />)}
-              </ul>
-            </div>
-          ))}
-        </>
+        // A failed guide still shows the stages the tasks name.
+        <StagePipeline readOnly calendar={c} guide={guide.data ?? (guide.error ? [] : undefined)} cycleId={crop.cycleId} />
       )}
     </section>
   );

@@ -11,8 +11,11 @@ import './globals.css';
 const font = Mukta_Mahee({ subsets: ['latin', 'gurmukhi'], weight: ['400', '600', '700'], display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Khet Saathi',
+  title: 'Crop Guide',
   description: 'Crop calendar and advice for Punjab farmers',
+  // For "Add to Home Screen" on iPhone, which web push needs there.
+  appleWebApp: { capable: true, title: 'Crop Guide' },
+  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#1f3d2b' };

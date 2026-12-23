@@ -10,11 +10,13 @@ import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { addPlot } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
-import { varietiesPath } from '@/features/knowledge/api/knowledgeApi';
-import type { Variety } from '@/features/knowledge/model/types';
+import { editionPath, varietiesPath } from '@/features/knowledge/api/knowledgeApi';
+import type { Edition, Variety } from '@/features/knowledge/model/types';
 import { cropsPath, startCycle } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { isLate } from '../model/sowingWindow';
 import type { Crop } from '../model/types';
+import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
 
 const NEW_FIELD = 'new';
 // Inputs that describe the field, not the crop: they are taken out before the crop is sent.
@@ -27,12 +29,20 @@ const FIELD_INPUTS = ['plotChoice', 'newFieldName', 'newVillage', 'newDistrict']
 export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: {
   plotId?: string; plots?: Plot[]; initialPlotId?: string; /** false when the page title already says "Start a crop" */ heading?: boolean;
 }) {
-  const { t, pick } = useI18n();
+  const { t, pick, date } = useI18n();
   const router = useRouter();
   const crops = useLoad<Crop[]>(cropsPath);
   const [cropCode, setCropCode] = useState<string>();
   const chosen = cropCode ?? crops.data?.[0]?.code;
   const varieties = useLoad<Variety[]>(chosen ? varietiesPath(chosen) : null);
+  const edition = useLoad<Edition>(chosen ? editionPath(chosen) : null);
+  const [varietyId, setVarietyId] = useState('');
+  const [sowingDate, setSowingDate] = useState(todayInPunjab);
+  const variety = varieties.data?.find((v) => String(v.id) === varietyId);
+  const usual = variety?.sowingFrom && variety.sowingTo ? variety : edition.data;
+  const from = usual?.sowingFrom;
+  const to = usual?.sowingTo;
+  const late = from && to && sowingDate && isLate(sowingDate, from, to) ? { from, to } : null;
   const terms = termsFor(chosen);
   const known = plots ?? [];
   const [plotChoice, setPlotChoice] = useState(
@@ -83,34 +93,26 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
       )}
       <div className="grid2">
         <Field help="crop-name" label={t('crop')} error={start.fields.cropCode}>
-          <select name="cropCode" value={chosen ?? ''} onChange={(e) => setCropCode(e.target.value)} required>
+          <select name="cropCode" value={chosen ?? ''} onChange={(e) => { setCropCode(e.target.value); setVarietyId(''); }} required>
             {crops.data?.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
           </select>
         </Field>
         <Field help="variety" label={t('variety')} hint={t('optional')}>
-          <select name="varietyId" defaultValue="" key={chosen}>
-            <option value="">{t('chooseVariety')}</option>
-            {varieties.data?.map((v) => (
-              <option key={v.id} value={v.id}>{v.name}{v.durationDays ? ` (${v.durationDays} d)` : ''}</option>
-            ))}
+          <select name="varietyId" value={varietyId} onChange={(e) => setVarietyId(e.target.value)}>
+            <VarietyOptions varieties={varieties.data} />
           </select>
         </Field>
         <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
-          <input name="sowingDate" type="date" required defaultValue={todayInPunjab()} />
+          <input name="sowingDate" type="date" required value={sowingDate} onChange={(e) => setSowingDate(e.target.value)} />
         </Field>
-        <Field help="sowing-method" label={t(terms.methodLabel)} hint={t('optional')} error={start.fields.sowingMethod}>
-          <ChoiceSelect list="sowing_method" name="sowingMethod" cropCode={chosen} />
-        </Field>
-        <Field help="seed-rate" label={t('seedRate')} hint={t('optional')} error={start.fields.seedRateKgAcre}>
-          <input name="seedRateKgAcre" type="number" min="0.1" step="0.1" inputMode="decimal" />
-        </Field>
-        <Field help="previous-crop" label={t('previousCrop')} hint={t('optional')} error={start.fields.previousCrop}>
-          <ChoiceSelect list="previous_crop" name="previousCrop" cropCode={chosen} />
-        </Field>
-        <Field help="residue" label={t('residueHandling')} hint={t('optional')} error={start.fields.residueHandling}>
-          <ChoiceSelect list="residue_handling" name="residueHandling" cropCode={chosen} />
-        </Field>
+        <CropDetailInputs cropCode={chosen} errors={start.fields} />
       </div>
+      {late && (
+        <div className="notice" role="status">
+          <p>{t(terms.lateText, { from: date(`2000-${late.from}`), to: date(`2000-${late.to}`) })}</p>
+          <p>{t('lateAskLater')}</p>
+        </div>
+      )}
       <ErrorBox error={start.error} />
       <button className="btn" disabled={start.busy || !chosen}>{start.busy ? t('saving') : t('startCrop')}</button>
     </form>

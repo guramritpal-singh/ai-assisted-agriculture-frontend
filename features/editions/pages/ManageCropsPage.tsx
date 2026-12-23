@@ -29,6 +29,7 @@ export default function ManageCropsPage() {
         <div className="stack">
           <h1>{t('navManageCrops')} <HelpTip id="admin-editions" /></h1>
           <p className="muted">{t('manageCropsIntro')}</p>
+          <p><Link href="/irrigation-rule" className="link">{t('navIrrigationRule')} →</Link></p>
         </div>
         <CropTiles {...tools} />
       </>

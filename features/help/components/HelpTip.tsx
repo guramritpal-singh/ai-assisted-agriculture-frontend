@@ -40,8 +40,10 @@ function load(lang: Lang) {
 /**
  * A "?" that opens what a field or screen means, from the help guides, with a link to the whole topic.
  * It stops its own clicks, so it can sit inside a label or a summary without focusing the input or folding the section.
+ * Given a title and text instead of a guide id, it shows those, loads nothing and has no link.
  */
-export function HelpTip({ id }: { id: string }) {
+export function HelpTip(props: { id: string } | { title: string; text: string }) {
+  const id = 'id' in props ? props.id : undefined;
   const { lang, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [entry, setEntry] = useState<Entry | null>();
@@ -63,8 +65,10 @@ export function HelpTip({ id }: { id: string }) {
   useEffect(() => {
     if (!open) return;
     let live = true;
-    setEntry(undefined);
-    load(lang).then((all) => { if (live) setEntry(all.get(id) ?? null); }).catch(() => { if (live) setEntry(null); });
+    if (id !== undefined) {
+      setEntry(undefined);
+      load(lang).then((all) => { if (live) setEntry(all.get(id) ?? null); }).catch(() => { if (live) setEntry(null); });
+    }
     const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
     const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('pointerdown', outside);
@@ -78,18 +82,27 @@ export function HelpTip({ id }: { id: string }) {
 
   return (
     <span className={styles.tip} ref={box}>
-      <button type="button" className={styles.mark} onClick={toggle} aria-expanded={open} aria-label={t('helpWhat')}>?</button>
+      <button type="button" className={styles.mark} onClick={toggle} aria-expanded={open} aria-label={'title' in props ? props.title : t('helpWhat')}>?</button>
       {open && (
         <span className={styles.box} role="dialog" onClick={keep} ref={panel}>
-          {entry === undefined && <span className="muted">{t('loading')}</span>}
-          {entry === null && <span className="muted">{t('helpMissing')}</span>}
-          {entry && (
+          {'text' in props ? (
             <>
-              {entry.title && <strong className={styles.boxTitle}>{entry.title}</strong>}
-              <Blocks blocks={entry.blocks} />
+              <strong className={styles.boxTitle}>{props.title}</strong>
+              <p>{props.text}</p>
+            </>
+          ) : (
+            <>
+              {entry === undefined && <span className="muted">{t('loading')}</span>}
+              {entry === null && <span className="muted">{t('helpMissing')}</span>}
+              {entry && (
+                <>
+                  {entry.title && <strong className={styles.boxTitle}>{entry.title}</strong>}
+                  <Blocks blocks={entry.blocks} />
+                </>
+              )}
+              <Link href={`/help#${id}`} className={styles.more} onClick={() => setOpen(false)}>{t('helpMore')}</Link>
             </>
           )}
-          <Link href={`/help#${id}`} className={styles.more} onClick={() => setOpen(false)}>{t('helpMore')}</Link>
         </span>
       )}
     </span>
