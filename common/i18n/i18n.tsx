@@ -327,6 +327,18 @@ const en = {
   weatherRuleMinAtLeast: 'minimum temperature {v} °C or more', weatherRuleMinAtMost: 'minimum temperature {v} °C or less',
   weatherRuleHumidity: 'humidity {v}% or more', weatherRuleRainMm: 'rain {v} mm or more',
   weatherRuleRainChance: 'chance of rain {v}% or more', weatherRuleWatched: 'Checked from day {from} to day {to} of the crop.',
+  weatherByAi: "From the AI Expert, using PAU's advice and the forecast. Ask an expert if unsure.",
+  tabAiWeather: 'Weather notices', aiwOff: 'The AI weather check is switched off on this server.',
+  aiwModePerson: 'In person: a notice reaches farmers only after you approve it.',
+  aiwModeAuto: 'Auto: a notice that passes the checks reaches farmers at once.',
+  aiwLastRun: 'Last run finished {date}, {time}', aiwNoRun: 'No finished run yet.', aiwEmpty: 'No weather notices in the last 14 days.',
+  aiwDoNow: 'Do now', aiwWait: 'Wait', aiwWaiting: 'Waiting for you', aiwSent: 'Sent to farmers', aiwApproved: 'Approved',
+  aiwRejected: 'Rejected', aiwHeld: 'Held back', aiwFailed: 'Failed', aiwForecastDays: 'Forecast days: {days}',
+  aiwBasedOn: 'Based on: {basis}', aiwScore: 'Score: {n} out of 10', aiwReason: 'Reason: {reason}', aiwCrops: 'Crops covered: {n}',
+  aiwLive: 'Showing to farmers now', aiwApprove: 'Approve', aiwReject: 'Reject', aiwTakeDown: 'Take down',
+  aiwRejectAsk: 'Reject this notice? You can add a reason (optional).',
+  aiwTakeDownAsk: 'Take this notice down? Farmers will no longer see it. You can add a reason (optional).',
+  aiwRunNow: 'Run now', aiwRunning: 'Running…', aiwRunResult: 'Judged {judged}, notices {notices}, skipped {skipped}',
 };
 
 export type Key = keyof typeof en;
@@ -655,6 +667,18 @@ const pa: Record<Key, string> = {
   weatherRuleMinAtLeast: 'ਘੱਟ ਤੋਂ ਘੱਟ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਵੱਧ', weatherRuleMinAtMost: 'ਘੱਟ ਤੋਂ ਘੱਟ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਘੱਟ',
   weatherRuleHumidity: 'ਨਮੀ {v}% ਜਾਂ ਵੱਧ', weatherRuleRainMm: 'ਮੀਂਹ {v} ਮਿ.ਮੀ. ਜਾਂ ਵੱਧ',
   weatherRuleRainChance: 'ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {v}% ਜਾਂ ਵੱਧ', weatherRuleWatched: 'ਫ਼ਸਲ ਦੇ ਦਿਨ {from} ਤੋਂ ਦਿਨ {to} ਤੱਕ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ।',
+  weatherByAi: 'AI ਮਾਹਿਰ ਵੱਲੋਂ, PAU ਦੀ ਸਲਾਹ ਅਤੇ ਮੌਸਮ ਦੇ ਅਨੁਮਾਨ ਮੁਤਾਬਕ। ਸ਼ੱਕ ਹੋਵੇ ਤਾਂ ਮਾਹਿਰ ਨੂੰ ਪੁੱਛੋ।',
+  tabAiWeather: 'ਮੌਸਮ ਦੀਆਂ ਸੂਚਨਾਵਾਂ', aiwOff: 'ਇਸ ਸਰਵਰ ਉੱਤੇ AI ਮੌਸਮ ਜਾਂਚ ਬੰਦ ਹੈ।',
+  aiwModePerson: 'ਮਾਹਿਰ ਰਾਹੀਂ: ਸੂਚਨਾ ਤੁਹਾਡੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਹੀ ਕਿਸਾਨਾਂ ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ।',
+  aiwModeAuto: 'ਆਪਣੇ-ਆਪ: ਜਾਂਚਾਂ ਪਾਸ ਕਰਨ ਵਾਲੀ ਸੂਚਨਾ ਤੁਰੰਤ ਕਿਸਾਨਾਂ ਤੱਕ ਪਹੁੰਚਦੀ ਹੈ।',
+  aiwLastRun: 'ਪਿਛਲੀ ਜਾਂਚ {date}, {time} ਨੂੰ ਪੂਰੀ ਹੋਈ', aiwNoRun: 'ਅਜੇ ਕੋਈ ਜਾਂਚ ਪੂਰੀ ਨਹੀਂ ਹੋਈ।', aiwEmpty: 'ਪਿਛਲੇ 14 ਦਿਨਾਂ ਵਿੱਚ ਮੌਸਮ ਦੀ ਕੋਈ ਸੂਚਨਾ ਨਹੀਂ।',
+  aiwDoNow: 'ਹੁਣੇ ਕਰੋ', aiwWait: 'ਉਡੀਕ ਕਰੋ', aiwWaiting: 'ਤੁਹਾਡੀ ਉਡੀਕ ਵਿੱਚ', aiwSent: 'ਕਿਸਾਨਾਂ ਨੂੰ ਭੇਜੀ', aiwApproved: 'ਮਨਜ਼ੂਰ',
+  aiwRejected: 'ਨਾਮਨਜ਼ੂਰ', aiwHeld: 'ਰੋਕੀ ਗਈ', aiwFailed: 'ਅਸਫਲ', aiwForecastDays: 'ਅਨੁਮਾਨ ਵਾਲੇ ਦਿਨ: {days}',
+  aiwBasedOn: 'ਆਧਾਰ: {basis}', aiwScore: 'ਅੰਕ: 10 ਵਿੱਚੋਂ {n}', aiwReason: 'ਕਾਰਨ: {reason}', aiwCrops: 'ਸ਼ਾਮਲ ਫ਼ਸਲਾਂ: {n}',
+  aiwLive: 'ਇਸ ਵੇਲੇ ਕਿਸਾਨਾਂ ਨੂੰ ਦਿਸ ਰਹੀ ਹੈ', aiwApprove: 'ਮਨਜ਼ੂਰ ਕਰੋ', aiwReject: 'ਨਾਮਨਜ਼ੂਰ ਕਰੋ', aiwTakeDown: 'ਹਟਾਓ',
+  aiwRejectAsk: 'ਇਹ ਸੂਚਨਾ ਨਾਮਨਜ਼ੂਰ ਕਰਨੀ ਹੈ? ਤੁਸੀਂ ਕਾਰਨ ਲਿਖ ਸਕਦੇ ਹੋ (ਜ਼ਰੂਰੀ ਨਹੀਂ)।',
+  aiwTakeDownAsk: 'ਇਹ ਸੂਚਨਾ ਹਟਾਉਣੀ ਹੈ? ਇਹ ਕਿਸਾਨਾਂ ਨੂੰ ਨਹੀਂ ਦਿਸੇਗੀ। ਤੁਸੀਂ ਕਾਰਨ ਲਿਖ ਸਕਦੇ ਹੋ (ਜ਼ਰੂਰੀ ਨਹੀਂ)।',
+  aiwRunNow: 'ਹੁਣੇ ਜਾਂਚ ਕਰੋ', aiwRunning: 'ਜਾਂਚ ਚੱਲ ਰਹੀ ਹੈ…', aiwRunResult: 'ਜਾਂਚੇ {judged}, ਸੂਚਨਾਵਾਂ {notices}, ਛੱਡੇ {skipped}',
 };
 
 export type Lang = 'en' | 'pa';

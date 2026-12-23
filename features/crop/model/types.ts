@@ -22,6 +22,8 @@ export type Task = {
 /** A task's weather notice: the rule's effect and message, the forecast days that met it, and where. */
 export type TaskWeather = {
   effect: 'do_now' | 'wait'; messageEn: string; messagePa: string | null; days: string[]; district: string;
+  /** True for a notice from the AI Expert, not an expert's rule; absent from an older server. */
+  byAi?: boolean;
 };
 
 /** What the farmer entered about a crop besides its sowing date; null where left out. */

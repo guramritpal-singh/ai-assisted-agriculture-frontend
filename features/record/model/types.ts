@@ -64,3 +64,20 @@ export type Harvest = {
   harvestDate: string; yieldQtlAcre: number | null; problems: string[]; inputCost: number | null;
   salePrice: number | null; notes: string | null;
 };
+
+/** One judgement of the AI weather check: a task in a district, for the experts to review. */
+export type AiWeatherDecision = {
+  id: number; taskCode: string; taskTitleEn: string; taskTitlePa: string | null; cropCode: string; district: string;
+  decidedOn: string; effect: 'do_now' | 'wait' | 'none'; messageEn: string | null; messagePa: string | null;
+  days: string[]; basis: string | null; score: number | null;
+  status: 'sent' | 'waiting' | 'approved' | 'rejected' | 'held' | 'none' | 'failed';
+  reason: string | null; crops: number; createdAt: string; decidedByName: string | null; decidedAt: string | null;
+  /** Farmers are shown it now. */
+  live: boolean;
+};
+
+export type AiWeather = {
+  enabled: boolean; mode: 'in_person' | 'auto'; lastRunAt: string | null; decisions: AiWeatherDecision[];
+};
+
+export type AiWeatherRun = { judged: number; notices: number; skipped: number };

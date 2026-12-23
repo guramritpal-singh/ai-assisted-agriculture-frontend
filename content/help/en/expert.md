@@ -233,6 +233,16 @@ A weather rule makes a task show a weather notice to the farmer: **do now** (the
 
 The message and the figures are checked like the advice. A farmer sees the notice only while the task is still to do and the forecast for their district meets the rule. One notification is sent to the farmer then, and not again for that task within 7 days.
 
+### AI weather notices {#expert-ai-weather}
+
+When a task has no expert weather rule, the AI Expert can stand in. Twice a day it reads the district's forecast and PAU's text for the task, and may raise a **do now** or **wait** notice. You see them on the **Expert desk**, in the **Weather notices** tab.
+
+- It says nothing unless PAU's text gives a weather reason.
+- It never names a product or an amount.
+- In person mode, you **Approve** or **Reject** each notice before farmers see it.
+- In auto mode, a notice that passes the checks goes out at once, and you can **Take down** one that farmers are seeing.
+- An expert's own weather rule always replaces the AI for that task.
+
 ### The fields you can change: varieties {#expert-fields-varieties}
 
 - **Variety** (the name box): needed, up to 100 characters, e.g. PBW 826.

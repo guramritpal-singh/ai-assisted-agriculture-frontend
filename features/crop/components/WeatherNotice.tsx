@@ -20,6 +20,7 @@ export function WeatherNotice({ weather }: { weather: TaskWeather }) {
           days: first === last ? date(first) : t('windowRange', { from: date(first), to: date(last) }),
         })}
       </p>
+      {weather.byAi && <p className="muted">{t('weatherByAi')}</p>}
     </div>
   );
 }
