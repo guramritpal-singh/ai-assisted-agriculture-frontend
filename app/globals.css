@@ -43,6 +43,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav { display: flex; gap: .25rem; }
 .nav a { color: #fff; text-decoration: none; padding: .5rem .85rem; border-radius: 999px; opacity: .85; }
 .nav a.on { background: rgba(255, 255, 255, .16); opacity: 1; font-weight: 600; }
+/* Experts have seven main links: tighter on a laptop so they stay on one line. */
+.nav a { white-space: nowrap; }
+@media (max-width: 1400px) and (min-width: 721px) { .nav a { padding: .45rem .55rem; font-size: .92rem; } .top { gap: .6rem; } }
+@media (max-width: 1180px) and (min-width: 721px) { .brand small { display: none; } .me-name { display: none; } }
 .nav-icon { display: none; }
 .lang { background: transparent; border: 1px solid rgba(255, 255, 255, .5); color: #fff; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
 .me { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; padding: .2rem .7rem .2rem .2rem;

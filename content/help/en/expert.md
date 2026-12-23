@@ -14,11 +14,15 @@ Experts read what the PAU booklets say, ask questions of them, update each crop'
 
 ### The menus {#expert-menu}
 
-The menu at the top has three items:
+The menu at the top has seven items:
 
 - **Knowledge base**: browse and search what the PAU booklets say.
 - **Ask AI**: ask a question and get an answer written from the booklets.
 - **Pending queries**: the Expert desk. It opens on the farmers' photos waiting for an answer.
+- **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
+- **Weather notices**: the AI Expert's do now and wait notices, for you to approve or reject.
+- **Tips**: tips farmers shared, for you to check.
+- **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 
 The button beside the menu changes the language: it reads **ਪੰਜਾਬੀ** when you are in English, and **English** when you are in Punjabi. Some pages stay in English.
 
@@ -27,10 +31,6 @@ Press your name at the top right to open your profile menu:
 - **Farmers**: the farmers and the stages of their crops.
 - **Update crop cycle**: change a crop's stages and tasks, then publish.
 - **Products**: not ready yet.
-- **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
-- **Weather notices**: the AI Expert's do now and wait notices, for you to approve or reject.
-- **Tips**: tips farmers shared, for you to check.
-- **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 - **Help**: these guides.
 - **Sign out**.
 
@@ -237,7 +237,7 @@ The message and the figures are checked like the advice. A farmer sees the notic
 
 ### AI weather notices {#expert-ai-weather}
 
-When a task has no expert weather rule, the AI Expert can stand in. Twice a day it reads the district's forecast and PAU's text for the task, and may raise a **do now** or **wait** notice. You see them on the **Weather notices** page, in the menu under your name.
+When a task has no expert weather rule, the AI Expert can stand in. Twice a day it reads the district's forecast and PAU's text for the task, and may raise a **do now** or **wait** notice. You see them on the **Weather notices** page, in the menu at the top.
 
 - It says nothing unless PAU's text gives a weather reason.
 - It never names a product or an amount.
@@ -316,7 +316,7 @@ Nothing reaches farmers until a draft is published.
 - **Replied** shows the answers already sent, newest first.
 - Press the **?** under the tabs to read about the tab that is open.
 
-**Weather notices** and **Tips** have their own pages, in the menu under your name.
+**Weather notices** and **Tips** have their own pages, in the menu at the top.
 
 ### Who sends the answers {#expert-reply-mode}
 
@@ -368,7 +368,7 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 
 ### Review a tip {#expert-tips-review}
 
-1. Open **Tips** from the menu under your name. Tips waiting for review come first, then drafts, live and retired ones.
+1. Press **Tips** at the top. Tips waiting for review come first, then drafts, live and retired ones.
 2. Each card shows the crop, the stage, who it is from, and its status. **When** is the sign the farmer saw; **Then** is the advice.
 3. A tip a farmer shares always starts as *Waiting*. Other farmers do not see it as advice until you make it live.
 
@@ -437,7 +437,7 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 
 A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. Farmers see its result when its confidence is 6 or more.
 
-1. Press your name at the top right, then **Irrigation rule**. It is also linked from **Update crop cycle**.
+1. Press **Irrigation rule** at the top. It is also linked from **Update crop cycle**.
 2. **Settings** holds the numbers PAU does not give. Each has a line saying what it does. **Not decided yet** shows what happens until you decide.
 3. Change what you need and press **Save**. The results are worked out again, and the page shows who changed the settings and when.
 4. Each card under **Results for wheat crops** shows the rule's window beside the window in the crop timeline, and the reasons. Press a result above the cards to see only those crops.
@@ -460,7 +460,7 @@ Each card also shows the confidence out of 10 and what lowered it. It starts at 
 
 Advice reaches farmers without an expert approving it first. Each piece has a confidence from 0 to 10 for how well PAU's booklets support it, and farmers see 6 or more. On this page you can see why, and hide what is wrong.
 
-1. Press your name at the top right, then **Advice check**.
+1. Press **Advice check** at the top.
 2. The line at the top says whether scoring is on and how many are waiting. While some are waiting, the page refreshes by itself.
 3. Narrow the list by state or by crop. The lowest confidence comes first.
 4. Each card shows the English and Punjabi text. Press **What was checked** to see every claim, whether PAU supports it, the words relied on, and the booklet and page.

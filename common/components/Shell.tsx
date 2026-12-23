@@ -70,7 +70,11 @@ function AppShell({ children }: { children: ReactNode }) {
   const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
   const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
   const configuration = { href: '/admin/configuration', icon: 'admin' as const, label: t('navConfiguration'), active: on('/admin/configuration') };
-  const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') }];
+  const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') },
+    { href: '/irrigation-rule', icon: 'water' as const, label: t('navIrrigationRule'), active: on('/irrigation-rule') },
+    { href: '/weather-notices', icon: 'notice' as const, label: t('tabAiWeather'), active: on('/weather-notices') },
+    { href: '/tips', icon: 'tips' as const, label: t('tabTips'), active: on('/tips') },
+    { href: '/advice', icon: 'check' as const, label: t('navAdviceCheck'), active: on('/advice') }];
   const links = role === 'farmer'
     ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
       guide,
