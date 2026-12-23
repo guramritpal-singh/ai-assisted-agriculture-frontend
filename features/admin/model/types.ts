@@ -1,4 +1,4 @@
-import type { SowingDay } from '@/features/knowledge/model/types';
+import type { SowingDay } from '@/features/crop-guide/model/types';
 import type { VillageDetail } from '@/features/location/model/types';
 
 /**
@@ -76,15 +76,31 @@ export type EditionStage = {
   liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
 };
 
+/** A task's weather rule. A forecast day must meet every bound that is set; at least one is. */
+export type EditionWeatherRule = {
+  effect: 'do_now' | 'wait';
+  daysInRow: number; withinDays: number;
+  maxTempAtLeast: number | null; maxTempAtMost: number | null;
+  minTempAtLeast: number | null; minTempAtMost: number | null;
+  humidityAtLeast: number | null; rainMmAtLeast: number | null; rainChanceAtLeast: number | null;
+  /** Days after sowing between which the rule watches: both, or neither for around the task's window. */
+  fromDay: number | null; toDay: number | null;
+  messageEn: string; messagePa: string | null;
+};
+
 export type EditionTask = {
   code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
   instructionsPa: string | null; requiresPhoto: boolean; offsetDay: number; windowDays: number;
   liveOffsetDay: number | null; liveWindowDays: number | null;
   sourceSectionId: string | null; sourcePage: string | null; note: string | null;
+  /** Advice for a late-sown crop; absent from an older server. */
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
   /** Days that depend on the sowing date; offsetDay and windowDays are then only one row's. */
   bySowing?: SowingDay[];
   /** Whether the task's day moves when the crop is ahead or behind; absent from an older server. */
   followsCrop?: boolean;
+  /** Absent from an older server. */
+  weatherRule?: EditionWeatherRule | null;
 };
 
 /** Sowing window as month-day, e.g. "10-25". */
@@ -95,4 +111,16 @@ export type EditionDetail = {
   varieties: EditionVariety[];
   /** The live edition's season the days are compared with; null when this edition is the live one. */
   comparedWith: string | null;
+};
+
+/** The settings an admin changes on the Configuration page. */
+export type AppSettingKey =
+  | 'aiexpert.enabled' | 'aiweather.enabled' | 'recommendation.enabled' | 'recommendation.min-score'
+  | 'notification.task-reminders.enabled' | 'notification.push.enabled' | 'notification.live.enabled'
+  | 'chat.daily-limit' | 'chat.expert-daily-limit';
+
+/** value is 'true', 'false' or a whole number; min and max are null for an on/off setting. */
+export type AppSetting = {
+  key: AppSettingKey; type: 'boolean' | 'integer'; value: string; min: number | null; max: number | null;
+  updatedByName: string | null; updatedAt: string | null;
 };

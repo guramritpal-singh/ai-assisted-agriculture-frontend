@@ -1,7 +1,7 @@
 'use client';
 
 import { AdminGate } from '../components/AdminGate';
-import { KnowledgeBrowser } from '@/features/knowledge-base/components/KnowledgeBrowser';
+import { KnowledgeBrowser } from '@/features/booklet-library/components/KnowledgeBrowser';
 
 /** Admin: the knowledge base, as experts see it under /knowledge. */
 export default function KnowledgeAdminPage() {

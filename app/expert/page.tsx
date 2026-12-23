@@ -1,1 +1,1 @@
-export { default } from '@/features/knowledge/pages/ExpertPage';
+export { default } from '@/features/expert-desk/pages/ExpertPage';

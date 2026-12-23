@@ -10,8 +10,8 @@ import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { addPlot } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
-import { editionPath, varietiesPath } from '@/features/knowledge/api/knowledgeApi';
-import type { Edition, Variety } from '@/features/knowledge/model/types';
+import { editionPath, varietiesPath } from '@/features/crop-guide/api/cropGuideApi';
+import type { Edition, Variety } from '@/features/crop-guide/model/types';
 import { cropsPath, startCycle } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { isLate } from '../model/sowingWindow';
@@ -99,7 +99,7 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
         </Field>
         <Field help="variety" label={t('variety')} hint={t('optional')}>
           <select name="varietyId" value={varietyId} onChange={(e) => setVarietyId(e.target.value)}>
-            <VarietyOptions varieties={varieties.data} />
+            <VarietyOptions varieties={varieties.data} sowingDate={sowingDate} />
           </select>
         </Field>
         <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>

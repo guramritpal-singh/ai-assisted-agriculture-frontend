@@ -1,5 +1,6 @@
 /** Line icons for the main links; shown only in the phone's left bar, above a small label. */
-export type NavIconName = 'guide' | 'ask' | 'today' | 'weather' | 'farmers' | 'expert' | 'crops' | 'knowledge' | 'products' | 'admin';
+export type NavIconName = 'guide' | 'ask' | 'today' | 'weather' | 'farmers' | 'expert' | 'crops' | 'knowledge' | 'products' | 'admin'
+  | 'water' | 'notice' | 'tips' | 'check';
 
 const paths: Record<NavIconName, string> = {
   // A sprout: the crop guide.
@@ -20,6 +21,14 @@ const paths: Record<NavIconName, string> = {
   knowledge: 'M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z M12 6v14',
   // A spray bottle.
   products: 'M9 9h6v12H9z M10 9V6h4v3 M14 6h3l1 2 M12 13v4',
+  // A drop of water: the irrigation rule.
+  water: 'M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z M9.5 15a2.5 2.5 0 0 0 2.5 2.5',
+  // A cloud with an exclamation mark: weather notices.
+  notice: 'M7 18h10.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-.6A3.8 3.8 0 0 0 7 18z M12 9.5v3 M12 15v.01',
+  // A light bulb: tips.
+  tips: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  // A tick in a circle: the advice check.
+  check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.5l2.7 2.7L16 9.8',
   // A gear.
   admin: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1L7 17 M17 7l2.1-2.1',
 };

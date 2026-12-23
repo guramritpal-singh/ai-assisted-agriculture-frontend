@@ -1,1 +1,1 @@
-export { default } from '@/features/farmer/pages/ProfilePage';
+export { default } from '@/features/profile/pages/ProfilePage';

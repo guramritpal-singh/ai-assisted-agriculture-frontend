@@ -7,7 +7,7 @@ import type { Crop } from '@/features/crop/model/types';
 import type { IngestJob } from '../model/types';
 import { copyEdition, draftEdition, listJobs } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
-import { EditionReview } from '@/features/editions/components/EditionReview';
+import { EditionReview } from '@/features/crop-cycle-editions/components/EditionReview';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));

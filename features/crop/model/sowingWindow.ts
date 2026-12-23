@@ -1,11 +1,16 @@
+/** Whether a date falls inside a window given as "MM-DD", both ends included; it may run past the new year. */
+export function inWindow(date: string, from: string, to: string): boolean {
+  const day = date.slice(5);
+  return from <= to ? day >= from && day <= to : day >= from || day <= to;
+}
+
 /**
  * Whether a date falls after a sowing window given as "MM-DD" (it may run past the new year). Outside the window, the
  * date is late when the window ended more recently than it next begins. The same rule as the backend.
  */
 export function isLate(date: string, from: string, to: string): boolean {
+  if (inWindow(date, from, to)) return false;
   const day = date.slice(5);
-  const inside = from <= to ? day >= from && day <= to : day >= from || day <= to;
-  if (inside) return false;
   const year = Number(date.slice(0, 4));
   const at = (y: number, monthDay: string) => Date.parse(`${y}-01-01T00:00:00Z`) + dayOfYear(y, monthDay);
   const now = at(year, day);

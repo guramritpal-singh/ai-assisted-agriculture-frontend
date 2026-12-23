@@ -7,10 +7,10 @@ import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
-import { waterKey } from '@/features/irrigation/components/changedKey';
-import { TodayRain } from '@/features/irrigation/components/TodayRain';
-import { alertsPath } from '@/features/knowledge/api/knowledgeApi';
-import type { Alert } from '@/features/knowledge/model/types';
+import { waterKey } from '@/features/irrigation-rule/components/changedKey';
+import { TodayRain } from '@/features/irrigation-rule/components/TodayRain';
+import { alertsPath } from '@/features/crop-guide/api/cropGuideApi';
+import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
@@ -64,8 +64,10 @@ export default function TodayPage() {
       {cycles.data.map((c) => {
         const open = c.tasks.filter((x) => x.status === 'pending' || x.status === 'overdue');
         const overdue = open.filter((x) => x.status === 'overdue');
-        const now = open.filter((x) => x.status === 'pending' && x.windowStart <= today);
-        const soon = open.filter((x) => x.status === 'pending' && x.windowStart > today && x.windowStart <= addDays(today, 14)).slice(0, 2);
+        // A task the weather calls for is today's work, even before its window starts.
+        const isNow = (x: (typeof open)[number]) => x.windowStart <= today || x.weather?.effect === 'do_now';
+        const now = open.filter((x) => x.status === 'pending' && isNow(x));
+        const soon = open.filter((x) => x.status === 'pending' && !isNow(x) && x.windowStart <= addDays(today, 14)).slice(0, 2);
         const plot = plotOf(c.plotId);
         return (
           <section key={c.cycleId} className="card stack">
@@ -82,7 +84,7 @@ export default function TodayPage() {
                   <h3 className="eyebrow">{label as string}</h3>
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
-                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} sowingDate={c.sowingDate} onChange={replace}
+                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
                                 tasks={c.tasks} />
                     ))}
                   </ul>

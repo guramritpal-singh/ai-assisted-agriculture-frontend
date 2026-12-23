@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, IngestJob } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, EditionWeatherRule, IngestJob } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
@@ -19,7 +19,7 @@ export const pauseJob = (id: string) => admin<IngestJob>(`/documents/${id}/pause
 export const setSearchable = (id: string, searchable: boolean) => admin<IngestJob>(`/documents/${id}/searchable`, {
   method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ searchable }),
 });
-export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/knowledge-base/api/knowledgeBaseApi';
+export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/booklet-library/api/knowledgeBaseApi';
 
 const json = (method: string, body?: unknown): RequestInit => ({
   method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
@@ -35,10 +35,12 @@ export type NewStage = { code: string; nameEn: string; namePa: string | null; st
 export type TaskChange = {
   offsetDay: number; windowDays: number; sourcePage?: string; kind?: string; stageCode?: string; titleEn?: string;
   titlePa?: string; instructionsMd?: string; instructionsPa?: string; requiresPhoto?: boolean; followsCrop?: boolean;
+  lateInstructionsMd?: string; lateInstructionsPa?: string;
 };
 export type NewTask = {
   code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
   instructionsPa: string | null; offsetDay: number; windowDays: number; requiresPhoto: boolean; followsCrop?: boolean;
+  lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
 };
 export type VarietyBody = { name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
 export const setSowingWindow = (id: number, body: { sowingFrom: string | null; sowingTo: string | null }) =>
@@ -51,6 +53,10 @@ export const changeTask = (id: number, code: string, body: TaskChange) =>
   admin<EditionDetail>(`/editions/${id}/tasks/${code}`, json('PUT', body));
 export const addTask = (id: number, body: NewTask) => admin<EditionDetail>(`/editions/${id}/tasks`, json('POST', body));
 export const deleteTask = (id: number, code: string) => admin<EditionDetail>(`/editions/${id}/tasks/${code}`, { method: 'DELETE' });
+export const saveTaskWeather = (id: number, code: string, body: EditionWeatherRule) =>
+  admin<EditionDetail>(`/editions/${id}/tasks/${code}/weather`, json('PUT', body));
+export const deleteTaskWeather = (id: number, code: string) =>
+  admin<EditionDetail>(`/editions/${id}/tasks/${code}/weather`, { method: 'DELETE' });
 export const addVariety = (id: number, body: VarietyBody) => admin<EditionDetail>(`/editions/${id}/varieties`, json('POST', body));
 export const changeVariety = (id: number, varietyId: number, body: VarietyBody) =>
   admin<EditionDetail>(`/editions/${id}/varieties/${varietyId}`, json('PUT', body));

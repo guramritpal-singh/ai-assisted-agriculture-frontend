@@ -1,4 +1,4 @@
-import type { AdviceState } from '@/features/advice/model/types';
+import type { AdviceState } from '@/features/advice-check/model/types';
 
 export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
 
@@ -13,6 +13,17 @@ export type Task = {
   irrigatedOn?: string | null;
   /** The advice's confidence out of 10, and whether farmers see it; its text is null for a farmer unless shown. */
   confidence?: number | null; adviceState?: AdviceState | null;
+  /** True when the instructions are the ones written for a late-sown crop; absent from an older server. */
+  lateAdvice?: boolean;
+  /** Set while the district's forecast meets the task's weather rule; absent from an older server. */
+  weather?: TaskWeather | null;
+};
+
+/** A task's weather notice: the rule's effect and message, the forecast days that met it, and where. */
+export type TaskWeather = {
+  effect: 'do_now' | 'wait'; messageEn: string; messagePa: string | null; days: string[]; district: string;
+  /** True for a notice from the AI Expert, not an expert's rule; absent from an older server. */
+  byAi?: boolean;
 };
 
 /** What the farmer entered about a crop besides its sowing date; null where left out. */

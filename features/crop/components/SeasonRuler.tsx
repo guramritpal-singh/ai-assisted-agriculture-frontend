@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
-import { guideOf } from '@/features/knowledge/api/knowledgeApi';
-import type { GuideStage } from '@/features/knowledge/model/types';
+import { guideOf } from '@/features/crop-guide/api/cropGuideApi';
+import type { GuideStage } from '@/features/crop-guide/model/types';
 
 /**
  * The season as one bar, coloured from bare soil through green growth to ripe grain, with a marker at today.

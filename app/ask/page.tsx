@@ -1,1 +1,1 @@
-export { default } from '@/features/chat/pages/AskPage';
+export { default } from '@/features/ask-ai-chat/pages/AskPage';

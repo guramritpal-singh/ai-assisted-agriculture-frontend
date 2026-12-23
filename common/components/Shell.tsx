@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/farmer/api/farmerApi';
-import type { FarmerProfile } from '@/features/farmer/model/types';
-import { ChatWidget } from '@/features/chat/components/ChatWidget';
+import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/profile/api/farmerApi';
+import type { FarmerProfile } from '@/features/profile/model/types';
+import { ChatWidget } from '@/features/ask-ai-chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { NotificationBell } from '@/features/notification/components/NotificationBell';
 import { NotificationsProvider } from '@/features/notification/components/NotificationsProvider';
@@ -66,17 +66,20 @@ function AppShell({ children }: { children: ReactNode }) {
     { href: '/products', icon: 'products' as const, label: t('navProducts'), active: on('/products') },
   ];
   // An expert starts in the knowledge base, so it comes first in their menu. Their Expert link is named for what it
-  // opens on, the farmers' queries waiting for an answer; Farmers and Products are in their account menu instead.
+  // opens on, the farmers' queries waiting for an answer; Farmers, Products and Update crop cycle are in their account menu instead.
   const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
   const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
   const configuration = { href: '/admin/configuration', icon: 'admin' as const, label: t('navConfiguration'), active: on('/admin/configuration') };
-  const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
-    { ...staff('/expert'), label: t('navPendingQueries') }];
+  const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') },
+    { href: '/irrigation-rule', icon: 'water' as const, label: t('navIrrigationRule'), active: on('/irrigation-rule') },
+    { href: '/weather-notices', icon: 'notice' as const, label: t('tabAiWeather'), active: on('/weather-notices') },
+    { href: '/tips', icon: 'tips' as const, label: t('tabTips'), active: on('/tips') },
+    { href: '/advice', icon: 'check' as const, label: t('navAdviceCheck'), active: on('/advice') }];
   const links = role === 'farmer'
     ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
       guide,
       { href: '/weather', icon: 'weather' as const, label: t('navWeather'), active: on('/weather') }]
-    : role === 'admin' ? [...staffLinks, ask, configuration] : expertLinks;
+    : role === 'admin' ? [configuration] : expertLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {

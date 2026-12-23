@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { RecordList } from '@/features/record/components/Records';
-import type { Observation } from '@/features/record/model/types';
+import { RecordList } from '@/features/ask-expert/components/Records';
+import type { Observation } from '@/features/ask-expert/model/types';
 import type { Task } from '../model/types';
 import { PageDialog } from './PageDialog';
 import { refreshQuestions } from './useCycleQuestions';
@@ -38,16 +38,19 @@ export function TaskQuestionsDialog({ cycleId, task, questions, readOnly, onClos
   }, [openId]);
 
   return (
-    <PageDialog wide title={t('submittedQuestions')} onClose={onClose}>
-      <div className={readOnly ? 'stack task-questions read-only' : 'stack task-questions'}>
+    <PageDialog wide title={t('submittedQuestions')} onClose={onClose} header={(
+      <div className="stack task-questions-head">
         <h2>{t('submittedQuestions')}</h2>
+        {open && (
+          <button ref={back} type="button" className="btn ghost task-questions-back" onClick={() => setOpenId(undefined)}>
+            <span aria-hidden>‹</span>&nbsp;{t('backToQuestions')}
+          </button>
+        )}
+      </div>
+    )}>
+      <div className={readOnly ? 'stack task-questions read-only' : 'stack task-questions'}>
         {open ? (
-          <>
-            <button ref={back} type="button" className="btn ghost task-questions-back" onClick={() => setOpenId(undefined)}>
-              <span aria-hidden>‹</span>&nbsp;{t('backToQuestions')}
-            </button>
-            <RecordList records={[open]} tasks={[task]} />
-          </>
+          <RecordList records={[open]} tasks={[task]} />
         ) : (
           <>
             <p className="muted">{pick(task.titleEn, task.titlePa)}</p>

@@ -1,1 +1,1 @@
-export { default } from '@/features/advice/pages/AdvicePage';
+export { default } from '@/features/advice-check/pages/AdvicePage';
