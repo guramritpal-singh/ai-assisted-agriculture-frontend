@@ -6,19 +6,19 @@ import { useAutoRefresh } from '@/common/hooks/useAutoRefresh';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import { aiSettingsPath, saveAiSettings } from '../api/recordApi';
-import type { AiSettings } from '../model/types';
+import { aiSettingsPath, saveAiSettings } from '@/features/record/api/recordApi';
+import type { AiSettings } from '@/features/record/model/types';
 
-/** Whether a person sends every answer or the AI Expert sends those that pass its checks. Nothing on a server
- *  without this. What is shown is always what the server last confirmed. */
-export function ReplyMode() {
+/** Sets whether a person sends every answer or the AI Expert sends those that pass its checks (admins only).
+ *  What is shown is always what the server last confirmed. */
+export function AiReplySettings() {
   const { t, date } = useI18n();
   const settings = useLoad<AiSettings>(aiSettingsPath, { keepDataOnError: true });
-  // Another expert may switch it.
+  // Another admin may switch it.
   useAutoRefresh(settings.reload, 30_000);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
-  if (settings.error?.status === 404) return null;
+  if (settings.error?.status === 404) return <p className="notice">{t('configAiUnavailable')}</p>;
   if (!settings.data) return settings.error ? <ErrorBox error={settings.error} retry={settings.reload} /> : null;
   const auto = settings.data.mode === 'auto';
   const holdChemicals = !!settings.data.holdChemicals;
@@ -58,7 +58,7 @@ export function ReplyMode() {
           <button type="button" className="btn ghost" onClick={switchMode} disabled={busy}>
             {t(auto ? 'replyToPerson' : 'replyToAuto')}
           </button>
-          <HelpTip id="expert-reply-mode" />
+          <HelpTip id="admin-reply-mode" />
         </div>
       </div>
       <label className="check-row">

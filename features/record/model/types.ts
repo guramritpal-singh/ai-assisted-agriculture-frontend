@@ -16,7 +16,7 @@ export type Observation = {
   aiNote?: string | null;
 };
 
-/** How farmers' questions are answered, set by the expert team. */
+/** How farmers' questions are answered, set by an admin. */
 export type AiSettings = {
   mode: 'in_person' | 'auto';
   /** In auto mode, an answer that recommends a product still waits for a person. */

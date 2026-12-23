@@ -6,7 +6,6 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { ReviewQueue } from '@/features/record/components/ReviewQueue';
 import { RepliedList } from '@/features/record/components/RepliedList';
-import { ReplyMode } from '@/features/record/components/ReplyMode';
 import { TipsReview } from '../components/TipsReview';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -41,7 +40,7 @@ export default function ExpertPage() {
         ))}
       </div>
       <HelpTip id={TAB_HELP[tab]} />
-      {tab === 'queue' && <><ReplyMode /><ReviewQueue /></>}
+      {tab === 'queue' && <ReviewQueue />}
       {tab === 'replied' && <RepliedList />}
       {tab === 'tips' && <TipsReview />}
     </div>

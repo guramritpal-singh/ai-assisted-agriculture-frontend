@@ -23,6 +23,7 @@ The left pane lists the admin pages in groups. The page you are on is highlighte
 - **Knowledge base** (under **Booklets**): browse and search what the booklets say. Experts open the same page from the top menu.
 - **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Update crop cycle**.
 - **Users** (under **People**): who can sign in.
+- **Configuration** (under **Settings**): settings for the whole app. **Configuration** is also in the menu at the top.
 
 At the bottom you see whether the **Document library** is on, your name, and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
 
@@ -106,6 +107,18 @@ Open **Overview** for three cards. Press a card to go to its page.
 - A drafted edition waiting for your review. Review it on **Update crop cycle**.
 - A draft that failed. Discard it on **Update crop cycle** and draft again.
 - A live edition that was not drafted from a PAU booklet. Draft a new one from a booklet so the days can be checked against the source.
+
+## Configuration {#admin-configuration}
+
+### Who sends the answers {#admin-reply-mode}
+
+Open **Configuration** and look under **AI Expert replies**. It says how farmers are answered: **Replies: a person sends every answer**, or **Replies: the AI Expert sends answers that pass every check**. It also says who changed this and when. Only admins can change it. Experts see the current choice at the top of **Waiting** on the Expert desk.
+
+1. To switch to automatic replies, press **Let the AI Expert send answers** and confirm. From then on the AI Expert can send an answer to a farmer without a person reading it first.
+2. To switch back, press **Have a person send every answer**.
+3. Tick **Always hold answers that recommend a product** if such answers should wait for a person. It matters only when the AI Expert sends answers.
+
+> An answer the AI Expert does not send is held: it stays in **Waiting** on the Expert desk for a person. Its draft says **Not sent automatically** and why.
 
 ## What the words mean {#admin-words}
 

@@ -292,13 +292,7 @@ Nothing reaches farmers until a draft is published.
 
 ### Who sends the answers {#expert-reply-mode}
 
-The top of **Waiting** says how farmers are answered: **Replies: a person sends every answer**, or **Replies: the AI Expert sends answers that pass every check**. It also says who changed this and when.
-
-1. To switch to automatic replies, press **Let the AI Expert send answers** and confirm. From then on the AI Expert can send an answer to a farmer without a person reading it first.
-2. To switch back, press **Have a person send every answer**.
-3. Tick **Always hold answers that recommend a product** if such answers should wait for a person. It matters only when the AI Expert sends answers.
-
-> An answer the AI Expert does not send is held: it stays in **Waiting** for a person. Its draft says **Not sent automatically** and why.
+The top of **Waiting** says whether a person sends every answer or the AI Expert sends those that pass every check. Only an admin can change this, under **Configuration**.
 
 ### Questions that come back {#expert-returned}
 

@@ -25,6 +25,7 @@ const groups: Group[] = [
     items: [{ href: '/admin/editions', label: 'PAU editions', hint: 'Draft, review and publish each season\'s days' }],
   },
   { title: 'People', items: [{ href: '/admin/users', label: 'Users', hint: 'Who can sign in' }] },
+  { title: 'Settings', items: [{ href: '/admin/configuration', label: 'Configuration', hint: 'How the app behaves' }] },
 ];
 
 /**

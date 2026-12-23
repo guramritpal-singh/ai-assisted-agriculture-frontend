@@ -69,13 +69,14 @@ function AppShell({ children }: { children: ReactNode }) {
   // opens on, the farmers' queries waiting for an answer; Farmers and Products are in their account menu instead.
   const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
   const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
+  const configuration = { href: '/admin/configuration', icon: 'admin' as const, label: t('navConfiguration'), active: on('/admin/configuration') };
   const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
     { ...staff('/expert'), label: t('navPendingQueries') }];
   const links = role === 'farmer'
     ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
       guide,
       { href: '/weather', icon: 'weather' as const, label: t('navWeather'), active: on('/weather') }]
-    : role === 'admin' ? [...staffLinks, ask] : expertLinks;
+    : role === 'admin' ? [...staffLinks, ask, configuration] : expertLinks;
   if (!account) {
     // Not signed in: the account provider is already sending the visitor to the login page.
     if (error && !loading) {

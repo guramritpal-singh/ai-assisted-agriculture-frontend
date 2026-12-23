@@ -11,8 +11,9 @@ export const outcomePath = (cycleId: string) => `/crop-cycles/${cycleId}/outcome
 export const addObservation = (cycleId: string, body: FormData) =>
   api<Observation>(observationsPath(cycleId), { method: 'POST', body });
 export const reviewDiagnosis = (diagnosisId: string, body: unknown) => send('POST', `/diagnoses/${diagnosisId}/review`, body);
+/** Admins only; experts read the settings at aiSettingsPath. */
 export const saveAiSettings = (body: Pick<AiSettings, 'mode' | 'holdChemicals'>) =>
-  send<AiSettings>('PUT', aiSettingsPath, body);
+  send<AiSettings>('PUT', '/admin/ai-settings', body);
 /** Puts a query back in the AI's queue. */
 export const retryAiDraft = (diagnosisId: string) =>
   api<AiDraft>(`/expert/ai-drafts/${diagnosisId}/retry`, { method: 'POST' });
