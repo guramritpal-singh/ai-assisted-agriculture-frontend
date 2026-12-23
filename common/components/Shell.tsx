@@ -66,12 +66,11 @@ function AppShell({ children }: { children: ReactNode }) {
     { href: '/products', icon: 'products' as const, label: t('navProducts'), active: on('/products') },
   ];
   // An expert starts in the knowledge base, so it comes first in their menu. Their Expert link is named for what it
-  // opens on, the farmers' queries waiting for an answer; Farmers and Products are in their account menu instead.
+  // opens on, the farmers' queries waiting for an answer; Farmers, Products and Update crop cycle are in their account menu instead.
   const staff = (href: string) => staffLinks.find((l) => l.href === href)!;
   const ask = { href: '/ask', icon: 'ask' as const, label: t('navAskAi'), active: on('/ask') };
   const configuration = { href: '/admin/configuration', icon: 'admin' as const, label: t('navConfiguration'), active: on('/admin/configuration') };
-  const expertLinks = [staff('/knowledge'), ask, staff('/manage-crops'),
-    { ...staff('/expert'), label: t('navPendingQueries') }];
+  const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') }];
   const links = role === 'farmer'
     ? [{ href: '/today', icon: 'today' as const, label: t('navToday'), active: path.startsWith('/today') || path.startsWith('/crops') },
       guide,

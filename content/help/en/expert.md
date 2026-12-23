@@ -14,11 +14,10 @@ Experts read what the PAU booklets say, ask questions of them, update each crop'
 
 ### The menus {#expert-menu}
 
-The menu at the top has four items:
+The menu at the top has three items:
 
 - **Knowledge base**: browse and search what the PAU booklets say.
 - **Ask AI**: ask a question and get an answer written from the booklets.
-- **Update crop cycle**: change a crop's stages and tasks, then publish.
 - **Pending queries**: the Expert desk. It opens on the farmers' photos waiting for an answer.
 
 The button beside the menu changes the language: it reads **ਪੰਜਾਬੀ** when you are in English, and **English** when you are in Punjabi. Some pages stay in English.
@@ -26,8 +25,11 @@ The button beside the menu changes the language: it reads **ਪੰਜਾਬੀ**
 Press your name at the top right to open your profile menu:
 
 - **Farmers**: the farmers and the stages of their crops.
+- **Update crop cycle**: change a crop's stages and tasks, then publish.
 - **Products**: not ready yet.
 - **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
+- **Weather notices**: the AI Expert's do now and wait notices, for you to approve or reject.
+- **Tips**: tips farmers shared, for you to check.
 - **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 - **Help**: these guides.
 - **Sign out**.
@@ -119,7 +121,7 @@ A crop cycle is a crop's timeline from PAU: what happens, and when, from sowing 
 
 A version (also called an edition) is one set of a crop's stages, tasks and varieties. Farmers use the **live** version. On **Update crop cycle** there is a tile for each crop that has a live version.
 
-1. Press **Update crop cycle** at the top.
+1. Press your name at the top right, then **Update crop cycle**.
 2. Each tile shows the crop, the date its version went live (**Live since**) and how many farmers' crop records follow that version.
 3. **Update in progress** means a working copy of this crop is not yet published.
 4. Each tile has a **History** button and an **Update** or **Continue update** button.
