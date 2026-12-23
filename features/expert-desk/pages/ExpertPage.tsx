@@ -6,24 +6,22 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { ReviewQueue } from '@/features/ask-expert/components/ReviewQueue';
 import { RepliedList } from '@/features/ask-expert/components/RepliedList';
-import { TipsReview } from '../components/TipsReview';
-import { AiWeatherList } from '@/features/ask-expert/components/AiWeatherList';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 // The Alerts (AlertDesk) and Varieties & products (Catalog) tabs are hidden for now; their components and help stay.
-type Tab = 'queue' | 'replied' | 'weather' | 'tips';
+// Weather notices and Tips have their own pages (/weather-notices, /tips), opened from the menu.
+type Tab = 'queue' | 'replied';
 
 /** The help topic for each tab. */
 const TAB_HELP: Record<Tab, string> = {
-  queue: 'expert-queue', replied: 'expert-replied', weather: 'expert-ai-weather', tips: 'expert-tips-review',
+  queue: 'expert-queue', replied: 'expert-replied',
 };
 
 export default function ExpertPage() {
   const { t } = useI18n();
   const { account } = useAccount();
   const [tab, setTab] = useState<Tab>('queue');
-  const tabs: [Tab, string][] = [['queue', t('tabQueue')], ['replied', t('tabReplied')], ['weather', t('tabAiWeather')],
-    ['tips', t('tabTips')]];
+  const tabs: [Tab, string][] = [['queue', t('tabQueue')], ['replied', t('tabReplied')]];
   if (account?.role === 'farmer') {
     return (
       <div className="stack">
@@ -44,8 +42,6 @@ export default function ExpertPage() {
       <HelpTip id={TAB_HELP[tab]} />
       {tab === 'queue' && <ReviewQueue />}
       {tab === 'replied' && <RepliedList />}
-      {tab === 'weather' && <AiWeatherList />}
-      {tab === 'tips' && <TipsReview />}
     </div>
   );
 }

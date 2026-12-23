@@ -235,7 +235,7 @@ The message and the figures are checked like the advice. A farmer sees the notic
 
 ### AI weather notices {#expert-ai-weather}
 
-When a task has no expert weather rule, the AI Expert can stand in. Twice a day it reads the district's forecast and PAU's text for the task, and may raise a **do now** or **wait** notice. You see them on the **Expert desk**, in the **Weather notices** tab.
+When a task has no expert weather rule, the AI Expert can stand in. Twice a day it reads the district's forecast and PAU's text for the task, and may raise a **do now** or **wait** notice. You see them on the **Weather notices** page, in the menu under your name.
 
 - It says nothing unless PAU's text gives a weather reason.
 - It never names a product or an amount.
@@ -312,8 +312,9 @@ Nothing reaches farmers until a draft is published.
 
 - **Waiting** shows the photos and notes farmers sent, oldest first, for you to answer.
 - **Replied** shows the answers already sent, newest first.
-- **Tips** shows tips farmers shared, for you to check before other farmers see them.
 - Press the **?** under the tabs to read about the tab that is open.
+
+**Weather notices** and **Tips** have their own pages, in the menu under your name.
 
 ### Who sends the answers {#expert-reply-mode}
 
@@ -365,7 +366,7 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 
 ### Review a tip {#expert-tips-review}
 
-1. Open **Tips**. Tips waiting for review come first, then drafts, live and retired ones.
+1. Open **Tips** from the menu under your name. Tips waiting for review come first, then drafts, live and retired ones.
 2. Each card shows the crop, the stage, who it is from, and its status. **When** is the sign the farmer saw; **Then** is the advice.
 3. A tip a farmer shares always starts as *Waiting*. Other farmers do not see it as advice until you make it live.
 
