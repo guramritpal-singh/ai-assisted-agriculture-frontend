@@ -20,9 +20,11 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function GuidePage() {
   const { t, pick, date } = useI18n();
-  const crops = useLoad<Crop[]>(cropsPath);
   const me = useLoad<FarmerProfile>(mePath);
   const meKnown = me.data !== undefined || me.error !== undefined; // a 404 just means no profile yet
+  // The farmer's own crops come from their profile, names and all. The master list of crops is needed only until they start one.
+  const grows = !!me.data?.crops.length;
+  const crops = useLoad<Crop[]>(meKnown && !grows ? cropsPath : null);
   const [cropCode, setCropCode] = useState<string>();
   const [picked, setPicked] = useState<string>();
   // Open on the farmer's own crop when they have one.
@@ -36,7 +38,12 @@ export default function GuidePage() {
     setSent(true);
     setTipOpen(false);
   });
-  const crop = crops.data?.find((c) => c.code === code);
+  const listed: { code: string; nameEn: string; namePa: string | null; plotName?: string }[] | undefined = grows
+    ? me.data!.crops
+        .filter((c, i, all) => all.findIndex((x) => x.cropCode === c.cropCode) === i) // one tab per crop, even on two fields
+        .map((c) => ({ code: c.cropCode, nameEn: c.cropNameEn, namePa: c.cropNamePa, plotName: c.plotName }))
+    : crops.data;
+  const crop = listed?.find((c) => c.code === code);
   const mine = me.data?.crops.find((c) => c.cropCode === code);
   const stages = guide.data;
   const currentIndex = stages?.findIndex((s) => s.code === mine?.stageCode) ?? -1;
@@ -67,11 +74,11 @@ export default function GuidePage() {
 
   return (
     <div className="guide-layout">
-      {crops.data && crops.data.length > 1 && (
+      {listed && listed.length > 1 && (
         <aside className="crop-side">
           <p className="eyebrow" id="crop-tabs-label">{t('cropsTitle')}</p>
           <div className="crop-tabs" role="tablist" aria-labelledby="crop-tabs-label" aria-orientation="vertical">
-            {crops.data.map((c) => {
+            {listed.map((c) => {
               const grown = me.data?.crops.find((x) => x.cropCode === c.code);
               return (
                 <button key={c.code} type="button" role="tab" aria-selected={c.code === code}
