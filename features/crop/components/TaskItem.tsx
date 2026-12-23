@@ -15,6 +15,7 @@ import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import type { Calendar, Task } from '../model/types';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
+import { WeatherNotice } from './WeatherNotice';
 import { refreshQuestions, useCycleQuestions } from './useCycleQuestions';
 
 const SOWN_AT_START = 'Recorded when this crop record was created.';
@@ -88,6 +89,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         </div>
         <StatusChip status={task.status} />
       </div>
+      {task.weather && <WeatherNotice weather={task.weather} />}
       {(withheld || task.instructionsMd || task.notes || guideInAdvice) && (
         <details className="task-more" open>
           <summary>

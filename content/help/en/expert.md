@@ -205,6 +205,7 @@ Messages you may see:
 - **Title (Punjabi)**: optional; without it the English is shown.
 - **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
 - **Advice for a late-sown crop (English)** and **(Punjabi)**: optional. Shown in place of the instructions when the crop was sown after the usual sowing window; leave empty to show the same advice. Same limit as the instructions. It is checked like the normal advice, together with it, with one confidence number for the task.
+- **Weather rule**: optional, in its own block under the task's fields. See **Weather rules on a task** below.
 - **Requires a photo**: tick it to give the farmer an **Ask Expert** button on the task.
 - **Moves with the crop's stage**: when a farmer's crop is behind or ahead and they move the dates, ticked tasks move too. Untick it for sprays, weed control and work fixed by date. In **Add task** it starts unticked for the kinds weed and spray.
 
@@ -218,6 +219,19 @@ Messages you may see:
 - "Give the due day and the window."
 - "This edition already has a task" and the code.
 - "The task needs an English title"
+
+### Weather rules on a task {#expert-weather-rule}
+
+A weather rule makes a task show a weather notice to the farmer: **do now** (the weather calls for the job) or **wait** (hold it back). A task can have one rule. Press **Edit** on the task and fill the **Weather rule** block. It has its own **Save weather rule** and **Remove weather rule** buttons; **Save task** does not save it. Only a draft can be changed.
+
+- Enter only PAU's figures. Nothing is filled in by default.
+- **Effect**: **Do the task now** or **Wait**.
+- **Days in a row** (1 to 7) and **Look ahead, days** (1 to 7): that many forecast days in a row, within the days looked ahead, must each meet every figure you set.
+- The figures: temperature in °C, humidity and chance of rain in %, rain in mm. Set at least one; leave the rest empty.
+- **Watch from day** and **Watch to day**: days after sowing. Give both or neither. Leave empty to watch from just before the task's window until it ends.
+- **Message to the farmer (English)** is needed; **(Punjabi)** is optional. Up to 1000 characters each.
+
+The message and the figures are checked like the advice. A farmer sees the notice only while the task is still to do and the forecast for their district meets the rule. One notification is sent to the farmer then, and not again for that task within 7 days.
 
 ### The fields you can change: varieties {#expert-fields-varieties}
 

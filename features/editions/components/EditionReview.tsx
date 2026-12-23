@@ -269,6 +269,7 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
     <Fragment>
     <tr className={differs ? 'differs' : undefined}>
       <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small>
+        {t.weatherRule && <small className="muted block">Weather rule: {t.weatherRule.effect === 'wait' ? 'wait' : 'do now'}</small>}
         {bySowing.map((r) => (
           <small key={r.sownFrom} className="block">Sown {monthDay(r.sownFrom)} to {monthDay(r.sownTo)}: day {r.offsetDay} ±{r.windowDays}</small>
         ))}
@@ -289,7 +290,7 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
       </td>
       <td className="note">{t.note}</td>
     </tr>
-    {editing && <tr><td colSpan={6}><TaskEditForm id={id} task={t} stages={stages} onSaved={(d) => { setEditing(false); onSaved(d); }} /></td></tr>}
+    {editing && editable && <tr><td colSpan={6}><TaskEditForm id={id} task={t} stages={stages} onSaved={(d) => { setEditing(false); onSaved(d); }} onWeatherSaved={onSaved} /></td></tr>}
     </Fragment>
   );
 }

@@ -319,6 +319,14 @@ const en = {
   backToPauDates: "Go back to PAU's dates",
   cycleMovedLater: "Your own crop's tasks were moved {n} days later to match it. This page shows PAU's days.",
   cycleMovedEarlier: "Your own crop's tasks were moved {n} days earlier to match it. This page shows PAU's days.",
+  weatherDoNow: 'Weather: do this now', weatherWait: 'Weather: wait', weatherForecastFor: 'Forecast for {district}, {days}',
+  weatherRuleHeading: 'Weather rule', weatherRuleDoNow: 'When the weather calls for it', weatherRuleWait: 'When the weather says wait',
+  weatherRuleSentence: '{when}: {bounds}.', weatherRuleToday: 'Today', weatherRuleAnyDay: 'On any day within the next {within} days',
+  weatherRuleInRow: 'For {n} days in a row within the next {within} days',
+  weatherRuleMaxAtLeast: 'maximum temperature {v} °C or more', weatherRuleMaxAtMost: 'maximum temperature {v} °C or less',
+  weatherRuleMinAtLeast: 'minimum temperature {v} °C or more', weatherRuleMinAtMost: 'minimum temperature {v} °C or less',
+  weatherRuleHumidity: 'humidity {v}% or more', weatherRuleRainMm: 'rain {v} mm or more',
+  weatherRuleRainChance: 'chance of rain {v}% or more', weatherRuleWatched: 'Checked from day {from} to day {to} of the crop.',
 };
 
 export type Key = keyof typeof en;
@@ -639,6 +647,14 @@ const pa: Record<Key, string> = {
   backToPauDates: 'PAU ਦੀਆਂ ਤਾਰੀਖ਼ਾਂ ਤੇ ਵਾਪਸ ਜਾਓ',
   cycleMovedLater: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਕੰਮ ਉਸ ਮੁਤਾਬਕ {n} ਦਿਨ ਅੱਗੇ ਪਾਏ ਗਏ ਹਨ। ਇਹ ਪੰਨਾ PAU ਦੇ ਦਿਨ ਦਿਖਾਉਂਦਾ ਹੈ।',
   cycleMovedEarlier: 'ਤੁਹਾਡੀ ਫ਼ਸਲ ਦੇ ਕੰਮ ਉਸ ਮੁਤਾਬਕ {n} ਦਿਨ ਪਹਿਲਾਂ ਕੀਤੇ ਗਏ ਹਨ। ਇਹ ਪੰਨਾ PAU ਦੇ ਦਿਨ ਦਿਖਾਉਂਦਾ ਹੈ।',
+  weatherDoNow: 'ਮੌਸਮ: ਇਹ ਕੰਮ ਹੁਣੇ ਕਰੋ', weatherWait: 'ਮੌਸਮ: ਉਡੀਕ ਕਰੋ', weatherForecastFor: '{district} ਲਈ ਮੌਸਮ ਦਾ ਅਨੁਮਾਨ, {days}',
+  weatherRuleHeading: 'ਮੌਸਮ ਨਿਯਮ', weatherRuleDoNow: 'ਜਦੋਂ ਮੌਸਮ ਮੁਤਾਬਕ ਕੰਮ ਹੁਣੇ ਕਰਨਾ ਪਵੇ', weatherRuleWait: 'ਜਦੋਂ ਮੌਸਮ ਮੁਤਾਬਕ ਉਡੀਕ ਕਰਨੀ ਪਵੇ',
+  weatherRuleSentence: '{when}: {bounds}।', weatherRuleToday: 'ਅੱਜ', weatherRuleAnyDay: 'ਅਗਲੇ {within} ਦਿਨਾਂ ਵਿੱਚ ਕਿਸੇ ਵੀ ਦਿਨ',
+  weatherRuleInRow: 'ਅਗਲੇ {within} ਦਿਨਾਂ ਵਿੱਚ ਲਗਾਤਾਰ {n} ਦਿਨ',
+  weatherRuleMaxAtLeast: 'ਵੱਧ ਤੋਂ ਵੱਧ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਵੱਧ', weatherRuleMaxAtMost: 'ਵੱਧ ਤੋਂ ਵੱਧ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਘੱਟ',
+  weatherRuleMinAtLeast: 'ਘੱਟ ਤੋਂ ਘੱਟ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਵੱਧ', weatherRuleMinAtMost: 'ਘੱਟ ਤੋਂ ਘੱਟ ਤਾਪਮਾਨ {v} °C ਜਾਂ ਘੱਟ',
+  weatherRuleHumidity: 'ਨਮੀ {v}% ਜਾਂ ਵੱਧ', weatherRuleRainMm: 'ਮੀਂਹ {v} ਮਿ.ਮੀ. ਜਾਂ ਵੱਧ',
+  weatherRuleRainChance: 'ਮੀਂਹ ਦੀ ਸੰਭਾਵਨਾ {v}% ਜਾਂ ਵੱਧ', weatherRuleWatched: 'ਫ਼ਸਲ ਦੇ ਦਿਨ {from} ਤੋਂ ਦਿਨ {to} ਤੱਕ ਜਾਂਚਿਆ ਜਾਂਦਾ ਹੈ।',
 };
 
 export type Lang = 'en' | 'pa';

@@ -16,6 +16,7 @@ import { mePath } from '@/features/farmer/api/farmerApi';
 import type { FarmerProfile } from '@/features/farmer/model/types';
 import { editionPath, guidePath, shareTip } from '../api/knowledgeApi';
 import type { Edition, GuideStage } from '../model/types';
+import { weatherRuleText } from '../model/weatherRuleText';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function GuidePage() {
@@ -151,6 +152,15 @@ export default function GuidePage() {
                   ) : <p>{pick(task.instructionsMd, task.instructionsPa)}</p>)}
                   {task.lateInstructionsMd && (
                     <p><strong>{t(termsFor(code).lateAdviceLabel)}:</strong> {pick(task.lateInstructionsMd, task.lateInstructionsPa)}</p>
+                  )}
+                  {task.weatherRule && (
+                    <div>
+                      <p>
+                        <strong>{t(task.weatherRule.effect === 'do_now' ? 'weatherRuleDoNow' : 'weatherRuleWait')}:</strong>{' '}
+                        {pick(task.weatherRule.messageEn, task.weatherRule.messagePa)}
+                      </p>
+                      <p className="muted">{weatherRuleText(task.weatherRule, t)}</p>
+                    </div>
                   )}
                   {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
                 </li>

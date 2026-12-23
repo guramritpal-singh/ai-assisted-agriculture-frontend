@@ -1,3 +1,5 @@
+import type { WeatherRule } from '@/features/knowledge/model/types';
+
 /** Whether farmers see a piece of advice; only "shown" reaches them. Absent from a server without confidence scores. */
 export type AdviceState = 'shown' | 'low' | 'checking' | 'hidden';
 
@@ -17,6 +19,7 @@ export type AdviceItem = {
   kind: 'task' | 'rule'; subjectId: string; cropCode: string | null; season: string | null; code: string | null;
   titleEn: string | null; titlePa: string | null; instructionsMd: string | null; instructionsPa: string | null;
   lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
+  weatherRule?: WeatherRule | null;
   sourceRef: string | null; confidence: number | null; state: AdviceState; verdict: Verdict | null;
   punjabiSame: boolean | null; error: string | null; checkedAt: string | null; claims: Claim[] | null;
   hidden: { by: string | null; at: string; reason: string | null } | null;

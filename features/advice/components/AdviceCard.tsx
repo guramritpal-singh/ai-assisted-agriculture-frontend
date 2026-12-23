@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ErrorBox } from '@/common/components/ui';
 import { useI18n, type Key } from '@/common/i18n/i18n';
 import { timeInPunjab } from '@/common/lib/dates';
+import { weatherRuleText } from '@/features/knowledge/model/weatherRuleText';
 import { checkAdvice, setAdviceHidden } from '../api/adviceApi';
 import type { AdviceItem, AdviceState, Claim, Verdict } from '../model/types';
 import { ConfidenceTag } from './ConfidenceTag';
@@ -91,21 +92,29 @@ export function AdviceCard({ item, cropName, onChecked, onChanged }: {
       {item.error && <p className="error">{t('adviceCheckFailed', { error: item.error })}</p>}
       {rule ? <p className="muted">{t('adviceRuleNote')}</p> : (
         <div className="advice-texts">
-          {(item.instructionsMd || item.lateInstructionsMd) && (
+          {(item.instructionsMd || item.lateInstructionsMd || item.weatherRule) && (
             <div lang="en">
               <h3 className="eyebrow">English</h3>
               {item.instructionsMd && <p>{item.instructionsMd}</p>}
               {item.lateInstructionsMd && <><h4>{t('lateCropFor')}</h4><p>{item.lateInstructionsMd}</p></>}
+              {item.weatherRule && <><h4>{t('weatherRuleHeading')}</h4><p>{item.weatherRule.messageEn}</p></>}
             </div>
           )}
-          {(item.instructionsPa || item.lateInstructionsPa) && (
+          {(item.instructionsPa || item.lateInstructionsPa || item.weatherRule?.messagePa) && (
             <div lang="pa">
               <h3 className="eyebrow">ਪੰਜਾਬੀ</h3>
               {item.instructionsPa && <p>{item.instructionsPa}</p>}
               {item.lateInstructionsPa && <><h4>{t('lateCropFor')}</h4><p>{item.lateInstructionsPa}</p></>}
+              {item.weatherRule?.messagePa && <><h4>{t('weatherRuleHeading')}</h4><p>{item.weatherRule.messagePa}</p></>}
             </div>
           )}
         </div>
+      )}
+      {item.weatherRule && (
+        <p>
+          <strong>{t(item.weatherRule.effect === 'do_now' ? 'weatherRuleDoNow' : 'weatherRuleWait')}:</strong>{' '}
+          {weatherRuleText(item.weatherRule, t)}
+        </p>
       )}
       {item.sourceRef && <p className="source">{t('source')}: {item.sourceRef}</p>}
       {!!item.claims?.length && (

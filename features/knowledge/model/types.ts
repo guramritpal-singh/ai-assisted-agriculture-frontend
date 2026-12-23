@@ -15,6 +15,19 @@ export type Product = {
 /** A task's days for crops sown between two month-days ("11-01"; the range may run past the new year). */
 export type SowingDay = { sownFrom: string; sownTo: string; offsetDay: number; windowDays: number };
 
+/**
+ * A task's weather rule, entered by an expert: when the district's forecast meets every bound set, on `daysInRow` days
+ * running within `withinDays` days from today, the farmer is told to do the task now or to wait.
+ */
+export type WeatherRule = {
+  effect: 'do_now' | 'wait'; daysInRow: number; withinDays: number;
+  maxTempAtLeast: number | null; maxTempAtMost: number | null; minTempAtLeast: number | null; minTempAtMost: number | null;
+  humidityAtLeast: number | null; rainMmAtLeast: number | null; rainChanceAtLeast: number | null;
+  /** Days after sowing between which the rule watches; both null to watch around the task's own window. */
+  fromDay: number | null; toDay: number | null;
+  messageEn: string; messagePa: string | null;
+};
+
 export type GuideTask = {
   code: string; kind: string; titleEn: string; titlePa: string | null; offsetDay: number; windowDays: number;
   instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null; sourceRefPa: string | null;
@@ -24,6 +37,8 @@ export type GuideTask = {
   confidence?: number | null; adviceState?: AdviceState | null;
   /** Advice for a late-sown crop; absent from an older server. */
   lateInstructionsMd?: string | null; lateInstructionsPa?: string | null;
+  /** Null when the task has none or the reader may not see its advice; absent from an older server. */
+  weatherRule?: WeatherRule | null;
 };
 
 export type GuideStage = Stage & { tasks: GuideTask[] };

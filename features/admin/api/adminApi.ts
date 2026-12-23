@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, IngestJob } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, EditionWeatherRule, IngestJob } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
@@ -53,6 +53,10 @@ export const changeTask = (id: number, code: string, body: TaskChange) =>
   admin<EditionDetail>(`/editions/${id}/tasks/${code}`, json('PUT', body));
 export const addTask = (id: number, body: NewTask) => admin<EditionDetail>(`/editions/${id}/tasks`, json('POST', body));
 export const deleteTask = (id: number, code: string) => admin<EditionDetail>(`/editions/${id}/tasks/${code}`, { method: 'DELETE' });
+export const saveTaskWeather = (id: number, code: string, body: EditionWeatherRule) =>
+  admin<EditionDetail>(`/editions/${id}/tasks/${code}/weather`, json('PUT', body));
+export const deleteTaskWeather = (id: number, code: string) =>
+  admin<EditionDetail>(`/editions/${id}/tasks/${code}/weather`, { method: 'DELETE' });
 export const addVariety = (id: number, body: VarietyBody) => admin<EditionDetail>(`/editions/${id}/varieties`, json('POST', body));
 export const changeVariety = (id: number, varietyId: number, body: VarietyBody) =>
   admin<EditionDetail>(`/editions/${id}/varieties/${varietyId}`, json('PUT', body));

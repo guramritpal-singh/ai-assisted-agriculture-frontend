@@ -15,6 +15,13 @@ export type Task = {
   confidence?: number | null; adviceState?: AdviceState | null;
   /** True when the instructions are the ones written for a late-sown crop; absent from an older server. */
   lateAdvice?: boolean;
+  /** Set while the district's forecast meets the task's weather rule; absent from an older server. */
+  weather?: TaskWeather | null;
+};
+
+/** A task's weather notice: the rule's effect and message, the forecast days that met it, and where. */
+export type TaskWeather = {
+  effect: 'do_now' | 'wait'; messageEn: string; messagePa: string | null; days: string[]; district: string;
 };
 
 /** What the farmer entered about a crop besides its sowing date; null where left out. */

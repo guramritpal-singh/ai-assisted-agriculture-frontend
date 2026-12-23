@@ -76,6 +76,18 @@ export type EditionStage = {
   liveStartDay: number | null; liveEndDay: number | null; sourcePage: string | null; note: string | null;
 };
 
+/** A task's weather rule. A forecast day must meet every bound that is set; at least one is. */
+export type EditionWeatherRule = {
+  effect: 'do_now' | 'wait';
+  daysInRow: number; withinDays: number;
+  maxTempAtLeast: number | null; maxTempAtMost: number | null;
+  minTempAtLeast: number | null; minTempAtMost: number | null;
+  humidityAtLeast: number | null; rainMmAtLeast: number | null; rainChanceAtLeast: number | null;
+  /** Days after sowing between which the rule watches: both, or neither for around the task's window. */
+  fromDay: number | null; toDay: number | null;
+  messageEn: string; messagePa: string | null;
+};
+
 export type EditionTask = {
   code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
   instructionsPa: string | null; requiresPhoto: boolean; offsetDay: number; windowDays: number;
@@ -87,6 +99,8 @@ export type EditionTask = {
   bySowing?: SowingDay[];
   /** Whether the task's day moves when the crop is ahead or behind; absent from an older server. */
   followsCrop?: boolean;
+  /** Absent from an older server. */
+  weatherRule?: EditionWeatherRule | null;
 };
 
 /** Sowing window as month-day, e.g. "10-25". */

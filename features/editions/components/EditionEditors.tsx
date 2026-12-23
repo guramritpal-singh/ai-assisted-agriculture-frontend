@@ -2,10 +2,10 @@
 
 import { type ReactNode, useState } from 'react';
 import { ApiError } from '@/common/api/client';
-import type { EditionDetail, EditionStage, EditionTask, EditionVariety } from '@/features/admin/model/types';
+import type { EditionDetail, EditionStage, EditionTask, EditionVariety, EditionWeatherRule } from '@/features/admin/model/types';
 import {
   addStage, addTask, addVariety, changeStage, changeTask, changeVariety, deleteStage, deleteTask, deleteVariety,
-  setSowingWindow,
+  deleteTaskWeather, saveTaskWeather, setSowingWindow,
 } from '@/features/admin/api/adminApi';
 
 /** The forms that edit a hand-made draft. Each save returns the whole edition, which `onSaved` shows; a failure is shown beside the form. */
@@ -112,7 +112,84 @@ export function AddStageForm({ id, onSaved }: { id: number; onSaved: Saved }) {
   );
 }
 
-export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; task: EditionTask; stages: EditionStage[]; onSaved: Saved }) {
+const WEATHER_BOUNDS = [
+  ['maxTempAtLeast', 'Max temperature at least (°C)'], ['maxTempAtMost', 'Max temperature at most (°C)'],
+  ['minTempAtLeast', 'Min temperature at least (°C)'], ['minTempAtMost', 'Min temperature at most (°C)'],
+  ['humidityAtLeast', 'Humidity at least (%)'], ['rainMmAtLeast', 'Rain at least (mm)'],
+  ['rainChanceAtLeast', 'Chance of rain at least (%)'],
+] as const;
+type Bound = (typeof WEATHER_BOUNDS)[number][0];
+
+const text = (n: number | null | undefined) => (n == null ? '' : String(n));
+const orNull = (s: string) => (s.trim() === '' ? null : Number(s));
+
+/** A task's weather rule, saved by its own request and not with the task. */
+function WeatherRuleForm({ id, task: t, onSaved }: { id: number; task: EditionTask; onSaved: Saved }) {
+  const r = t.weatherRule;
+  const [effect, setEffect] = useState<EditionWeatherRule['effect']>(r?.effect ?? 'do_now');
+  const [daysInRow, setDaysInRow] = useState(String(r?.daysInRow ?? 1));
+  const [withinDays, setWithinDays] = useState(String(r?.withinDays ?? 3));
+  const [bounds, setBounds] = useState(() => Object.fromEntries(WEATHER_BOUNDS.map(([k]) => [k, text(r?.[k])])) as Record<Bound, string>);
+  const [fromDay, setFromDay] = useState(text(r?.fromDay));
+  const [toDay, setToDay] = useState(text(r?.toDay));
+  const [messageEn, setMessageEn] = useState(r?.messageEn ?? '');
+  const [messagePa, setMessagePa] = useState(r?.messagePa ?? '');
+  const { busy, error, setError, run } = useAction(onSaved);
+  const save = () => {
+    if (!messageEn.trim()) return setError('Write the message to the farmer in English.');
+    if (WEATHER_BOUNDS.every(([k]) => bounds[k].trim() === '')) return setError('Set at least one temperature, humidity or rain figure.');
+    if ((fromDay.trim() === '') !== (toDay.trim() === '')) return setError('Give both watch days, or neither.');
+    run(() => saveTaskWeather(id, t.code, {
+      effect, daysInRow: orNull(daysInRow) ?? 1, withinDays: orNull(withinDays) ?? 3,
+      ...(Object.fromEntries(WEATHER_BOUNDS.map(([k]) => [k, orNull(bounds[k])])) as Record<Bound, number | null>),
+      fromDay: orNull(fromDay), toDay: orNull(toDay), messageEn: messageEn.trim(), messagePa: messagePa.trim() || null,
+    }));
+  };
+  const remove = () => {
+    if (!window.confirm(`Remove the weather rule of "${t.titleEn}"? This cannot be undone.`)) return;
+    run(() => deleteTaskWeather(id, t.code));
+  };
+  return (
+    <div className="stack">
+      <hr />
+      <strong>Weather rule</strong>
+      <small className="muted">When the forecast for the farmer&apos;s district meets every figure set here, the task shows this message. Enter PAU&apos;s figures; nothing is filled in by default.</small>
+      <div className="edition-form">
+        <Field label="Effect">
+          <select value={effect} onChange={(e) => setEffect(e.target.value as EditionWeatherRule['effect'])}>
+            <option value="do_now">Do the task now</option>
+            <option value="wait">Wait</option>
+          </select>
+        </Field>
+        <Field label="Days in a row"><input type="number" min={1} max={7} value={daysInRow} onChange={(e) => setDaysInRow(e.target.value)} /></Field>
+        <Field label="Look ahead, days"><input type="number" min={1} max={7} value={withinDays} onChange={(e) => setWithinDays(e.target.value)} /></Field>
+      </div>
+      <div className="edition-form">
+        {WEATHER_BOUNDS.map(([k, label]) => (
+          <Field key={k} label={label}><input type="number" step="any" value={bounds[k]} onChange={(e) => setBounds({ ...bounds, [k]: e.target.value })} /></Field>
+        ))}
+      </div>
+      <div className="edition-form">
+        <Field label="Watch from day"><input type="number" value={fromDay} onChange={(e) => setFromDay(e.target.value)} /></Field>
+        <Field label="Watch to day"><input type="number" value={toDay} onChange={(e) => setToDay(e.target.value)} /></Field>
+      </div>
+      <small className="muted">Days after sowing. Leave empty to watch from just before the task&apos;s window until it ends.</small>
+      <div className="edition-form">
+        <Field label="Message to the farmer (English)"><textarea rows={3} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} maxLength={1000} required /></Field>
+        <Field label="Message to the farmer (Punjabi)"><textarea rows={3} value={messagePa} onChange={(e) => setMessagePa(e.target.value)} maxLength={1000} /></Field>
+      </div>
+      <Err error={error} />
+      <div className="row">
+        <button type="button" className="btn btn-small" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save weather rule'}</button>
+        {r && <button type="button" className="btn ghost btn-small" disabled={busy} onClick={remove}>Remove weather rule</button>}
+      </div>
+    </div>
+  );
+}
+
+export function TaskEditForm({ id, task: t, stages, onSaved, onWeatherSaved }: {
+  id: number; task: EditionTask; stages: EditionStage[]; onSaved: Saved; onWeatherSaved: Saved;
+}) {
   const [kind, setKind] = useState(t.kind);
   const [stageCode, setStageCode] = useState(t.stageCode);
   const [titleEn, setTitleEn] = useState(t.titleEn);
@@ -158,6 +235,8 @@ export function TaskEditForm({ id, task: t, stages, onSaved }: { id: number; tas
         <button type="button" className="btn btn-small" disabled={busy || !titleEn.trim()} onClick={save}>{busy ? 'Saving…' : 'Save task'}</button>
         <button type="button" className="btn ghost btn-small" disabled={busy} onClick={remove}>Delete task</button>
       </div>
+      {/* Keyed on the rule, so that the boxes show what the server kept. */}
+      <WeatherRuleForm key={JSON.stringify(t.weatherRule ?? null)} id={id} task={t} onSaved={onWeatherSaved} />
     </div>
   );
 }
