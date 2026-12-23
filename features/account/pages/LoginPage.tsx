@@ -9,8 +9,11 @@ import { login } from '../api/accountApi';
 import { useAccount } from '../components/AccountProvider';
 import { HOME } from '../model/types';
 
-/** Only a path on this site: "/today" yes, "//evil.example" and "https://…" no. */
-const sameSite = (next: string | null) => (next && /^\/(?![/\\])/.test(next) && !next.startsWith('/login') ? next : null);
+/**
+ * Only a path on this site: "/today" yes, "//evil.example" and "https://…" no. A bare "/" is someone opening the app
+ * rather than a page of it, so they go to their role's home page.
+ */
+const sameSite = (next: string | null) => (next && next !== '/' && /^\/(?![/\\])/.test(next) && !next.startsWith('/login') ? next : null);
 
 export default function LoginPage() {
   return <Suspense><LoginForm /></Suspense>;

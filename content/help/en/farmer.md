@@ -1,13 +1,13 @@
 # Farmer guide
 
-Khet Saathi plans your crop's season from the day you sow, and tells you what to do and when. These pages show how to use it, step by step.
+Crop Guide plans your crop's season from the day you sow, and tells you what to do and when. These pages show how to use it, step by step.
 
 ## Getting started {#getting-started}
 
 ### Sign in {#sign-in}
 
-1. Open Khet Saathi and enter the **username** and **password** you were given.
-2. Press **Sign in**. The app opens your crop guide.
+1. Open Crop Guide and enter the **username** and **password** you were given.
+2. Press **Sign in**. The app opens **Today**, with what to do now.
 3. Forgot your password? Ask the person who set up your account to give you a new one.
 
 ### Read the app in Punjabi or English {#language}
@@ -37,7 +37,20 @@ Khet Saathi plans your crop's season from the day you sow, and tells you what to
 
 - Open **Fields** and press a field. **Crops on this field** lists every crop recorded there, growing and harvested.
 
+### Delete a crop {#delete-crop}
+
+1. Open **Fields** and press the field.
+2. Under **Crops on this field**, press **Delete** beside the crop, then confirm.
+3. The crop, with its tasks, records and photos, no longer shows in the app.
+
 ## Your crop {#crop}
+
+### See all your crops {#crops-list}
+
+1. Press your name at the top, then **Crops**. Every crop on all your fields is listed, growing ones first.
+2. Press **Open** to see the crop and its tasks.
+3. To correct a growing crop, press **Edit**. You can change the sowing date, variety, sowing method, seed rate, previous crop and residue handling. Press **Save**.
+4. Press **Delete**, then confirm, to remove a crop with its tasks, records and photos from the app.
 
 ### Start a crop {#start-crop}
 
@@ -48,19 +61,25 @@ Khet Saathi plans your crop's season from the day you sow, and tells you what to
 5. Fill in the sowing method, seed rate, previous crop and residue handling if you know them. They help experts advise you.
 6. Press **Save**. The app plans all the season's tasks.
 
+> Sown later than the usual time? The app says so. It still starts the crop, and on the crop's page you can press **Ask an expert** during the first 30 days.
+
 > Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
 
-### Correct the sowing date {#correct-sowing}
+### Change a crop's details {#correct-sowing}
 
-1. Open the crop (from **Today**, press **Open crop**) and press **Correct the sowing date**.
-2. Enter the right date and press **Save**.
-3. Tasks still to do move with the new date. Tasks you already marked keep their dates.
+1. Open the crop (from **Today**, press **Open crop**) and press **Edit crop**.
+2. Change what is wrong: the sowing date, variety, sowing method, seed rate, previous crop or residue handling. Press **Save**. A harvested crop can no longer be changed.
+3. A new variety changes the expected harvest date. The crop itself cannot be changed: if it is the wrong crop, delete it and start again.
+4. When the sowing date changes, tasks still to do move with the new date. Tasks you already marked keep their dates.
+5. If you had moved the dates to match your crop, correcting the sowing date puts the tasks back on PAU's days.
 
 ### Tell the app your crop's stage {#report-stage}
 
 1. Open **Crop guide** and move to the stage your crop has reached.
 2. Press **My crop has reached this stage**.
 3. Your crop now shows at that stage, from today.
+4. If your crop is well behind or ahead of the dates, the app asks whether to move the tasks still to do. Press **Move the dates** or **Not now**. Tasks fixed by the sowing date, such as weed spraying and wheat watering, stay where they are.
+5. To undo the move, press **Go back to PAU's dates**.
 
 ### Close the crop at harvest {#harvest}
 
@@ -79,6 +98,27 @@ Open **Today**. For each crop you see:
 - **Coming up**: the next tasks starting in the next two weeks.
 
 Nothing listed? Then nothing is due right now.
+
+### Notifications (the bell) {#notifications-bell}
+
+The **bell** at the top of the screen tells you what is new. The red number is how many you have not read.
+
+- **Expert alerts** for your district and crop.
+- **Work starting today**: sent at 6 in the morning.
+- **An answer** to a record you sent.
+
+1. Press the bell to see the latest ones. Press one to mark it read and open the page it is about.
+2. Press **Mark all read** to clear the number, or **See all** for the whole list.
+3. While the app is open, a new one also shows for a few seconds at the bottom of the screen.
+
+**Get them when the app is closed**
+
+1. Open **See all** under the bell and press **Turn on** next to **Notifications on this device**. Then press **Allow** when your browser asks.
+2. On iPhone or iPad, first tap **Share**, then **Add to Home Screen**. Open the app from there and then turn it on.
+3. Turn it on separately on each phone or computer you use. **Turn off** stops them on that one.
+4. **Sign out** also stops them on that device, so the next person using it does not get yours. Turn it on again after you sign in.
+
+> If you have blocked notifications, allow them for this site in your browser's site settings. They are not sent as SMS.
 
 ### See the weather {#weather}
 
@@ -110,27 +150,50 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 > The rain figure is an estimate for the whole district, so your field can be different.
 
+**Irrigation advice** at the top of the card says whether it is time to irrigate, the dates, what the rain changed, the PAU page and the confidence. **Today** shows one line when there is something to do or to wait for.
+
+- *Not sure enough to advise yet*: if the card asks you to, answer **Did it rain here?**, or give the day you irrigated. The advice is worked out again.
+
 ### Record what you see in the field {#record}
 
-1. Open the crop and scroll to **Record what you see**.
+1. Open the crop and press **Record what you see** on a task. Or press **Ask an expert** on a task elsewhere in the app: the same form opens there, with the task already chosen.
 2. Choose the task it is about, or **General**.
 3. Add a **Photo**, a **Note**, or both. Write what you see, e.g. *yellow stripes on lower leaves*. Some tasks show **How to take the photo**.
-4. Tick **Ask an expert to look at this** if you want advice.
-5. Press **Send**. It shows under **Records**, *Waiting for an expert* until an expert answers.
+4. Press **Send**. Everything you send goes to the expert desk. It shows on the crop's page under **Your questions and answers**, marked *Waiting for an expert* until it is answered.
 
 ### Use the expert's answer {#expert-answer}
 
-1. When an expert answers, your record shows what it is, the advice, and any product and dose.
+1. When an expert answers, open the crop's page and look under **Your questions and answers**. It shows who answered and when, what it is, the advice, and any product and dose.
 2. Later the app asks **Did you follow this advice?** and **Did it help?** Answer honestly: it tells experts which advice works for other farmers.
+
+### Answers from the AI Expert {#ai-answer}
+
+Some questions are answered by the **AI Expert**, a computer program, without a person reading the answer first. Such an answer is marked **AI Expert**.
+
+1. Read it, and check any product and dose against the label.
+2. After you follow the advice, answer **Did you follow this advice?** and **Did it help?** If it did not help, answer **Yes** and then **No**. You then see *Your question is now with an expert*, and a person looks at it.
+3. If the question is still waiting and you see a **Note from the AI Expert**, it needs more information. Send a new photo or note with what it asks for.
+
+> If an answer looks wrong, do not follow it. Send a new note saying what looks wrong.
 
 ## Advice {#advice}
 
-### Ask Khet Saathi {#chat}
+### The confidence number {#confidence}
+
+**Confidence 9/10** says how well PAU's booklets support the advice. It is not the chance that the advice is right. You see advice with a confidence of 6 or more.
+
+- *This advice is being checked*: it has no number yet. Look again later.
+- **Ask an expert** in place of the advice: we are not sure enough of it to show it. Press it to send a photo or a note to an expert.
+- A crop task itself, with its title and dates, always shows. Only its advice can be held back.
+- Sometimes advice has no number at all.
+
+### Ask Crop Guide {#chat}
 
 1. Press **Ask** at the bottom of the screen.
 2. Type a question about your crop, e.g. *Which herbicide for gulli danda in wheat?*
 3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**.
-4. Press **Earlier chats** to read old answers, or **New chat** to start again.
+4. Where answers are checked before you see them, you first see *Checking the answer against PAU…*, and then the whole answer with its confidence. *Not sure enough, please ask an expert* means the answer is held back. *This answer could not be checked* means you should ask again.
+5. Press **Earlier chats** to read old answers, or **New chat** to start again.
 
 > Answers are written by AI from the PAU booklets. Check doses on the product label, and record a photo for an expert when unsure. There is a limit on questions per day.
 
@@ -138,6 +201,7 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 - **Crop guide** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
 - The days come from the PAU Package of Practices edition named under the guide.
+- To see every stage, task and variety on one page, press **See the full crop cycle** at the bottom of any page. Its dates and weeks follow your sowing date; choose another day to see the dates for that day.
 
 ### Share a tip with other farmers {#share-tip}
 

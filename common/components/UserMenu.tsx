@@ -7,7 +7,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { initials } from '@/features/farmer/model/initials';
 
-/** The signed-in person's name in the header, opening a menu by role (a farmer's profile and fields; an admin's link back to the app, users and admin pages; an expert's farmers list and products; the irrigation rule for both; and Help) and Sign out. */
+/** The signed-in person's name in the header, opening a menu by role (a farmer's profile, fields and crops; an admin's link back to the app, users and admin pages; an expert's farmers list and products; the irrigation rule and advice check for both; and Help) and Sign out. */
 export function UserMenu({ name }: { name?: string | null }) {
   const { t } = useI18n();
   const { account, signOut } = useAccount();
@@ -27,10 +27,10 @@ export function UserMenu({ name }: { name?: string | null }) {
   }, [open]);
 
   const items = account?.role === 'farmer'
-    ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/help', label: t('navHelp') }]
+    ? [{ href: '/profile', label: t('navProfile') }, { href: '/fields', label: t('navFields') }, { href: '/crops', label: t('cropsTitle') }, { href: '/help', label: t('navHelp') }]
     : account?.role === 'admin'
-      ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/help', label: t('navHelp') }]
-      : [{ href: '/farmers', label: t('navFarmers') }, { href: '/products', label: t('navProducts') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/help', label: t('navHelp') }];
+      ? [{ href: '/', label: t('navOpenApp') }, { href: '/admin/users', label: t('navUsers') }, { href: '/admin', label: t('navAdmin') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/advice', label: t('navAdviceCheck') }, { href: '/help', label: t('navHelp') }]
+      : [{ href: '/farmers', label: t('navFarmers') }, { href: '/products', label: t('navProducts') }, { href: '/irrigation-rule', label: t('navIrrigationRule') }, { href: '/advice', label: t('navAdviceCheck') }, { href: '/help', label: t('navHelp') }];
   const active = (href: string) => href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
   const here = items.some((i) => active(i.href));
   return (

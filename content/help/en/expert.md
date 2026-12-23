@@ -1,12 +1,12 @@
 # Expert guide
 
-Experts read what the PAU booklets say, ask questions of them, update each crop's stages and tasks, answer farmers' photos, check farmers' tips and publish alerts. These pages show how, step by step.
+Experts read what the PAU booklets say, ask questions of them, update each crop's stages and tasks, answer farmers' photos, and check farmers' tips. These pages show how, step by step.
 
 ## Getting started {#expert-start}
 
 ### Sign in as an expert {#expert-sign-in}
 
-1. Open Khet Saathi and enter the **Username** and **Password** you were given.
+1. Open Crop Guide and enter the **Username** and **Password** you were given.
 2. Press **Sign in**. The app opens the **Knowledge base**. If you were on your way to another page, it opens that page.
 3. If the two do not match, you see "Wrong username or password."
 
@@ -28,6 +28,7 @@ Press your name at the top right to open your profile menu:
 - **Farmers**: the farmers and the stages of their crops.
 - **Products**: not ready yet.
 - **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
+- **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 - **Help**: these guides.
 - **Sign out**.
 
@@ -161,6 +162,10 @@ A task's **Page** is the booklet page its days came from, e.g. *p. 14*. A dash m
 
 If you change a task's days, change its page too if it is wrong.
 
+### Sowing window of the crop {#expert-crop-sowing-window}
+
+**Sowing window**, above the stages, is when the crop is usually sown according to PAU. A farmer who sows later is told that the crop is late. In a draft, choose a month and a day for both ends (or for neither) and press **Save**. A variety with its own sowing window uses that instead.
+
 ### Varieties {#admin-varieties}
 
 **Varieties** lists the version's varieties with **Days to maturity** and **Sowing window**. In a draft you can change them.
@@ -199,7 +204,8 @@ Messages you may see:
 - **Title (English)**: the task's name farmers see. Needed.
 - **Title (Punjabi)**: optional; without it the English is shown.
 - **Instructions (English)** and **Instructions (Punjabi)**: what to do. The farmer reads it under **Advice**. Optional, up to 4000 characters each. Write plain text: marks such as ** show as typed. Empty the box to remove the text.
-- **Requires a photo**: tick it to give the farmer an **Add photo** button on the task.
+- **Requires a photo**: tick it to give the farmer an **Ask Expert** button on the task.
+- **Moves with the crop's stage**: when a farmer's crop is behind or ahead and they move the dates, ticked tasks move too. Untick it for sprays, weed control and work fixed by date. In **Add task** it starts unticked for the kinds weed and spray.
 
 When you change the English, change the Punjabi too.
 
@@ -280,23 +286,49 @@ Nothing reaches farmers until a draft is published.
 **Pending queries** in the menu opens the **Expert desk** on its first tab.
 
 - **Waiting** shows the photos and notes farmers sent, oldest first, for you to answer.
+- **Replied** shows the answers already sent, newest first.
 - **Tips** shows tips farmers shared, for you to check before other farmers see them.
-- **Alerts** lets you publish a warning for a district and crop.
-- **Varieties & products** is the list of varieties and products you can choose from.
 - Press the **?** under the tabs to read about the tab that is open.
+
+### Who sends the answers {#expert-reply-mode}
+
+The top of **Waiting** says whether a person sends every answer or the AI Expert sends those that pass every check. Only an admin can change this, under **Configuration**.
+
+### Questions that come back {#expert-returned}
+
+A farmer can say that an answer from the AI Expert did not help. The question then returns to **Waiting**, marked **Farmer said the AI answer did not help**, for a person to answer.
+
+1. Open it. Above the form are the answer the AI Expert sent and the farmer's comment, if they wrote one.
+2. The boxes start empty. To start from the previous answer, press **Use previous answer**, then change what is wrong.
+3. Check every box, including **Product**, and press **Send answer**.
 
 ### Answer a waiting photo {#expert-queue}
 
-1. Press **Pending queries**; it opens on **Waiting**. Each card shows the photo, the field, district, crop, days after sowing, the date, the task if there is one, and the farmer's note.
-2. Under **What it is**, write what the problem is. Pick from the suggestions or type your own.
+1. Press **Pending queries**; it opens on **Waiting**. A count shows how many queries are waiting, oldest first. Each row shows a small photo, the field, district, crop, days after sowing, the date, the task if there is one, and the start of the farmer's note. Press **Answer** (or the row) to open a query with the full photo and note; **Close** shuts it, and anything you typed is lost. One query is open at a time.
+2. If there is an AI draft, check it first: see **The AI draft** below. Under **What it is**, write what the problem is. Pick from the suggestions or type your own.
 3. Add a **Comment for the farmer** and the **Advice** if you want to.
 4. To recommend a product, choose it under **Product**, and write how to use it in **Advice**.
 5. Add the **Source (e.g. PAU Package of Practices, page)** if you can.
-6. Press **Send answer**. The card leaves the queue.
+6. Press **Send answer**. The query leaves the list.
 
 > To check what the PAU booklets say before you answer, use **Knowledge base**.
 
-> Once answered, a card cannot be answered again. If another expert answered it first, you see "Another expert has already answered this one".
+> Once answered, a query cannot be answered again. If another expert answered it first, you see "Another expert has already answered this one".
+
+### The AI draft {#expert-ai-draft}
+
+An AI prepares a draft answer for each farmer's query. It can be wrong. When you send an answer you are responsible for it: check every box before you press **Send answer**. For answers the AI Expert sends by itself, see **Who sends the answers**. The **score** out of 10 says how well the draft's claims are backed by PAU booklets and trusted sources; 6 or more is the bar. It is not the chance that the answer is right.
+
+- Each **Waiting** row says where the AI is: **AI working** (with the step it is on), **AI draft ready** (with the score), **AI needs more from the farmer** or **AI could not draft**.
+- When a draft is ready as you open a query, the boxes are already filled from it. Change anything you want. If it warns why to look closely, check that first.
+- If the draft is ready or changes while the query is open, nothing you typed is touched. Press **Use AI draft** to put it in the boxes; this replaces what is in them.
+- If the AI's product is not PAU-approved, it is not selected under **Product**. Check what the advice text says about it.
+- You can answer by hand at any time, without waiting for the AI. If it could not draft, or needs more from the farmer, it says why; press **Try again** to have it start over.
+- **How the AI got here** shows its steps, including the research, weather check, critique, fact check and safety check, and the sources it used. Press a step to read more. It stays with the answer under **Replied**. The AI writes these notes in English.
+
+### Look at the answers sent {#expert-replied}
+
+The **Replied** tab lists the answers already sent, newest first. Each row shows a small photo, the field and date, what you said it is, who answered and when, and **Farmer feedback** if the farmer has given any. **Sent by the AI Expert** marks an answer no person checked before it went; **AI draft used by a person** marks an answer a person sent where there was an AI draft. Press **View** (or the row) to open it with the full note, the answer and its advice, and what the farmer said about each piece of advice. You can read these answers, not change them.
 
 ### What the farmer sees next {#expert-farmer-sees}
 
@@ -322,6 +354,8 @@ Nothing reaches farmers until a draft is published.
 
 ## Alerts {#expert-alerts}
 
+> The **Alerts** tab is hidden on the Expert desk for now.
+
 ### Publish an alert {#expert-alert-write}
 
 1. Open **Alerts**. Under **New alert**, write a **Title** and, if needed, a **Message**.
@@ -333,6 +367,8 @@ Nothing reaches farmers until a draft is published.
 > A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date. A published alert cannot be changed or removed on this page, so check it before you press **Publish**.
 
 ## Varieties & products {#expert-catalog}
+
+> The **Varieties & products** tab is hidden on the Expert desk for now.
 
 ### What this tab holds {#expert-catalog-about}
 
@@ -371,7 +407,7 @@ Nothing reaches farmers until a draft is published.
 
 ### The irrigation rule page {#expert-irrigation-rule}
 
-A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. **Farmers do not see its results yet**: this page is for experts to check them.
+A fixed rule joins PAU's wheat irrigation table with the sowing date, soil, previous crop, recorded irrigations and rain. Farmers see its result when its confidence is 6 or more.
 
 1. Press your name at the top right, then **Irrigation rule**. It is also linked from **Update crop cycle**.
 2. **Settings** holds the numbers PAU does not give. Each has a line saying what it does. **Not decided yet** shows what happens until you decide.
@@ -388,13 +424,37 @@ The results:
 - **Finished**: no more irrigation, because the next one would fall after the last date for it.
 - **Not known**: the rule cannot say; the card gives the reason, such as no soil type or rain figures missing.
 
+Each card also shows the confidence out of 10 and what lowered it. It starts at 8, and loses points when the irrigation date is only the day a task was ticked, rain is not confirmed, there is no forecast, or the result rests on a number nobody has decided. A crop that is **Not known** has no number.
+
+## Advice check {#expert-advice-section}
+
+### The Advice check page {#expert-advice-check}
+
+Advice reaches farmers without an expert approving it first. Each piece has a confidence from 0 to 10 for how well PAU's booklets support it, and farmers see 6 or more. On this page you can see why, and hide what is wrong.
+
+1. Press your name at the top right, then **Advice check**.
+2. The line at the top says whether scoring is on and how many are waiting. While some are waiting, the page refreshes by itself.
+3. Narrow the list by state or by crop. The lowest confidence comes first.
+4. Each card shows the English and Punjabi text. Press **What was checked** to see every claim, whether PAU supports it, the words relied on, and the booklet and page.
+5. Press **Check again** after you upload or correct a booklet.
+6. To hold something back, press **Hide from farmers**, write why, and confirm. It stays hidden, even if the text changes, until you press **Stop hiding**.
+
+The states:
+
+- **Shown**: farmers see it.
+- **Not sure**: under 6. Farmers are told to ask an expert.
+- **Checking**: not checked yet, or the check could not run.
+- **Hidden**: an expert hid it.
+
+> The number is not the chance that the advice is right, and the check can miss a mistake. Read what farmers are being shown, and hide what is wrong.
+
 ## Products {#expert-products-section}
 
 ### The Products page {#expert-products}
 
 **Products** is meant for the seeds, fertilisers and sprays you offer to farmers. It is not ready yet: the page says "Coming soon", and the **Add product** button is switched off. Nothing you do there is saved.
 
-> Do not confuse it with the **Products** list on the Expert desk, in **Varieties & products**. That list holds the medicines and fertilisers you can recommend in an answer, and it works now.
+> Do not confuse it with the **Products** list on the Expert desk, in **Varieties & products** (that tab is hidden for now). That list holds the medicines and fertilisers you can recommend in an answer.
 
 ## Signing out {#expert-account}
 

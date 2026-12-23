@@ -10,8 +10,9 @@ import { addIrrigation, removeIrrigation } from '../api/irrigationApi';
 import type { Irrigation } from '../model/types';
 import { RainQuestion } from './RainQuestion';
 import { useWater } from './useWater';
+import { WaterAdviceBlock } from './WaterAdviceBlock';
 
-/** A wheat crop's irrigations and the district's recent rain. Facts and the farmer's answers only: no advice. */
+/** A wheat crop's irrigation advice, then the facts behind it: its irrigations and the district's recent rain. */
 export function WaterCard({ cycleId, sowingDate, changed, taskName, onIrrigationsChanged, readOnly = false }: {
   cycleId: string; sowingDate: string; changed: string;
   /** The title of the task with a template code. */
@@ -53,6 +54,10 @@ export function WaterCard({ cycleId, sowingDate, changed, taskName, onIrrigation
       <ErrorBox error={water.error} retry={water.reload} />
       {!water.data ? (!water.error && <Loading />) : (
         <>
+          {/* A harvested crop is past advice. */}
+          {!readOnly && water.data.advice && (
+            <WaterAdviceBlock advice={water.data.advice} since={water.data.irrigations[0]?.irrigatedOn ?? sowingDate} />
+          )}
           <h3 className="eyebrow">{t('irrigationsTitle')}</h3>
           {water.data.irrigations.length === 0 && <p className="muted">{t('noIrrigations')}</p>}
           {water.data.irrigations.length > 0 && (

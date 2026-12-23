@@ -5,23 +5,23 @@ import Link from 'next/link';
 import { useI18n } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { ReviewQueue } from '@/features/record/components/ReviewQueue';
-import { AlertDesk } from '../components/AlertDesk';
-import { Catalog } from '../components/Catalog';
+import { RepliedList } from '@/features/record/components/RepliedList';
 import { TipsReview } from '../components/TipsReview';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
-type Tab = 'queue' | 'tips' | 'alerts' | 'catalog';
+// The Alerts (AlertDesk) and Varieties & products (Catalog) tabs are hidden for now; their components and help stay.
+type Tab = 'queue' | 'replied' | 'tips';
 
 /** The help topic for each tab. */
 const TAB_HELP: Record<Tab, string> = {
-  queue: 'expert-queue', tips: 'expert-tips-review', alerts: 'expert-alert-write', catalog: 'expert-catalog-about',
+  queue: 'expert-queue', replied: 'expert-replied', tips: 'expert-tips-review',
 };
 
 export default function ExpertPage() {
   const { t } = useI18n();
   const { account } = useAccount();
   const [tab, setTab] = useState<Tab>('queue');
-  const tabs: [Tab, string][] = [['queue', t('tabQueue')], ['tips', t('tabTips')], ['alerts', t('tabAlerts')], ['catalog', t('tabCatalog')]];
+  const tabs: [Tab, string][] = [['queue', t('tabQueue')], ['replied', t('tabReplied')], ['tips', t('tabTips')]];
   if (account?.role === 'farmer') {
     return (
       <div className="stack">
@@ -41,9 +41,8 @@ export default function ExpertPage() {
       </div>
       <HelpTip id={TAB_HELP[tab]} />
       {tab === 'queue' && <ReviewQueue />}
+      {tab === 'replied' && <RepliedList />}
       {tab === 'tips' && <TipsReview />}
-      {tab === 'alerts' && <AlertDesk />}
-      {tab === 'catalog' && <Catalog />}
     </div>
   );
 }

@@ -5,7 +5,10 @@ import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { AdviceHeld } from '@/features/advice/components/AdviceHeld';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
+import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
 import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
@@ -105,10 +108,13 @@ export default function GuidePage() {
             </div>
           </div>
 
+          {mine && calendar.data && <ShiftOffer calendar={calendar.data} onChange={calendar.setData} />}
+
           {myTasks ? (
             <ul className="tasks">
               {myTasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                          tasks={calendar.data!.tasks} />
               ))}
             </ul>
           ) : (
@@ -126,7 +132,16 @@ export default function GuidePage() {
                       ))}
                     </ul>
                   )}
-                  {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
+                  {/* Not shown to farmers: they get no text, experts and admins get it with a note. */}
+                  {task.adviceState && task.adviceState !== 'shown' && (task.instructionsMd
+                    ? <p><span className="chip chip-warning">{t('farmersNotSee')}</span></p>
+                    : <div><p><strong className="advice-label">{t('advice')}</strong></p><AdviceHeld state={task.adviceState} /></div>)}
+                  {task.instructionsMd && (typeof task.confidence === 'number' ? (
+                    <div>
+                      <p className="row"><strong className="advice-label">{t('advice')}</strong> <ConfidenceTag n={task.confidence} /></p>
+                      <p>{pick(task.instructionsMd, task.instructionsPa)}</p>
+                    </div>
+                  ) : <p>{pick(task.instructionsMd, task.instructionsPa)}</p>)}
                   {task.sourceRef && <p className="source">{t('source')}: {pick(task.sourceRef, task.sourceRefPa)}</p>}
                 </li>
               ))}
@@ -137,7 +152,8 @@ export default function GuidePage() {
               <h3 className="eyebrow">{t('comingUp')}</h3>
               <ul className="tasks">
                 {nextUp.map((task) => (
-                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData} />
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} onChange={calendar.setData}
+                            tasks={calendar.data!.tasks} />
                 ))}
               </ul>
             </div>

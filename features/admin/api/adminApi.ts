@@ -34,13 +34,15 @@ export type StageChange = { startDay: number; endDay: number; nameEn?: string; n
 export type NewStage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
 export type TaskChange = {
   offsetDay: number; windowDays: number; sourcePage?: string; kind?: string; stageCode?: string; titleEn?: string;
-  titlePa?: string; instructionsMd?: string; instructionsPa?: string; requiresPhoto?: boolean;
+  titlePa?: string; instructionsMd?: string; instructionsPa?: string; requiresPhoto?: boolean; followsCrop?: boolean;
 };
 export type NewTask = {
   code: string; stageCode: string; kind: string; titleEn: string; titlePa: string | null; instructionsMd: string | null;
-  instructionsPa: string | null; offsetDay: number; windowDays: number; requiresPhoto: boolean;
+  instructionsPa: string | null; offsetDay: number; windowDays: number; requiresPhoto: boolean; followsCrop?: boolean;
 };
 export type VarietyBody = { name: string; durationDays: number | null; sowingFrom: string | null; sowingTo: string | null };
+export const setSowingWindow = (id: number, body: { sowingFrom: string | null; sowingTo: string | null }) =>
+  admin<EditionDetail>(`/editions/${id}/sowing-window`, json('PUT', body));
 export const changeStage = (id: number, code: string, body: StageChange) =>
   admin<EditionDetail>(`/editions/${id}/stages/${code}`, json('PUT', body));
 export const addStage = (id: number, body: NewStage) => admin<EditionDetail>(`/editions/${id}/stages`, json('POST', body));

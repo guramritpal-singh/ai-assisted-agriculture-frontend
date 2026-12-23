@@ -1,7 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
+import { AskExpertLink } from '@/features/advice/components/AskExpertLink';
+import { ConfidenceTag } from '@/features/advice/components/ConfidenceTag';
 import type { chatApi } from '../api/chatApi';
 import type { ChatConversation, ChatMessage } from '../model/types';
 import { AnswerText } from './AnswerText';
@@ -90,12 +92,12 @@ export function ChatWidget() {
                     <p className="muted">{t('chatExamples')}</p>
                   </div>
                 )}
-                {messages.map((m) => <Bubble key={m.id} message={m} />)}
+                {messages.map((m) => <Bubble key={m.id} message={m} onLeave={() => setOpen(false)} />)}
                 {pending && (
                   <div className="chat-msg chat-answer">
                     {pending.text
                       ? <AnswerText text={pending.text} />
-                      : <p className="chat-status"><span className="chat-dots" aria-hidden />{t(pending.stage === 'searching' ? 'chatSearching' : 'chatWriting')}</p>}
+                      : <p className="chat-status"><span className="chat-dots" aria-hidden />{t(STAGES[pending.stage])}</p>}
                   </div>
                 )}
                 {error && <p className="chat-error" role="alert">{error}</p>}
@@ -116,17 +118,31 @@ export function ChatWidget() {
   );
 }
 
-function Bubble({ message }: { message: ChatMessage }) {
+const STAGES = { searching: 'chatSearching', writing: 'chatWriting', checking: 'chatChecking' } as const;
+
+/** onLeave closes the panel when a link in an answer goes to a page, which the panel would cover on a phone. */
+function Bubble({ message, onLeave }: { message: ChatMessage; onLeave: () => void }) {
   const { t } = useI18n();
+  // Caught on the way down: the "?" box keeps its own clicks from reaching the answer.
+  const leaving = (e: MouseEvent) => { if ((e.target as HTMLElement).closest('a')) onLeave(); };
   // Anything that is not an answer is the person's own question.
   if (message.role !== 'assistant') return <div className="chat-msg chat-question">{message.content}</div>;
   if (message.status === 'failed') {
     return <div className="chat-msg chat-answer chat-failed">{t(message.content === 'unavailable' ? 'chatUnavailable' : 'chatFailed')}</div>;
   }
+  if (message.withheld) {
+    return (
+      <div className="chat-msg chat-answer chat-withheld" onClickCapture={leaving}>
+        <p>{t(message.withheld === 'low' ? 'chatWithheldLow' : 'chatUnchecked')}</p>
+        {message.withheld === 'low' && <p><AskExpertLink /></p>}
+      </div>
+    );
+  }
   return (
-    <div className="chat-msg chat-answer">
+    <div className="chat-msg chat-answer" onClickCapture={leaving}>
       <AnswerText text={message.content} />
       <Sources sources={message.sources} />
+      {typeof message.confidence === 'number' && <p><ConfidenceTag n={message.confidence} /></p>}
     </div>
   );
 }

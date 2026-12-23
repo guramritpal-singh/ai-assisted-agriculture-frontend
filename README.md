@@ -1,6 +1,6 @@
 # ai-assist-agriculture-frontend
 
-Next.js web app for the crop calendar ("Khet Saathi"). It talks only to itself: `/api/*` is passed on to the
+Next.js web app for the crop calendar ("Crop Guide"). It talks only to itself: `/api/*` is passed on to the
 Spring Boot backend in `../ai-assit-agriculture-backend`, so the backend needs no CORS setup.
 
 ## Run

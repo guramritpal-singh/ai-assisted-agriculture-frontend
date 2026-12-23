@@ -1,3 +1,5 @@
+import type { AdviceState } from '@/features/advice/model/types';
+
 export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
 
 export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
@@ -9,6 +11,14 @@ export type Task = {
   sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
   /** When the field was irrigated, on a done wheat irrigation task; null or absent on others. */
   irrigatedOn?: string | null;
+  /** The advice's confidence out of 10, and whether farmers see it; its text is null for a farmer unless shown. */
+  confidence?: number | null; adviceState?: AdviceState | null;
+};
+
+/** What the farmer entered about a crop besides its sowing date; null where left out. */
+export type CropDetails = {
+  varietyId: number | null; sowingMethod: string | null; seedRateKgAcre: number | null;
+  previousCrop: string | null; residueHandling: string | null;
 };
 
 export type Calendar = {
@@ -17,7 +27,14 @@ export type Calendar = {
   /** The stage the farmer last reported, which can differ from the one the sowing date suggests. */
   reportedStage: Stage | null; reportedStageSince: string | null;
   editionSeason: string | null;
-};
+  // The rest are absent from an older server.
+  /** The variety's usual sowing window, else the crop's, as "MM-DD". */
+  sowingWindowFrom?: string | null; sowingWindowTo?: string | null; sownLate?: boolean;
+  /** Days the tasks still to do were moved; 0 means PAU's days. */
+  shiftDays?: number;
+  /** Days the reported stage is behind (+) or ahead (-) of the dates, and whether the tasks can be moved by that. */
+  stageGap?: number | null; canShift?: boolean;
+} & Partial<CropDetails>;
 
 export type CropCycle = {
   id: string; plotId: string; cropId: number; varietyId: number | null; sowingDate: string; status: string;
