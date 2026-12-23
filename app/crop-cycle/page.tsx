@@ -1,1 +1,1 @@
-export { default } from '@/features/expert-desk/pages/CropCyclePage';
+export { default } from '@/features/crop-guide/pages/CropCyclePage';

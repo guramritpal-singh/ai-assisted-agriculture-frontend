@@ -8,8 +8,9 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { MONTHS, useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
-import { addProduct, addVariety, productsPath, varietiesPath } from '../api/knowledgeApi';
-import type { Product, Variety } from '../model/types';
+import { productsPath, varietiesPath } from '@/features/crop-guide/api/cropGuideApi';
+import { addProduct, addVariety } from '../api/expertDeskApi';
+import type { Product, Variety } from '@/features/crop-guide/model/types';
 
 /** The varieties and products experts can choose from. */
 export function Catalog() {

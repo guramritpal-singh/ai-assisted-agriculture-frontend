@@ -70,7 +70,8 @@ features/
   field/              fields
   crop/               crops, crop records, task calendar, Today
   ask-expert/         photos and notes, expert answers, advice feedback, harvest
-  expert-desk/        crop guide, varieties, products, tips, alerts, expert desk
+  crop-guide/         the crop guide and the read-only crop cycle page; varieties, products, tips and alerts as read
+  expert-desk/        the Expert desk: tips review, alerts, varieties and products as an expert changes them
   weather-forecast/   the district weather forecast
   ask-ai-chat/        the farmer's chat (answers stream in over server-sent events, read with fetch)
 ```

@@ -3,7 +3,7 @@
 import { ChoiceSelect } from '@/common/choices/choices';
 import { Field } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import type { Variety } from '@/features/expert-desk/model/types';
+import type { Variety } from '@/features/crop-guide/model/types';
 import { termsFor } from '../model/cropTerms';
 import { inWindow } from '../model/sowingWindow';
 import type { CropDetails } from '../model/types';

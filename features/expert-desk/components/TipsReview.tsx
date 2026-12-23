@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { rulesPath, setRuleStatus } from '../api/knowledgeApi';
-import type { Rule } from '../model/types';
+import { rulesPath } from '@/features/crop-guide/api/cropGuideApi';
+import { setRuleStatus } from '../api/expertDeskApi';
+import type { Rule } from '@/features/crop-guide/model/types';
 
 /** Farmers' tips and other rules: those waiting for review first. */
 export function TipsReview() {

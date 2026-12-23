@@ -10,7 +10,7 @@ import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/profile/api/farmerApi';
 import type { FarmerProfile } from '@/features/profile/model/types';
-import { editionPath, guidePath, varietiesPath } from '../api/knowledgeApi';
+import { editionPath, guidePath, varietiesPath } from '../api/cropGuideApi';
 import type { Edition, GuideStage, GuideTask, Variety } from '../model/types';
 
 /** The week a day falls in, counted from 1: days 0 to 6 are week 1, and the 7 days before day 0 are the first week before. */

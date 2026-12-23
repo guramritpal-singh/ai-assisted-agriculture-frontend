@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ErrorBox } from '@/common/components/ui';
 import { useI18n, type Key } from '@/common/i18n/i18n';
 import { timeInPunjab } from '@/common/lib/dates';
-import { weatherRuleText } from '@/features/expert-desk/model/weatherRuleText';
+import { weatherRuleText } from '@/features/crop-guide/model/weatherRuleText';
 import { checkAdvice, setAdviceHidden } from '../api/adviceApi';
 import type { AdviceItem, AdviceState, Claim, Verdict } from '../model/types';
 import { ConfidenceTag } from './ConfidenceTag';

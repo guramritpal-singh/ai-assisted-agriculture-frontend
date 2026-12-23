@@ -1,4 +1,4 @@
-import type { WeatherRule } from '@/features/expert-desk/model/types';
+import type { WeatherRule } from '@/features/crop-guide/model/types';
 
 /** Whether farmers see a piece of advice; only "shown" reaches them. Absent from a server without confidence scores. */
 export type AdviceState = 'shown' | 'low' | 'checking' | 'hidden';

@@ -8,8 +8,9 @@ import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
-import { alertsPath, publishAlert } from '../api/knowledgeApi';
-import type { Alert } from '../model/types';
+import { alertsPath } from '@/features/crop-guide/api/cropGuideApi';
+import { publishAlert } from '../api/expertDeskApi';
+import type { Alert } from '@/features/crop-guide/model/types';
 
 /** Publish an alert for a district and crop, and see the ones already out. */
 export function AlertDesk() {

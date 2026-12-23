@@ -5,8 +5,8 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
-import { guideOf } from '@/features/expert-desk/api/knowledgeApi';
-import type { GuideStage } from '@/features/expert-desk/model/types';
+import { guideOf } from '@/features/crop-guide/api/cropGuideApi';
+import type { GuideStage } from '@/features/crop-guide/model/types';
 import { tehsilName, villageName } from '@/features/location/model/format';
 import type { VillageDetail } from '@/features/location/model/types';
 

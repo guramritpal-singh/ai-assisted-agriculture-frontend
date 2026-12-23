@@ -14,7 +14,7 @@ import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/profile/api/farmerApi';
 import type { FarmerProfile } from '@/features/profile/model/types';
-import { editionPath, guidePath, shareTip } from '../api/knowledgeApi';
+import { editionPath, guidePath, shareTip } from '../api/cropGuideApi';
 import type { Edition, GuideStage } from '../model/types';
 import { weatherRuleText } from '../model/weatherRuleText';
 import { HelpTip } from '@/features/help/components/HelpTip';
