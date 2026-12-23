@@ -1,15 +1,18 @@
 import { api, send } from '@/common/api/client';
-import type { AiDraft, Feedback, Harvest, Observation } from '../model/types';
+import type { AiDraft, AiSettings, Feedback, Harvest, Observation } from '../model/types';
 
 export const observationsPath = (cycleId: string) => `/crop-cycles/${cycleId}/observations`;
 export const waitingReviewsPath = '/reviews/waiting';
 export const repliedReviewsPath = '/reviews/replied';
+export const aiSettingsPath = '/expert/ai-settings';
 export const outcomePath = (cycleId: string) => `/crop-cycles/${cycleId}/outcome`;
 
 /** A photo and/or note; multipart, so it does not go through send(). */
 export const addObservation = (cycleId: string, body: FormData) =>
   api<Observation>(observationsPath(cycleId), { method: 'POST', body });
 export const reviewDiagnosis = (diagnosisId: string, body: unknown) => send('POST', `/diagnoses/${diagnosisId}/review`, body);
+export const saveAiSettings = (body: Pick<AiSettings, 'mode' | 'holdChemicals'>) =>
+  send<AiSettings>('PUT', aiSettingsPath, body);
 /** Puts a query back in the AI's queue. */
 export const retryAiDraft = (diagnosisId: string) =>
   api<AiDraft>(`/expert/ai-drafts/${diagnosisId}/retry`, { method: 'POST' });

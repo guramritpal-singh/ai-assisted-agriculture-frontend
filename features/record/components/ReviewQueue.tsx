@@ -11,7 +11,7 @@ import type { Crop } from '@/features/crop/model/types';
 import { productsPath } from '@/features/knowledge/api/knowledgeApi';
 import type { Product } from '@/features/knowledge/model/types';
 import { reviewDiagnosis, waitingReviewsPath } from '../api/recordApi';
-import type { AiDraft, ReviewItem } from '../model/types';
+import type { AiDraft, Returned, ReviewItem } from '../model/types';
 import { AiDraftNotice, AiMarker, answerFields, draftFields } from './AiDraftStatus';
 import { AiTrail } from './AiTrail';
 import { ExpandRow } from './ExpandRow';
@@ -51,7 +51,9 @@ export function ReviewQueue() {
                      header={<ReviewHeader item={item} crops={crops.data} />}
                      summary={<>
                        {item.observation.text && <p className="expand-note">{item.observation.text}</p>}
-                       <AiMarker draft={item.aiDraft} />
+                       {item.returned && <span className="chip chip-warning ai-mark">{t('returnedMarker')}</span>}
+                       {/* A draft already sent and sent back is not "ready" any more. */}
+                       {!(item.returned && item.aiDraft?.autoSent) && <AiMarker draft={item.aiDraft} />}
                      </>}>
             {item.observation.text && <blockquote>{item.observation.text}</blockquote>}
             <Answer item={item} products={approved} productsLoaded={!!products.data}
@@ -78,14 +80,28 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
   const draft = item.aiDraft;
   const ready = draft?.status === 'ready' ? draft : null;
   // The boxes are filled once, when the form first shows. A draft that arrives or changes later waits for the
-  // button, so a background refresh never writes over what the expert typed.
-  const [fields, setFields] = useState(() => (ready ? draftFields(ready) : answerFields));
-  const [used, setUsed] = useState(() => (ready ? JSON.stringify(draftFields(ready)) : null));
+  // button, so a background refresh never writes over what the expert typed. A returned question starts empty:
+  // the answer that did not help is loaded only on request.
+  const returned = item.returned;
+  const initial = ready && !returned ? ready : null;
+  const [fields, setFields] = useState(() => (initial ? draftFields(initial) : answerFields));
+  const [used, setUsed] = useState(() => (initial ? JSON.stringify(draftFields(initial)) : null));
+  // The draft that was sent is the previous answer itself, which the panel above the form already offers.
+  const sent = returned && ready?.autoSent ? ready : null;
   const set = (name: keyof typeof answerFields) => (e: { target: { value: string } }) =>
     setFields((f) => ({ ...f, [name]: e.target.value }));
   function applyDraft(d: AiDraft) {
     setFields(draftFields(d));
     setUsed(JSON.stringify(draftFields(d)));
+  }
+  function applyPrevious({ previousAnswer: p }: Returned) {
+    // The product and source come from the draft that was sent, when it is still here.
+    const next = {
+      confirmedLabel: p.confirmedLabel ?? '', comment: p.comment ?? '', advice: p.advice ?? '',
+      productId: sent?.productId == null ? '' : String(sent.productId), sourceRef: sent?.sourceRef ?? '',
+    };
+    setFields(next);
+    setUsed(JSON.stringify(next));
   }
   // The draft's product can be chosen only while it is on the approved list.
   const productId = products.some((p) => String(p.id) === fields.productId) ? fields.productId : '';
@@ -93,9 +109,12 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
 
   return (
     <>
-      <AiDraftNotice diagnosisId={item.diagnosisId} draft={draft} unapprovedProduct={unapproved}
-                     isNew={!!ready && JSON.stringify(draftFields(ready)) !== used}
-                     onUse={() => ready && applyDraft(ready)} onRetried={onDraft} />
+      {returned && <PreviousAnswer returned={returned} onUse={() => applyPrevious(returned)} />}
+      {!sent && (
+        <AiDraftNotice diagnosisId={item.diagnosisId} draft={draft} unapprovedProduct={unapproved}
+                       isNew={!!ready && JSON.stringify(draftFields(ready)) !== used}
+                       onUse={() => ready && applyDraft(ready)} onRetried={onDraft} />
+      )}
       <form className="stack" onSubmit={answer.onSubmit}>
         <Field label={t('diagnosisLabel')} help="expert-diagnosis" error={answer.fields.confirmedLabel}>
           <input name="confirmedLabel" required maxLength={200} list="labels"
@@ -127,5 +146,24 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
         <button className="btn" disabled={answer.busy}>{answer.busy ? t('saving') : t('sendAnswer')}</button>
       </form>
     </>
+  );
+}
+
+/** What the AI Expert told the farmer and what the farmer said about it, above the form. */
+function PreviousAnswer({ returned, onUse }: { returned: Returned; onUse: () => void }) {
+  const { t, date } = useI18n();
+  const previous = returned.previousAnswer;
+  return (
+    <div className="notice ai-notice returned">
+      <strong>{t('returnedMarker')} · {date(returned.at)}</strong>
+      <p className="eyebrow">{t('returnedComment')}</p>
+      {returned.comment ? <blockquote>{returned.comment}</blockquote> : <p className="muted">{t('returnedNoComment')}</p>}
+      <p className="eyebrow">{t('returnedPrevious')}</p>
+      <p><strong>{previous.confirmedLabel}</strong></p>
+      {previous.comment && <p>{previous.comment}</p>}
+      {previous.advice && <p>{previous.advice}</p>}
+      <p className="muted">{t('returnedUseHelp')}</p>
+      <button type="button" className="btn ghost" onClick={onUse}>{t('returnedUse')}</button>
+    </div>
   );
 }

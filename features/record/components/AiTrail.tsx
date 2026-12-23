@@ -6,6 +6,7 @@ import type { AiDraft } from '../model/types';
 const STAGES: Record<string, Key> = {
   intake: 'aiStageIntake', context: 'aiStageContext', research: 'aiStageResearch', weather: 'aiStageWeather',
   critique: 'aiStageCritique', facts: 'aiStageFacts', safety: 'aiStageSafety', final: 'aiStageFinal',
+  send: 'aiStageSend',
 };
 const STEP_STATUS = {
   done: { key: 'aiStepDone', chip: '' }, failed: { key: 'aiStepFailed', chip: 'chip-overdue' },

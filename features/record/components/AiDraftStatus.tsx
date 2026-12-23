@@ -70,6 +70,7 @@ export function AiDraftNotice({ diagnosisId, draft, isNew, unapprovedProduct, on
       </p>
     );
   }
+  const notSent = draft.notSentReason && <p>{t('aiNotSent', { reason: draft.notSentReason })}</p>;
   if (draft.status === 'ready') {
     return (
       <div className="notice ai-notice" role="status">
@@ -78,7 +79,8 @@ export function AiDraftNotice({ diagnosisId, draft, isNew, unapprovedProduct, on
           {draft.score != null && <span className={`chip ${scoreChip(draft.score)}`}>{t('aiScore', { n: draft.score })}</span>}
           <HelpTip id="expert-ai-draft" />
         </div>
-        {draft.heldReason && <p>{draft.heldReason}</p>}
+        {notSent}
+        {draft.heldReason && draft.heldReason !== draft.notSentReason && <p>{draft.heldReason}</p>}
         {unapprovedProduct && <p>{t('aiUnapprovedProduct')}</p>}
         {isNew && <button type="button" className="btn ghost" onClick={onUse}>{t('aiUseDraft')}</button>}
       </div>
@@ -93,7 +95,8 @@ export function AiDraftNotice({ diagnosisId, draft, isNew, unapprovedProduct, on
         <HelpTip id="expert-ai-draft" />
       </div>
       {draft.error && <p>{draft.error}</p>}
-      {draft.heldReason && <p>{draft.heldReason}</p>}
+      {notSent}
+      {draft.heldReason && draft.heldReason !== draft.notSentReason && <p>{draft.heldReason}</p>}
       <p className="muted">{needsInfo ? t('aiNeedsInfoHelp') : t('aiFailedHelp')}</p>
       <ErrorBox error={error} />
       <button type="button" className="btn ghost" onClick={retry} disabled={busy}>{busy ? t('saving') : t('retry')}</button>

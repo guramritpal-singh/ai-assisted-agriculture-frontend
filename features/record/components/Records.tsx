@@ -107,20 +107,30 @@ export function RecordList({ records, tasks }: { records: Observation[]; tasks: 
                 {o.reviewStatus === 'waiting' && <StatusChip status="waiting" />}
               </div>
               {o.text && <p>{o.text}</p>}
+              {o.reviewStatus === 'waiting' && o.aiNote && (
+                <div className="notice ai-note">
+                  <strong>{t('aiNoteTitle')}</strong>
+                  <p className="ai-note-text">{o.aiNote}</p>
+                  <p className="muted">{t('aiNoteHelp')}</p>
+                </div>
+              )}
               {o.label && (
                 <div className="verdict">
-                  <strong>{t('expertSays', { label: o.label })}</strong>
+                  <strong>{t(o.answeredByAi ? 'expertSaysAi' : 'expertSays', { label: o.label })}</strong>
                   {o.expertComment && <p>{o.expertComment}</p>}
                   {o.answeredAt && (
                     <p className="muted">
-                      {o.answeredBy
+                      {o.answeredBy && !o.answeredByAi
                         ? t('answeredByOn', { name: o.answeredBy, date: date(o.answeredAt) })
                         : t('answeredOn', { date: date(o.answeredAt) })}
                     </p>
                   )}
+                  {o.answeredByAi && (
+                    <p className="ai-feedback-note">{t(o.advice.length ? 'aiAnswerNote' : 'aiAnswerNoteNoAdvice')}</p>
+                  )}
                 </div>
               )}
-              {o.advice.map((a) => <AdviceCard key={a.id} advice={a} />)}
+              {o.advice.map((a) => <AdviceCard key={a.id} advice={a} byAi={o.answeredByAi} />)}
             </div>
           </li>
         );
@@ -129,11 +139,13 @@ export function RecordList({ records, tasks }: { records: Observation[]; tasks: 
   );
 }
 
-function AdviceCard({ advice }: { advice: Advice }) {
+function AdviceCard({ advice, byAi }: { advice: Advice; byAi?: boolean }) {
   const { t } = useI18n();
   const [feedback, setFeedback] = useState<Feedback | null>(advice.feedback);
   const [followed, setFollowed] = useState<boolean | null>(advice.feedback?.followed ?? null);
   const [error, setError] = useState<unknown>();
+  // "Did not help" on an AI answer sends the question to a person. Said only once the server has the feedback.
+  const withExpert = !!byAi && !!feedback?.followed && feedback.helped === 'no';
 
   async function answer(helped: Feedback['helped'], didFollow = followed ?? false) {
     setError(undefined);
@@ -172,7 +184,7 @@ function AdviceCard({ advice }: { advice: Advice }) {
             </div>
           </>
         )}
-        {feedback && <span className="ok">{t('feedbackThanks')}</span>}
+        <span className="ok" role="status">{withExpert ? t('aiNowWithExpert') : feedback && t('feedbackThanks')}</span>
         <ErrorBox error={error} />
       </div>
     </div>

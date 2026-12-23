@@ -290,6 +290,24 @@ Nothing reaches farmers until a draft is published.
 - **Tips** shows tips farmers shared, for you to check before other farmers see them.
 - Press the **?** under the tabs to read about the tab that is open.
 
+### Who sends the answers {#expert-reply-mode}
+
+The top of **Waiting** says how farmers are answered: **Replies: a person sends every answer**, or **Replies: the AI Expert sends answers that pass every check**. It also says who changed this and when.
+
+1. To switch to automatic replies, press **Let the AI Expert send answers** and confirm. From then on the AI Expert can send an answer to a farmer without a person reading it first.
+2. To switch back, press **Have a person send every answer**.
+3. Tick **Always hold answers that recommend a product** if such answers should wait for a person. It matters only when the AI Expert sends answers.
+
+> An answer the AI Expert does not send is held: it stays in **Waiting** for a person. Its draft says **Not sent automatically** and why.
+
+### Questions that come back {#expert-returned}
+
+A farmer can say that an answer from the AI Expert did not help. The question then returns to **Waiting**, marked **Farmer said the AI answer did not help**, for a person to answer.
+
+1. Open it. Above the form are the answer the AI Expert sent and the farmer's comment, if they wrote one.
+2. The boxes start empty. To start from the previous answer, press **Use previous answer**, then change what is wrong.
+3. Check every box, including **Product**, and press **Send answer**.
+
 ### Answer a waiting photo {#expert-queue}
 
 1. Press **Pending queries**; it opens on **Waiting**. A count shows how many queries are waiting, oldest first. Each row shows a small photo, the field, district, crop, days after sowing, the date, the task if there is one, and the start of the farmer's note. Press **Answer** (or the row) to open a query with the full photo and note; **Close** shuts it, and anything you typed is lost. One query is open at a time.
@@ -305,7 +323,7 @@ Nothing reaches farmers until a draft is published.
 
 ### The AI draft {#expert-ai-draft}
 
-An AI prepares a draft answer for each farmer's query. It can be wrong, and you remain responsible for what is sent: check every box before you press **Send answer**. The **score** out of 10 says how well the draft's claims are backed by PAU booklets and trusted sources; 6 or more is the bar. It is not the chance that the answer is right.
+An AI prepares a draft answer for each farmer's query. It can be wrong. When you send an answer you are responsible for it: check every box before you press **Send answer**. For answers the AI Expert sends by itself, see **Who sends the answers**. The **score** out of 10 says how well the draft's claims are backed by PAU booklets and trusted sources; 6 or more is the bar. It is not the chance that the answer is right.
 
 - Each **Waiting** row says where the AI is: **AI working** (with the step it is on), **AI draft ready** (with the score), **AI needs more from the farmer** or **AI could not draft**.
 - When a draft is ready as you open a query, the boxes are already filled from it. Change anything you want. If it warns why to look closely, check that first.
@@ -316,7 +334,7 @@ An AI prepares a draft answer for each farmer's query. It can be wrong, and you 
 
 ### Look at the answers sent {#expert-replied}
 
-The **Replied** tab lists the answers already sent, newest first. Each row shows a small photo, the field and date, what you said it is, who answered and when, and **Farmer feedback** if the farmer has given any. Press **View** (or the row) to open it with the full note, the answer and its advice, and what the farmer said about each piece of advice. You can read these answers, not change them.
+The **Replied** tab lists the answers already sent, newest first. Each row shows a small photo, the field and date, what you said it is, who answered and when, and **Farmer feedback** if the farmer has given any. **Sent by the AI Expert** marks an answer no person checked before it went; **AI draft used by a person** marks an answer a person sent where there was an AI draft. Press **View** (or the row) to open it with the full note, the answer and its advice, and what the farmer said about each piece of advice. You can read these answers, not change them.
 
 ### What the farmer sees next {#expert-farmer-sees}
 

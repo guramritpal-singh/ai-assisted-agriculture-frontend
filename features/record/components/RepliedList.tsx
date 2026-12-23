@@ -47,7 +47,8 @@ function useAnsweredLine(o: Observation) {
   const { t, date } = useI18n();
   if (!o.answeredAt) return '';
   const when = date(o.answeredAt);
-  return o.answeredBy ? t('answeredByOn', { name: o.answeredBy, date: when }) : t('answeredOn', { date: when });
+  // Who sent an AI answer is said by its chip.
+  return o.answeredBy && !o.answeredByAi ? t('answeredByOn', { name: o.answeredBy, date: when }) : t('answeredOn', { date: when });
 }
 
 /** The one line a closed row shows: what it was, who answered and when, and whether the farmer has said anything. */
@@ -57,8 +58,11 @@ function Summary({ observation: o, aiDraft }: { observation: Observation; aiDraf
   return (
     <p>
       {o.label && <strong>{o.label}</strong>}{o.label && answered && ' · '}<span className="muted">{answered}</span>
+      {o.answeredByAi && <> <span className="chip ai-mark">{t('sentByAi')}</span></>}
       {o.advice.some((a) => a.feedback) && <> <span className="chip">{t('farmerFeedback')}</span></>}
-      {aiDraft?.status === 'ready' && <> <span className="chip chip-pending">{t('aiMarker')}</span></>}
+      {/* A draft the AI sent that a person then answered again was not used by that person. */}
+      {!o.answeredByAi && aiDraft?.status === 'ready' && !aiDraft.autoSent
+        && <> <span className="chip chip-pending ai-mark">{t('aiUsedByPerson')}</span></>}
     </p>
   );
 }
@@ -69,8 +73,9 @@ function SentAnswer({ observation: o }: { observation: Observation }) {
   return (
     <>
       <div className="verdict">
+        {o.answeredByAi && <p><span className="chip ai-mark">{t('sentByAi')}</span></p>}
         {answered && <p className="muted">{answered}</p>}
-        {o.label && <strong>{t('expertSays', { label: o.label })}</strong>}
+        {o.label && <strong>{t(o.answeredByAi ? 'expertSaysAi' : 'expertSays', { label: o.label })}</strong>}
         {o.expertComment && <p>{o.expertComment}</p>}
       </div>
       {o.advice.map((a) => (

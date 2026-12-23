@@ -105,7 +105,7 @@ The **bell** at the top of the screen tells you what is new. The red number is h
 
 - **Expert alerts** for your district and crop.
 - **Work starting today**: sent at 6 in the morning.
-- **An expert's answer** to a record you sent.
+- **An answer** to a record you sent.
 
 1. Press the bell to see the latest ones. Press one to mark it read and open the page it is about.
 2. Press **Mark all read** to clear the number, or **See all** for the whole list.
@@ -159,12 +159,22 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 1. Open the crop and press **Record what you see** on a task. Or press **Ask an expert** on a task elsewhere in the app: the same form opens there, with the task already chosen.
 2. Choose the task it is about, or **General**.
 3. Add a **Photo**, a **Note**, or both. Write what you see, e.g. *yellow stripes on lower leaves*. Some tasks show **How to take the photo**.
-4. Press **Send**. Everything you send goes to an expert. It shows on the crop's page under **Your questions and answers**, marked *Waiting for an expert* until an expert answers.
+4. Press **Send**. Everything you send goes to the expert desk. It shows on the crop's page under **Your questions and answers**, marked *Waiting for an expert* until it is answered.
 
 ### Use the expert's answer {#expert-answer}
 
 1. When an expert answers, open the crop's page and look under **Your questions and answers**. It shows who answered and when, what it is, the advice, and any product and dose.
 2. Later the app asks **Did you follow this advice?** and **Did it help?** Answer honestly: it tells experts which advice works for other farmers.
+
+### Answers from the AI Expert {#ai-answer}
+
+Some questions are answered by the **AI Expert**, a computer program, without a person reading the answer first. Such an answer is marked **AI Expert**.
+
+1. Read it, and check any product and dose against the label.
+2. After you follow the advice, answer **Did you follow this advice?** and **Did it help?** If it did not help, answer **Yes** and then **No**. You then see *Your question is now with an expert*, and a person looks at it.
+3. If the question is still waiting and you see a **Note from the AI Expert**, it needs more information. Send a new photo or note with what it asks for.
+
+> If an answer looks wrong, do not follow it. Send a new note saying what looks wrong.
 
 ## Advice {#advice}
 
