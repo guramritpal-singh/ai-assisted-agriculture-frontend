@@ -135,10 +135,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
             {task.requiresPhoto && task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
           </span>
         ) : task.requiresPhoto && !asksExpert && (
-          <span className="task-photo">
-            <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
-            {task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
-          </span>
+          <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
         )}
         {questionsButton}
       </div>}
