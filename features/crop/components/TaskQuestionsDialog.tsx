@@ -38,7 +38,7 @@ export function TaskQuestionsDialog({ cycleId, task, questions, readOnly, onClos
   }, [openId]);
 
   return (
-    <PageDialog title={t('submittedQuestions')} onClose={onClose}>
+    <PageDialog wide title={t('submittedQuestions')} onClose={onClose}>
       <div className={readOnly ? 'stack task-questions read-only' : 'stack task-questions'}>
         <h2>{t('submittedQuestions')}</h2>
         {open ? (
