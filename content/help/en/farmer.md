@@ -156,15 +156,14 @@ Open a wheat crop and go to **Water and rain**. It keeps a record of the water y
 
 ### Record what you see in the field {#record}
 
-1. Open the crop and scroll to **Record what you see**. Or press **Ask an expert** on a task: the same form opens there, with the task already chosen.
+1. Open the crop and press **Record what you see** on a task. Or press **Ask an expert** on a task elsewhere in the app: the same form opens there, with the task already chosen.
 2. Choose the task it is about, or **General**.
 3. Add a **Photo**, a **Note**, or both. Write what you see, e.g. *yellow stripes on lower leaves*. Some tasks show **How to take the photo**.
-4. Tick **Ask an expert to look at this** if you want advice.
-5. Press **Send**. It shows under **Records**, *Waiting for an expert* until an expert answers.
+4. Press **Send**. Everything you send goes to an expert. It shows on the crop's page under **Your questions and answers**, marked *Waiting for an expert* until an expert answers.
 
 ### Use the expert's answer {#expert-answer}
 
-1. When an expert answers, your record shows what it is, the advice, and any product and dose.
+1. When an expert answers, open the crop's page and look under **Your questions and answers**. It shows who answered and when, what it is, the advice, and any product and dose.
 2. Later the app asks **Did you follow this advice?** and **Did it help?** Answer honestly: it tells experts which advice works for other farmers.
 
 ## Advice {#advice}

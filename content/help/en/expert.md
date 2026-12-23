@@ -1,6 +1,6 @@
 # Expert guide
 
-Experts read what the PAU booklets say, ask questions of them, update each crop's stages and tasks, answer farmers' photos, check farmers' tips and publish alerts. These pages show how, step by step.
+Experts read what the PAU booklets say, ask questions of them, update each crop's stages and tasks, answer farmers' photos, and check farmers' tips. These pages show how, step by step.
 
 ## Getting started {#expert-start}
 
@@ -286,23 +286,37 @@ Nothing reaches farmers until a draft is published.
 **Pending queries** in the menu opens the **Expert desk** on its first tab.
 
 - **Waiting** shows the photos and notes farmers sent, oldest first, for you to answer.
+- **Replied** shows the answers already sent, newest first.
 - **Tips** shows tips farmers shared, for you to check before other farmers see them.
-- **Alerts** lets you publish a warning for a district and crop.
-- **Varieties & products** is the list of varieties and products you can choose from.
 - Press the **?** under the tabs to read about the tab that is open.
 
 ### Answer a waiting photo {#expert-queue}
 
-1. Press **Pending queries**; it opens on **Waiting**. Each card shows the photo, the field, district, crop, days after sowing, the date, the task if there is one, and the farmer's note.
-2. Under **What it is**, write what the problem is. Pick from the suggestions or type your own.
+1. Press **Pending queries**; it opens on **Waiting**. A count shows how many queries are waiting, oldest first. Each row shows a small photo, the field, district, crop, days after sowing, the date, the task if there is one, and the start of the farmer's note. Press **Answer** (or the row) to open a query with the full photo and note; **Close** shuts it, and anything you typed is lost. One query is open at a time.
+2. If there is an AI draft, check it first: see **The AI draft** below. Under **What it is**, write what the problem is. Pick from the suggestions or type your own.
 3. Add a **Comment for the farmer** and the **Advice** if you want to.
 4. To recommend a product, choose it under **Product**, and write how to use it in **Advice**.
 5. Add the **Source (e.g. PAU Package of Practices, page)** if you can.
-6. Press **Send answer**. The card leaves the queue.
+6. Press **Send answer**. The query leaves the list.
 
 > To check what the PAU booklets say before you answer, use **Knowledge base**.
 
-> Once answered, a card cannot be answered again. If another expert answered it first, you see "Another expert has already answered this one".
+> Once answered, a query cannot be answered again. If another expert answered it first, you see "Another expert has already answered this one".
+
+### The AI draft {#expert-ai-draft}
+
+An AI prepares a draft answer for each farmer's query. It can be wrong, and you remain responsible for what is sent: check every box before you press **Send answer**. The **score** out of 10 says how well the draft's claims are backed by PAU booklets and trusted sources; 6 or more is the bar. It is not the chance that the answer is right.
+
+- Each **Waiting** row says where the AI is: **AI working** (with the step it is on), **AI draft ready** (with the score), **AI needs more from the farmer** or **AI could not draft**.
+- When a draft is ready as you open a query, the boxes are already filled from it. Change anything you want. If it warns why to look closely, check that first.
+- If the draft is ready or changes while the query is open, nothing you typed is touched. Press **Use AI draft** to put it in the boxes; this replaces what is in them.
+- If the AI's product is not PAU-approved, it is not selected under **Product**. Check what the advice text says about it.
+- You can answer by hand at any time, without waiting for the AI. If it could not draft, or needs more from the farmer, it says why; press **Try again** to have it start over.
+- **How the AI got here** shows its steps, including the research, weather check, critique, fact check and safety check, and the sources it used. Press a step to read more. It stays with the answer under **Replied**. The AI writes these notes in English.
+
+### Look at the answers sent {#expert-replied}
+
+The **Replied** tab lists the answers already sent, newest first. Each row shows a small photo, the field and date, what you said it is, who answered and when, and **Farmer feedback** if the farmer has given any. Press **View** (or the row) to open it with the full note, the answer and its advice, and what the farmer said about each piece of advice. You can read these answers, not change them.
 
 ### What the farmer sees next {#expert-farmer-sees}
 
@@ -328,6 +342,8 @@ Nothing reaches farmers until a draft is published.
 
 ## Alerts {#expert-alerts}
 
+> The **Alerts** tab is hidden on the Expert desk for now.
+
 ### Publish an alert {#expert-alert-write}
 
 1. Open **Alerts**. Under **New alert**, write a **Title** and, if needed, a **Message**.
@@ -339,6 +355,8 @@ Nothing reaches farmers until a draft is published.
 > A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date. A published alert cannot be changed or removed on this page, so check it before you press **Publish**.
 
 ## Varieties & products {#expert-catalog}
+
+> The **Varieties & products** tab is hidden on the Expert desk for now.
 
 ### What this tab holds {#expert-catalog-about}
 
@@ -424,7 +442,7 @@ The states:
 
 **Products** is meant for the seeds, fertilisers and sprays you offer to farmers. It is not ready yet: the page says "Coming soon", and the **Add product** button is switched off. Nothing you do there is saved.
 
-> Do not confuse it with the **Products** list on the Expert desk, in **Varieties & products**. That list holds the medicines and fertilisers you can recommend in an answer, and it works now.
+> Do not confuse it with the **Products** list on the Expert desk, in **Varieties & products** (that tab is hidden for now). That list holds the medicines and fertilisers you can recommend in an answer.
 
 ## Signing out {#expert-account}
 

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { use, useState, useEffect } from 'react';
+import { use, useState, useEffect, useRef } from 'react';
 import { formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, StatusChip, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
@@ -13,9 +13,10 @@ import { waterKey } from '@/features/irrigation/components/changedKey';
 import { WaterCard } from '@/features/irrigation/components/WaterCard';
 import { guidePath } from '@/features/knowledge/api/knowledgeApi';
 import type { GuideStage } from '@/features/knowledge/model/types';
-import { outcomePath, saveHarvest } from '@/features/record/api/recordApi';
+import { observationsPath, outcomePath, saveHarvest } from '@/features/record/api/recordApi';
 import { AskExpertDialog } from '@/features/record/components/AskExpertDialog';
-import type { Harvest } from '@/features/record/model/types';
+import { RecordList } from '@/features/record/components/Records';
+import type { Harvest, Observation } from '@/features/record/model/types';
 import { cropsPath, cyclePath } from '../api/cropApi';
 import { EditCropDialog } from '../components/EditCropDialog';
 import { PageDialog } from '../components/PageDialog';
@@ -37,6 +38,17 @@ export default function CropPage({ params, searchParams }: {
   const harvested = calendar.data?.status === 'harvested';
   const harvest = useLoad<Harvest>(harvested ? outcomePath(id) : null);
   const guide = useLoad<GuideStage[]>(calendar.data ? guidePath(calendar.data.cropCode) : null);
+  const records = useLoad<Observation[]>(observationsPath(id));
+
+  // A link with #answers goes to the list once it, and the stages above it, are on the page: they arrive after the
+  // browser has already looked for the hash.
+  const answersReady = !!calendar.data && !!(guide.data || guide.error) && !!(records.data || records.error);
+  const scrolledFor = useRef<string>(undefined);
+  useEffect(() => {
+    if (!answersReady || scrolledFor.current === id || window.location.hash !== '#answers') return;
+    scrolledFor.current = id;
+    document.getElementById('answers')?.scrollIntoView();
+  }, [answersReady, id]);
 
   // The task "Record what you see" opens on, or undefined when it is shut. A link with ?task= or #record opens it.
   const [ask, setAsk] = useState<string>();
@@ -96,7 +108,8 @@ export default function CropPage({ params, searchParams }: {
         </div>
       )}
       {ask !== undefined && (
-        <AskExpertDialog cycleId={id} tasks={c.tasks} taskId={ask} fixedTask={!!ask} onClose={() => setAsk(undefined)} />
+        <AskExpertDialog cycleId={id} tasks={c.tasks} taskId={ask} fixedTask={!!ask} onClose={() => setAsk(undefined)}
+                         onAdded={records.reload} />
       )}
 
       {dialog === 'edit' && (
@@ -136,7 +149,7 @@ export default function CropPage({ params, searchParams }: {
 
       {/* A failed guide still shows the stages the tasks name. */}
       <StagePipeline key={id} calendar={c} guide={guide.data ?? (guide.error ? [] : undefined)} cycleId={id}
-                     onChange={calendar.setData}
+                     onChange={calendar.setData} onRecorded={records.reload}
                      notice={
                        <>
                          <ShiftOffer key={id} calendar={c} onChange={calendar.setData} />
@@ -151,6 +164,13 @@ export default function CropPage({ params, searchParams }: {
                        </>
                      }
                      />
+
+      <section id="answers" className="stack answers">
+        <h2>{t('answersTitle')}</h2>
+        {records.error ? <ErrorBox error={records.error} retry={records.reload} />
+          : !records.data ? <Loading />
+          : <RecordList records={records.data} tasks={c.tasks} />}
+      </section>
     </div>
   );
 }

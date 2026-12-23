@@ -32,7 +32,11 @@ export function AskExpertDialog({ cycleId, tasks, taskId, onClose, onAdded, fixe
           <p className="ok" role="status">{t(sent.reviewStatus === 'waiting' ? 'askSentExpert' : 'askSaved')}</p>
           <div className="row">
             <button type="button" className="btn" onClick={close} autoFocus>{t('closeLabel')}</button>
-            <Link className="btn ghost" href={`/crops/${cycleId}`} onClick={close}>{t('askSeeRecords')}</Link>
+            <Link className="btn ghost" href={`/crops/${cycleId}#answers`} onClick={() => {
+              close();
+              // On the crop's own page the list is already here: go to it once the dialog has shut.
+              requestAnimationFrame(() => document.getElementById('answers')?.scrollIntoView());
+            }}>{t('askSeeRecords')}</Link>
           </div>
         </div>
       ) : (

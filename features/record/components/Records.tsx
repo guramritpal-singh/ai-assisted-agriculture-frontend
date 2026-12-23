@@ -46,7 +46,6 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
     if (data.get('taskId')) body.set('taskId', String(data.get('taskId')));
     if (text) body.set('text', text);
     if (file && file.size > 0) body.set('photo', await shrink(file), 'photo.jpg');
-    body.set('askExpert', data.get('askExpert') ? 'true' : 'false');
     return addObservation(cycleId, body);
   }, (o, form) => {
     form.reset();
@@ -82,9 +81,6 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
       <Field help="note" label={t('note')}>
         <textarea name="text" rows={3} placeholder={t('notePlaceholder')} />
       </Field>
-      <label className="check">
-        <input type="checkbox" name="askExpert" defaultChecked /> {t('askExpert')}
-      </label>
       {noInput && <div className="error" role="alert">{t('needPhotoOrNote')}</div>}
       <ErrorBox error={error} />
       <button className="btn" disabled={busy}>{busy ? t('saving') : t('sendRecord')}</button>
@@ -115,6 +111,13 @@ export function RecordList({ records, tasks }: { records: Observation[]; tasks: 
                 <div className="verdict">
                   <strong>{t('expertSays', { label: o.label })}</strong>
                   {o.expertComment && <p>{o.expertComment}</p>}
+                  {o.answeredAt && (
+                    <p className="muted">
+                      {o.answeredBy
+                        ? t('answeredByOn', { name: o.answeredBy, date: date(o.answeredAt) })
+                        : t('answeredOn', { date: date(o.answeredAt) })}
+                    </p>
+                  )}
                 </div>
               )}
               {o.advice.map((a) => <AdviceCard key={a.id} advice={a} />)}

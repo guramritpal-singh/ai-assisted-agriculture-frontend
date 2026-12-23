@@ -182,7 +182,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 
 /* ---------- records ---------- */
 .records { display: flex; flex-direction: column; gap: 1rem; }
-.record { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; }
+.record { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; overflow-wrap: anywhere; }
+.record > * { min-width: 0; }
+/* A link to #answers must not leave the heading under the sticky top bar. */
+.answers { scroll-margin-top: 4.5rem; }
 .record:not(:has(img)) { grid-template-columns: 1fr; }
 .record img, .review img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
 @media (max-width: 520px) { .record { grid-template-columns: 1fr; } .record img { aspect-ratio: 4 / 3; } }
@@ -192,6 +195,15 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .review { display: grid; grid-template-columns: 260px 1fr; gap: 1.25rem; }
 .review:not(:has(img)) { grid-template-columns: 1fr; }
 @media (max-width: 720px) { .review { grid-template-columns: 1fr; } }
+/* A list row that opens in place (the Expert desk's Waiting and Replied lists). */
+.expand-row { padding: .8rem 1rem; overflow-wrap: anywhere; }
+.expand-head { display: flex; align-items: center; gap: .75rem; cursor: pointer; }
+.expand-thumb { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 8px; }
+.expand-summary { flex: 1; min-width: 0; }
+.expand-head > .btn { flex: none; }
+.expand-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.expand-body { margin-top: .8rem; }
+@media (max-width: 520px) { .expand-head { flex-wrap: wrap; } .expand-head > .btn { flex-basis: 100%; } }
 blockquote { margin: 0; padding: .5rem .8rem; border-left: 4px solid var(--line); background: var(--paper); border-radius: 0 8px 8px 0; }
 
 /* ---------- lists, alerts, guide ---------- */
@@ -733,3 +745,23 @@ body:has(.page-chat) .top { flex: none; }
 .task-questions .record { grid-template-columns: 1fr; border: 0; box-shadow: none; padding: 0; }
 .task-questions .record img { aspect-ratio: 4 / 3; }
 .task-questions.read-only .feedback { display: none; }
+
+/* ---------- expert desk: the AI's draft and how it got there ---------- */
+.ai-mark { white-space: normal; margin-top: .3rem; }
+.ai-notice { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; }
+.ai-notice .row { gap: .4rem .6rem; }
+.ai-trail { border: 1px solid var(--line); border-radius: 10px; padding: 0 .75rem; min-width: 0; }
+.ai-trail summary { cursor: pointer; min-height: 44px; padding: .6rem 0; }
+.ai-trail > summary { font-weight: 700; color: var(--green); }
+.ai-trail[open] { padding-bottom: .75rem; }
+.ai-trail ol, .ai-trail ul { list-style: none; margin: 0; padding: 0; }
+.ai-step { border-top: 1px solid var(--line); }
+.ai-step-line { padding: .6rem 0; }
+/* Stage names are written for the middle of a sentence; at the head of a step they take a capital. */
+.ai-step strong { display: inline-block; }
+.ai-step strong::first-letter { text-transform: uppercase; }
+.ai-step-line .chip { margin: 0 .35rem; }
+.ai-detail { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow-y: auto; margin-bottom: .6rem;
+  padding: .5rem .65rem; background: var(--paper); border-radius: 8px; font-size: .9rem; }
+.ai-sources li { padding: .2rem 0; font-size: .95rem; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .ai-trail { padding-left: .6rem; padding-right: .6rem; } .ai-notice .btn { width: 100%; } }
