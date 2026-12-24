@@ -23,13 +23,13 @@ export function Shell({ children }: { children: ReactNode }) {
 function Brand() {
   const { t } = useI18n();
   return (
-    <Link href="/" className="brand">
+    <div className="brand">
       <span className="brand-mark" aria-hidden />
       <span>
         <strong>{t('appName')}</strong>
         <small>{t('tagline')}</small>
       </span>
-    </Link>
+    </div>
   );
 }
 
