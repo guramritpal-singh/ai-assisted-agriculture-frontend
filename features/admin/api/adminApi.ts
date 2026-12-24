@@ -1,5 +1,5 @@
 import { api } from '@/common/api/client';
-import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, EditionWeatherRule, IngestJob } from '../model/types';
+import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, EditionWeatherRule, IngestJob, ActiveSession } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
 function admin<T>(path: string, init: RequestInit = {}) {
@@ -70,3 +70,10 @@ export const createUser = (body: NewUser) => admin<AdminUser>('/users', json('PO
 export const updateUser = (id: number, body: UserChange) => admin<AdminUser>(`/users/${id}`, json('PUT', body));
 export const resetPassword = (id: number, password: string) => admin<void>(`/users/${id}/password`, json('PUT', { password }));
 export const deleteUser = (id: number) => admin<void>(`/users/${id}`, { method: 'DELETE' });
+
+// Who is using the app (admins only).
+export const sessionUsersPath = '/admin/sessions/users';
+export const activeSessionsPath = '/admin/sessions/active';
+export const sessionDaysPath = (userId: number) => `/admin/sessions/users/${userId}/days?days=30`;
+export const signOutSession = (id: ActiveSession['id']) =>
+  admin<void>(`/sessions/active/${encodeURIComponent(id)}`, { method: 'DELETE' });

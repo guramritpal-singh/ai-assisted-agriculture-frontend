@@ -2,8 +2,12 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { EditionSummary, IngestJob } from '../model/types';
-import { listEditions, listJobs } from '../api/adminApi';
+import { useLoad } from '@/common/hooks/useLoad';
+import { useI18n } from '@/common/i18n/i18n';
+import { todayInPunjab } from '@/common/lib/dates';
+import { activity } from '../model/sessions';
+import type { EditionSummary, IngestJob, SessionUser } from '../model/types';
+import { listEditions, listJobs, sessionUsersPath } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -19,6 +23,8 @@ export default function OverviewAdminPage() {
 function Overview() {
   const [jobs, setJobs] = useState<IngestJob[] | null>();
   const [editions, setEditions] = useState<EditionSummary[] | null>();
+  const { t } = useI18n();
+  const people = useLoad<SessionUser[]>(sessionUsersPath);
   useEffect(() => {
     listJobs().then(setJobs).catch(() => setJobs(null));
     listEditions().then(setEditions).catch(() => setEditions(null));
@@ -56,6 +62,11 @@ function Overview() {
           <span className="muted">PAU editions</span>
           <strong>{editions === undefined ? '…' : editions === null ? 'Unavailable' : live.map((e) => e.season).join(', ') || 'None live'}</strong>
           <small>{editions ? `${toReview.length} to review · ${drafting.length} drafting` : 'live edition per crop'}</small>
+        </Link>
+        <Link href="/admin/sessions" className="card admin-card">
+          <span className="muted">{t('navSessions')}</span>
+          <strong>{people.data ? activity(people.data, todayInPunjab()).today : people.error ? t('sessionsUnavailable') : '…'}</strong>
+          <small>{t('sessionsCardHint')}</small>
         </Link>
       </div>
 

@@ -23,6 +23,7 @@ The left pane lists the admin pages in groups. The page you are on is highlighte
 - **Knowledge base** (under **Booklets**): browse and search what the booklets say. Experts open the same page from the top menu.
 - **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Update crop cycle**.
 - **Users** (under **People**): who can sign in.
+- **Sessions** (under **People**): who is using the app, and who is signed in now.
 - **Configuration** (under **Settings**): settings for the whole app. **Configuration** is also in the menu at the top.
 
 At the bottom you see whether the **Document library** is on, your name, and **Sign out**. Press **Sign out** when you finish, especially on a shared computer.
@@ -107,6 +108,21 @@ Open **Overview** for three cards. Press a card to go to its page.
 - A drafted edition waiting for your review. Review it on **Update crop cycle**.
 - A draft that failed. Discard it on **Update crop cycle** and draft again.
 - A live edition that was not drafted from a PAU booklet. Draft a new one from a booklet so the days can be checked against the source.
+
+## Sessions {#admin-sessions}
+
+### See who is using the app {#admin-sessions-people}
+
+Open **Sessions**. **Active** means the person opened the app or website that day and it reached the server. Use without a connection is counted only on the later day when the phone next connects.
+
+1. The line at the top counts the accounts active today, in the last 7 days, and never.
+2. **People** lists every account, the most recently active first. Search by name or username, or choose a **Role**.
+3. Press a person to see their last 30 days: a square for each day, filled when they used the app, and the times below.
+
+### Sign someone out {#admin-sessions-sign-out}
+
+1. Under **Signed in now**, find the person and the device.
+2. Press **Sign out** and confirm. They have to sign in again on that device. You cannot sign out your own session here.
 
 ## Configuration {#admin-configuration}
 

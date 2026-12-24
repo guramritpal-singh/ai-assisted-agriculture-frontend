@@ -124,3 +124,25 @@ export type AppSetting = {
   key: AppSettingKey; type: 'boolean' | 'integer'; value: string; min: number | null; max: number | null;
   updatedByName: string | null; updatedAt: string | null;
 };
+
+/** What a session or a day's use came from. */
+export type SessionClient = 'android' | 'web' | 'other';
+
+/** An account and how much it has been used. Every account is listed, also one never used. */
+export type SessionUser = {
+  userId: number; name: string; username: string; role: AdminUser['role'];
+  lastLoginAt: string | null; lastActiveAt: string | null;
+  /** Days with any use in the last 7 and the last 30, today included (Punjab days). */
+  activeDays7: number; activeDays30: number;
+  clients: SessionClient[]; appVersion: string | null; activeSessions: number;
+};
+
+/** Someone signed in on one device or browser now. current marks the admin's own session. */
+export type ActiveSession = {
+  id: number | string; userId: number; name: string; username: string; role: AdminUser['role'];
+  createdAt: string; lastSeenAt: string; expiresAt: string;
+  client: SessionClient; appVersion: string | null; current: boolean;
+};
+
+/** One Punjab day's use by one client. */
+export type SessionDay = { day: string; client: SessionClient; firstSeenAt: string; lastSeenAt: string; requests: number };
