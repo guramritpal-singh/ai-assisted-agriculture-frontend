@@ -69,6 +69,8 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const { t, pick, date, lang } = useI18n();
   // Nothing picked means the current stage, so the view follows it when the sowing date is corrected.
   const [picked, setPicked] = useState<string>();
+  // Irrigations answered "no" on this visit stay under To do now, so the reason and the advice can be read.
+  const [notIrrigated, setNotIrrigated] = useState<string[]>([]);
   const row = useRef<HTMLDivElement>(null);
   const scrolled = useRef(false);
   // A page can hold several pipelines (one per crop), so the ids are per instance.
@@ -122,9 +124,10 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   };
 
   const today = todayInPunjab();
-  // Overdue first; the rest keep the calendar's order.
+  // Overdue (and just answered) first; the rest keep the calendar's order.
   const due = showDue && guide && !closed
-    ? calendar.tasks.filter((x) => isDueNow(x, today)).sort((a, b) => Number(b.status === 'overdue') - Number(a.status === 'overdue'))
+    ? calendar.tasks.filter((x) => isDueNow(x, today) || (x.status === 'skipped' && notIrrigated.includes(x.id)))
+      .sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending'))
     : [];
   const inStage = calendar.tasks.filter((x) => x.stage === selected?.code);
   const tasks = inStage.filter((x) => !due.includes(x));
@@ -136,7 +139,8 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const item = (task: Task, label?: string) => (
     <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
               onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
-              readOnly={readOnly} closed={closed} recordButton stageName={label} />
+              readOnly={readOnly} closed={closed} recordButton stageName={label}
+              onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
   );
   const state = selected ? stateOf(index) : undefined;
   const wait = selected ? selected.startDay - das : 0;
@@ -149,7 +153,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
     <div className="stack-lg">
       {due.length > 0 && (
         <section className="card stack">
-          <h2>{t('toDoNow')} ({due.length})</h2>
+          <h2>{t('toDoNow')} ({due.filter(isOpen).length})</h2>
           <ul className="tasks">
             {due.map((task) => item(task, task.stage === selected?.code ? undefined : stageName(task.stage)))}
           </ul>

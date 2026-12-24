@@ -15,6 +15,7 @@ import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { cropRefusal } from '../model/refusal';
 import type { Calendar, Task } from '../model/types';
+import { MissedIrrigationForm } from './MissedIrrigationForm';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
 import { WeatherNotice } from './WeatherNotice';
 import { refreshQuestions, useCycleQuestions } from './useCycleQuestions';
@@ -23,7 +24,7 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName }: {
+export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName, onNotIrrigated }: {
   task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
@@ -35,6 +36,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   recordButton?: boolean;
   /** Said under the title when the task is listed away from its own stage. */
   stageName?: string;
+  /** Told when "Did you irrigate?" is answered no, so a list of open tasks can keep the card to show what follows. */
+  onNotIrrigated?: (taskId: string) => void;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -57,6 +60,10 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   const doneFrom = addDays(task.windowStart, -7);
   const tooEarly = todayInPunjab() < doneFrom;
   const refused = cropRefusal(error, t);
+  const askMissed = !readOnly && !closed && open && !!task.askIfIrrigated;
+  const reason = task.status === 'skipped' ? task.missedReason : null;
+  // Rain needs no follow-up; the other reasons offer an expert.
+  const needsExpert = !readOnly && (reason === 'no_water' || reason === 'other');
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
     : notes === PAST_AT_START ? t('notePastAtStart') : notes;
@@ -116,7 +123,27 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         </details>
       )}
       {task.status === 'done' && task.irrigatedOn && <p>{t('irrigatedOn', { date: date(task.irrigatedOn) })}</p>}
-      {!readOnly && !closed && asking && open && (
+      {reason && (
+        <p>
+          {reason === 'rained' ? t('notIrrigatedRained') : reason === 'no_water' ? t('notIrrigatedNoWater')
+            : t('notIrrigatedOther', { note: task.missedNote ?? '' })}
+        </p>
+      )}
+      {needsExpert && (
+        <div className="stack">
+          <p>{t('missedNoWaterAdvice')}</p>
+          <div className="task-actions">
+            <button type="button" className="btn" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
+          </div>
+        </div>
+      )}
+      {askMissed && (
+        <MissedIrrigationForm task={task} sowingDate={sowingDate} onAnswered={(calendar, answer) => {
+          onChange(calendar);
+          if (answer !== 'irrigated') onNotIrrigated?.(task.id);
+        }} />
+      )}
+      {!readOnly && !closed && asking && open && !askMissed && (
         <form className="stack" onSubmit={saveDate}>
           <label className="field">
             <span className="field-label">{t('whenIrrigated')}</span>
@@ -130,9 +157,9 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           </div>
         </form>
       )}
-      {!readOnly && !closed && open && tooEarly && <p className="muted">{t('doneFrom', { date: date(doneFrom) })}</p>}
-      {!readOnly && !(asking && open && !closed) && <div className="task-actions">
-        {closed ? null : open ? (
+      {!readOnly && !closed && open && tooEarly && !askMissed && <p className="muted">{t('doneFrom', { date: date(doneFrom) })}</p>}
+      {!readOnly && !(asking && open && !closed && !askMissed) && <div className="task-actions">
+        {closed ? null : open ? !askMissed && (
           <>
             {!tooEarly && (
               <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
@@ -149,7 +176,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
             </button>
             {task.requiresPhoto && task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
           </span>
-        ) : task.requiresPhoto && !asksExpert && (
+        ) : task.requiresPhoto && !asksExpert && !needsExpert && (
           <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
         )}
         {questionsButton}

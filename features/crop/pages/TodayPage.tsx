@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -24,6 +25,8 @@ export default function TodayPage() {
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
   const alerts = useLoad<Alert[]>(alertsPath);
+  // Irrigations answered "no" on this visit stay listed, so the reason and the advice can be read.
+  const [notIrrigated, setNotIrrigated] = useState<string[]>([]);
 
   if (cycles.error || plots.error) return <ErrorBox error={cycles.error ?? plots.error} retry={() => { cycles.reload(); plots.reload(); }} />;
   if (!cycles.data || !plots.data) return <Loading />;
@@ -64,7 +67,8 @@ export default function TodayPage() {
       )}
       {cycles.data.map((c) => {
         const open = c.tasks.filter((x) => x.status === 'pending' || x.status === 'overdue');
-        const overdue = open.filter((x) => x.status === 'overdue');
+        const overdue = c.tasks.filter((x) => x.status === 'overdue'
+          || (x.status === 'skipped' && notIrrigated.includes(x.id)));
         const now = open.filter((x) => x.status === 'pending' && isDueNow(x, today));
         const soon = open.filter((x) => !isDueNow(x, today) && x.windowStart <= addDays(today, 14)).slice(0, 2);
         const plot = plotOf(c.plotId);
@@ -84,7 +88,7 @@ export default function TodayPage() {
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
                       <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
-                                tasks={c.tasks} />
+                                tasks={c.tasks} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
                     ))}
                   </ul>
                 </div>
