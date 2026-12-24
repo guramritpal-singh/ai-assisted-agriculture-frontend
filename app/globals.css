@@ -581,6 +581,8 @@ body:has(.page-chat) .top { flex: none; }
 @media (prefers-reduced-motion: reduce) { .mic-btn.listening { animation: none; } }
 .mic-status { font-weight: 600; color: var(--green); }
 .mic-status.mic-error { color: var(--red); }
+.note-mic { display: flex; align-items: center; gap: .6rem; margin-top: -.25rem; font-size: .9rem; }
+.note-mic .mic-status { margin: 0; }
 .ask-note { margin-top: .4rem; text-align: center; font-size: .75rem; color: var(--muted); }
 
 /* On a phone the chats are a drawer over the chat, to the right of the app's left bar. */
