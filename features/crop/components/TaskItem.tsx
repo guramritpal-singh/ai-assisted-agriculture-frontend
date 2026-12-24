@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/common/api/client';
 import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { addDays, todayInPunjab } from '@/common/lib/dates';
+import { todayInPunjab } from '@/common/lib/dates';
 import { WHEAT_IRRIGATION_CODES } from '@/features/irrigation-rule/model/types';
 import { AdviceHeld } from '@/features/advice-check/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag';
@@ -14,6 +14,7 @@ import type { Observation } from '@/features/ask-expert/model/types';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { isFollowUp } from '../model/followUp';
+import { doneFrom } from '../model/due';
 import { cropRefusal } from '../model/refusal';
 import type { Calendar, Task } from '../model/types';
 import { FollowUpTag } from './FollowUpTag';
@@ -59,9 +60,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
   const open = task.status === 'pending' || task.status === 'overdue';
-  // The server refuses Done more than a week before the task's window; Skip stays.
-  const doneFrom = addDays(task.windowStart, -7);
-  const tooEarly = todayInPunjab() < doneFrom;
+  // Too early for Done; Skip stays.
+  const opensOn = doneFrom(task, todayInPunjab());
   const refused = cropRefusal(error, t);
   const askMissed = !readOnly && !closed && open && !!task.askIfIrrigated;
   const reason = task.status === 'skipped' ? task.missedReason : null;
@@ -161,11 +161,11 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           </div>
         </form>
       )}
-      {!readOnly && !closed && open && tooEarly && !askMissed && <p className="muted">{t('doneFrom', { date: date(doneFrom) })}</p>}
+      {!readOnly && !closed && open && opensOn && !askMissed && <p className="muted">{t('doneFrom', { date: date(opensOn) })}</p>}
       {!readOnly && !(asking && open && !closed && !askMissed) && <div className="task-actions">
         {closed ? null : open ? !askMissed && (
           <>
-            {!tooEarly && (
+            {!opensOn && (
               <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
             )}
             <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>

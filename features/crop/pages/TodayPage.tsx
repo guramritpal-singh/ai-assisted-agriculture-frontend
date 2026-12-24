@@ -44,8 +44,9 @@ export default function TodayPage() {
     && (!a.district || districts.has(a.district.trim().toLowerCase()))
     && (!a.cropCode || growing.has(a.cropCode)));
 
+  // Patches the latest list: another crop's answer may have arrived since the button was tapped.
   const replace = (next: Calendar) =>
-    cycles.setData(cycles.data!.map((c) => (c.cycleId === next.cycleId ? next : c)));
+    cycles.updateData((list) => list.map((c) => (c.cycleId === next.cycleId ? next : c)));
 
   return (
     <div className="stack-lg">
