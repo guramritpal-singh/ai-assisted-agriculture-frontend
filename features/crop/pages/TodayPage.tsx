@@ -74,7 +74,7 @@ export default function TodayPage() {
               <h2>{plot?.name ?? '—'} · {cropName(c.cropCode)}</h2>
               <Link href={`/crops/${c.cycleId}`} className="link">{t('openCrop')} →</Link>
             </div>
-            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
+            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>

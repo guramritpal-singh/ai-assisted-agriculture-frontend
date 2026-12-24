@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { use, useState, useEffect, useRef } from 'react';
-import { formBody } from '@/common/api/client';
+import { api, ApiError, formBody } from '@/common/api/client';
 import { ErrorBox, Field, Loading, StatusChip, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -23,6 +23,7 @@ import { PageDialog } from '../components/PageDialog';
 import { ShiftOffer } from '../components/ShiftOffer';
 import { StagePipeline } from '../components/StagePipeline';
 import { termsFor } from '../model/cropTerms';
+import { cropRefusal } from '../model/refusal';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -58,15 +59,38 @@ export default function CropPage({ params, searchParams }: {
   // The other forms that open over the page from the row of buttons under the stages.
   const [dialog, setDialog] = useState<'edit' | 'harvest'>();
 
-  const harvestForm = useSubmit((form) => {
+  const harvestForm = useSubmit(async (form) => {
     const body = formBody(form);
+    // A failed crop can be closed early, so an early date is asked about rather than refused. Correcting the figures
+    // of a harvest already saved with that date does not ask again.
+    const usualFrom = calendar.data?.tasks.filter((x) => x.kind === 'harvest').map((x) => x.windowStart).sort()[0];
+    if (usualFrom && String(body.harvestDate) < usualFrom && body.harvestDate !== harvest.data?.harvestDate
+        && !window.confirm(t('earlyHarvest', { date: dateWithYear(usualFrom) }))) return null;
     body.problems = String(body.problems ?? '').split(',').map((p) => p.trim()).filter(Boolean);
     return saveHarvest(id, body);
   }, (result) => {
+    if (!result) return;
     harvest.setData(result);
     calendar.reload();
     setDialog(undefined);
   });
+
+  const [reopening, setReopening] = useState(false);
+  const [reopenError, setReopenError] = useState<unknown>();
+  async function reopen() {
+    if (!window.confirm(t('reopenConfirm'))) return;
+    setReopening(true);
+    setReopenError(undefined);
+    try {
+      // The server answers with the calendar or with nothing.
+      const next = await api<Calendar | undefined>(outcomePath(id), { method: 'DELETE' });
+      calendar.setData(next ?? await api<Calendar>(cyclePath(id)));
+    } catch (e) {
+      setReopenError(e instanceof ApiError && e.status === 409 ? new ApiError(t('reopenFieldTaken'), 409) : e);
+    } finally {
+      setReopening(false);
+    }
+  }
 
   if (calendar.error) return <ErrorBox error={calendar.error} retry={calendar.reload} />;
   if (!calendar.data) return <Loading />;
@@ -101,6 +125,17 @@ export default function CropPage({ params, searchParams }: {
           {c.expectedHarvest && ` · ${t('harvestAround', { date: dateWithYear(c.expectedHarvest) })}`}
         </p>
       </div>
+      {harvested && (
+        <div className="notice stack" role="status">
+          <p>{harvest.data ? t('harvestedOn', { date: dateWithYear(harvest.data.harvestDate) }) : t('harvestedClosed')}</p>
+          <div>
+            <button type="button" className="btn ghost" disabled={reopening} onClick={reopen}>
+              {reopening ? t('saving') : t('reopenCrop')}
+            </button>
+          </div>
+          <ErrorBox error={reopenError} />
+        </div>
+      )}
       {c.sownLate && c.sowingWindowFrom && c.sowingWindowTo && !harvested && c.daysAfterSowing <= 30 && (
         <div className="notice">
           <p>{t(terms.lateText, { from: date(`2000-${c.sowingWindowFrom}`), to: date(`2000-${c.sowingWindowTo}`) })}</p>
@@ -125,7 +160,7 @@ export default function CropPage({ params, searchParams }: {
                              defaultValue={harvest.data?.harvestDate ?? todayInPunjab()} />
                     </Field>
                     <Field help="yield" label={t('yield')} hint={t('optional')} error={harvestForm.fields.yieldQtlAcre}>
-                      <input name="yieldQtlAcre" type="number" min="0" step="0.1" inputMode="decimal" defaultValue={harvest.data?.yieldQtlAcre ?? ''} />
+                      <input name="yieldQtlAcre" type="number" min="0" max="1000" step="0.1" inputMode="decimal" defaultValue={harvest.data?.yieldQtlAcre ?? ''} />
                     </Field>
                     <Field help="input-cost" label={t('inputCost')} hint={t('optional')}>
                       <input name="inputCost" type="number" min="0" step="1" inputMode="numeric" defaultValue={harvest.data?.inputCost ?? ''} />
@@ -138,9 +173,9 @@ export default function CropPage({ params, searchParams }: {
                     <input name="problems" defaultValue={harvest.data?.problems.join(', ') ?? ''} />
                   </Field>
                   <Field label={t('notes')} hint={t('optional')}>
-                    <textarea name="notes" rows={2} defaultValue={harvest.data?.notes ?? ''} />
+                    <textarea name="notes" rows={2} maxLength={2000} defaultValue={harvest.data?.notes ?? ''} />
                   </Field>
-                  <ErrorBox error={harvestForm.error} />
+                  <ErrorBox error={cropRefusal(harvestForm.error, t)} />
                   <button className="btn" disabled={harvestForm.busy}>{harvested ? t('save') : t('saveHarvest')}</button>
                   {harvested && harvest.data && <span className="ok">{t('saved')}</span>}
                 </form>
@@ -154,7 +189,7 @@ export default function CropPage({ params, searchParams }: {
                        <>
                          <ShiftOffer key={id} calendar={c} onChange={calendar.setData} />
                          {c.cropCode === 'wheat' && (
-                           <WaterCard key={`water-${id}`} cycleId={id} sowingDate={c.sowingDate} changed={waterKey(c)}
+                           <WaterCard key={`water-${id}-${c.status}`} cycleId={id} sowingDate={c.sowingDate} changed={waterKey(c)}
                                       readOnly={harvested} onIrrigationsChanged={calendar.reload}
                                       taskName={(code) => {
                                         const task = c.tasks.find((x) => x.code === code);

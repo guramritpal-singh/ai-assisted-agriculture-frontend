@@ -9,6 +9,7 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 import type { Variety } from '@/features/crop-guide/model/types';
 import { changeCropDetails, changeSowingDate, cyclePath, cycleVarietiesPath } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { cropRefusal } from '../model/refusal';
 import { sowingDateLimits, sowingError } from '../model/sowingDate';
 import type { Calendar, CropDetails } from '../model/types';
 import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
@@ -52,7 +53,7 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
       if (changed) keep(await changeCropDetails(cycleId, details));
     }
   }, onClose);
-  const error = sowingError(edit.error, t);
+  const error = cropRefusal(sowingError(edit.error, t), t);
   const limits = sowingDateLimits();
 
   return (

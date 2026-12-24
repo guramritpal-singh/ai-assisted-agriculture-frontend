@@ -16,11 +16,13 @@ const isOpen = (task: Task) => task.status === 'pending' || task.status === 'ove
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 /**
- * Every stage of the crop, in order: the guide's, plus any the crop's own calendar has that the guide does not
- * (a crop started on an earlier edition). Those without a guide entry take their days from their tasks.
+ * Every stage of the crop, in order: the crop's own, from the calendar. An older server does not send them: then the
+ * guide's, plus any the calendar has that the guide does not (a crop started on an earlier edition). A stage with
+ * neither takes its days from its tasks.
  */
 function stagesOf(calendar: Calendar, guide: GuideStage[]): Stage[] {
-  const stages = new Map<string, Stage>(guide.map((s) => [s.code, s]));
+  const own: Stage[] = calendar.stages?.length ? calendar.stages : guide;
+  const stages = new Map<string, Stage>(own.map((s) => [s.code, s]));
   if (calendar.currentStage && !stages.has(calendar.currentStage.code)) {
     stages.set(calendar.currentStage.code, calendar.currentStage);
   }
@@ -75,6 +77,8 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const panelId = `${uid}-pipe-panel`;
 
   const stages = guide ? stagesOf(calendar, guide) : [];
+  // A harvested crop has nothing left to do: no counts of open tasks, and no buttons to mark them.
+  const closed = calendar.status === 'harvested';
   const das = calendar.daysAfterSowing;
   const current = stages.findIndex((s) => s.code === calendar.currentStage?.code);
   const home = startIndex(calendar, stages);
@@ -87,7 +91,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
     return stages[i].endDay < das ? 'past' : 'future';
   };
   const dates = (s: Stage) => t('windowRange', {
-    from: date(addDays(calendar.sowingDate, s.startDay)), to: date(addDays(calendar.sowingDate, s.endDay)),
+    from: date(s.startDate ?? addDays(calendar.sowingDate, s.startDay)), to: date(s.endDate ?? addDays(calendar.sowingDate, s.endDay)),
   });
 
   // Brings the picked stage to the middle of the row. Only the row scrolls, never the page.
@@ -119,7 +123,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
 
   const today = todayInPunjab();
   // Overdue first; the rest keep the calendar's order.
-  const due = showDue && guide && calendar.status !== 'harvested'
+  const due = showDue && guide && !closed
     ? calendar.tasks.filter((x) => isDueNow(x, today)).sort((a, b) => Number(b.status === 'overdue') - Number(a.status === 'overdue'))
     : [];
   const inStage = calendar.tasks.filter((x) => x.stage === selected?.code);
@@ -132,12 +136,12 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const item = (task: Task, label?: string) => (
     <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
               onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
-              readOnly={readOnly} recordButton stageName={label} />
+              readOnly={readOnly} closed={closed} recordButton stageName={label} />
   );
   const state = selected ? stateOf(index) : undefined;
   const wait = selected ? selected.startDay - das : 0;
   // Open tasks in stages before the farmer's own one, so they aren't missed when the row starts at today.
-  const leftover = calendar.tasks.filter((x) => isOpen(x) && !due.includes(x) && stages.findIndex((s) => s.code === x.stage) < home
+  const leftover = closed ? [] : calendar.tasks.filter((x) => isOpen(x) && !due.includes(x) && stages.findIndex((s) => s.code === x.stage) < home
     && stages.some((s) => s.code === x.stage));
   const firstLeftover = leftover.length ? Math.min(...leftover.map((x) => stages.findIndex((s) => s.code === x.stage))) : -1;
 
@@ -199,7 +203,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
               <div className="pipe-row" ref={row} role="tablist" aria-label={t('cycleStages')} onKeyDown={onKeyDown}>
                 {stages.map((s, i) => {
                   const at = stateOf(i);
-                  const left = at === 'past' ? calendar.tasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
+                  const left = at === 'past' && !closed ? calendar.tasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
                   const late = left.some((x) => x.status === 'overdue');
                   return (
                     <button key={s.code} id={tabId(s.code)} type="button" role="tab" className={`pipe-step pipe-${at}`}

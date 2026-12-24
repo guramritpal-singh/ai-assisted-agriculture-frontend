@@ -7,10 +7,8 @@ import { useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { cropsPath } from '@/features/crop/api/cropApi';
-import type { Crop } from '@/features/crop/model/types';
-import { guidePath } from '@/features/crop-guide/api/cropGuideApi';
-import type { GuideStage } from '@/features/crop-guide/model/types';
+import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
+import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath, updateMe } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
@@ -89,15 +87,20 @@ export default function ProfilePage() {
 
 function CropLine({ crop, crops }: { crop: FarmerCrop; crops?: Crop[] }) {
   const { t, pick, date } = useI18n();
-  const guide = useLoad<GuideStage[]>(guidePath(crop.cropCode));
+  // The calendar tells a stage the farmer reported from one the days suggest; the profile alone does not.
+  const calendar = useLoad<Calendar>(cyclePath(crop.cycleId));
   const c = crops?.find((x) => x.code === crop.cropCode);
-  const stage = guide.data?.find((s) => s.code === crop.stageCode);
+  const reported = calendar.data?.reportedStage;
+  const since = calendar.data?.reportedStageSince;
+  const byDays = calendar.data?.currentStage;
   return (
     <li>
       <Link className="list-item" href={`/crops/${crop.cycleId}`}>
         <strong>{c ? pick(c.nameEn, c.namePa) : crop.cropCode} · {crop.plotName}</strong>
         <span className="muted">
-          {stage ? t('stageSince', { stage: pick(stage.nameEn, stage.namePa), date: date(crop.stageSince) }) : t('stageNotReported')}
+          {!calendar.data ? (calendar.error ? t('stageNotReported') : t('loading'))
+            : reported && since ? t('stageSince', { stage: pick(reported.nameEn, reported.namePa), date: date(since) })
+            : byDays ? t('stageByDays', { stage: pick(byDays.nameEn, byDays.namePa) }) : t('stageNotReported')}
         </span>
       </Link>
     </li>
