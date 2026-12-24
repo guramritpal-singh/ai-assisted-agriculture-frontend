@@ -5,6 +5,7 @@ import { ApiError } from '@/common/api/client';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
+import { cropRefusal } from '@/features/crop/model/refusal';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { addIrrigation, removeIrrigation } from '../api/irrigationApi';
 import type { Irrigation } from '../model/types';
@@ -45,6 +46,7 @@ export function WaterCard({ cycleId, sowingDate, changed, taskName, onIrrigation
     }
   }
 
+  const addRefused = cropRefusal(add.error, t);
   // A server without the water record yet: no card.
   if (water.error?.status === 404) return null;
   const today = todayInPunjab();
@@ -76,14 +78,14 @@ export function WaterCard({ cycleId, sowingDate, changed, taskName, onIrrigation
               ))}
             </ul>
           )}
-          <ErrorBox error={removeError} />
+          <ErrorBox error={cropRefusal(removeError, t)} />
           {!readOnly && (
             <form className="stack" onSubmit={add.onSubmit}>
               <Field label={t('addIrrigation')} error={add.fields.irrigatedOn}>
                 <input name="irrigatedOn" type="date" required defaultValue={today} min={sowingDate} max={today} />
               </Field>
-              <ErrorBox error={add.error instanceof ApiError && add.error.status === 409
-                ? new ApiError(t('irrigationTwice'), 409) : add.error} />
+              <ErrorBox error={addRefused === add.error && add.error instanceof ApiError && add.error.status === 409
+                ? new ApiError(t('irrigationTwice'), 409) : addRefused} />
               <button className="btn ghost" disabled={add.busy}>{t('add')}</button>
             </form>
           )}

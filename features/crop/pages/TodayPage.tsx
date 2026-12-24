@@ -14,6 +14,7 @@ import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
+import { isDueNow } from '../model/due';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -64,10 +65,8 @@ export default function TodayPage() {
       {cycles.data.map((c) => {
         const open = c.tasks.filter((x) => x.status === 'pending' || x.status === 'overdue');
         const overdue = open.filter((x) => x.status === 'overdue');
-        // A task the weather calls for is today's work, even before its window starts.
-        const isNow = (x: (typeof open)[number]) => x.windowStart <= today || x.weather?.effect === 'do_now';
-        const now = open.filter((x) => x.status === 'pending' && isNow(x));
-        const soon = open.filter((x) => x.status === 'pending' && !isNow(x) && x.windowStart <= addDays(today, 14)).slice(0, 2);
+        const now = open.filter((x) => x.status === 'pending' && isDueNow(x, today));
+        const soon = open.filter((x) => !isDueNow(x, today) && x.windowStart <= addDays(today, 14)).slice(0, 2);
         const plot = plotOf(c.plotId);
         return (
           <section key={c.cycleId} className="card stack">
@@ -75,7 +74,7 @@ export default function TodayPage() {
               <h2>{plot?.name ?? '—'} · {cropName(c.cropCode)}</h2>
               <Link href={`/crops/${c.cycleId}`} className="link">{t('openCrop')} →</Link>
             </div>
-            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
+            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>

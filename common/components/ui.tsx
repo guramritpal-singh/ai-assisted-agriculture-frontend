@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError } from '@/common/api/client';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
@@ -27,9 +27,13 @@ export function useSubmit<T>(action: (form: HTMLFormElement) => Promise<T>, onDo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const fields = error instanceof ApiError ? error.fields : {};
+  // A second submit can arrive before the button is drawn disabled.
+  const running = useRef(false);
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setError(undefined);
     try {
@@ -37,6 +41,7 @@ export function useSubmit<T>(action: (form: HTMLFormElement) => Promise<T>, onDo
     } catch (err) {
       setError(err);
     } finally {
+      running.current = false;
       setBusy(false);
     }
   }

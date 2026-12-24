@@ -3,16 +3,22 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
 import { guideOf } from '@/features/crop-guide/api/cropGuideApi';
-import type { GuideStage } from '@/features/crop-guide/model/types';
+import type { Stage } from '../model/types';
 
 /**
  * The season as one bar, coloured from bare soil through green growth to ripe grain, with a marker at today.
  * Stage widths follow their length in days, so the farmer sees how far through the season the crop is.
  */
-export function SeasonRuler({ cropCode, das }: { cropCode: string; das: number }) {
+export function SeasonRuler({ cropCode, das, stages: own }: {
+  cropCode: string; das: number;
+  /** The crop's own stages; without them (an older server) the live guide's are used. */
+  stages?: Stage[];
+}) {
   const { t, pick } = useI18n();
-  const [stages, setStages] = useState<GuideStage[]>();
-  useEffect(() => { guideOf(cropCode).then(setStages).catch(() => setStages([])); }, [cropCode]);
+  const [guide, setGuide] = useState<Stage[]>();
+  const hasOwn = !!own?.length;
+  useEffect(() => { if (!hasOwn) guideOf(cropCode).then(setGuide).catch(() => setGuide([])); }, [cropCode, hasOwn]);
+  const stages = hasOwn ? own : guide;
   if (!stages?.length) return <div className="ruler ruler-empty" aria-hidden />;
 
   const first = stages[0].startDay;

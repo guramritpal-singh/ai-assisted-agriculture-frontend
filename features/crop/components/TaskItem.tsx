@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '@/common/api/client';
 import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { todayInPunjab } from '@/common/lib/dates';
+import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { WHEAT_IRRIGATION_CODES } from '@/features/irrigation-rule/model/types';
 import { AdviceHeld } from '@/features/advice-check/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag';
@@ -13,6 +13,7 @@ import { AskExpertDialog } from '@/features/ask-expert/components/AskExpertDialo
 import type { Observation } from '@/features/ask-expert/model/types';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { cropRefusal } from '../model/refusal';
 import type { Calendar, Task } from '../model/types';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
 import { WeatherNotice } from './WeatherNotice';
@@ -22,14 +23,18 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false }: {
+export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName }: {
   task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
   /** An expert looking at a farmer's crop: no Done / Skip / Ask Expert. */
   readOnly?: boolean;
+  /** A harvested crop: no Done / Skip / Undo; asking and recording stay. */
+  closed?: boolean;
   /** The crop page: every task gets "Record what you see", opening the form with this task already set. */
   recordButton?: boolean;
+  /** Said under the title when the task is listed away from its own stage. */
+  stageName?: string;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -48,6 +53,10 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   );
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const open = task.status === 'pending' || task.status === 'overdue';
+  // The server refuses Done more than a week before the task's window; Skip stays.
+  const doneFrom = addDays(task.windowStart, -7);
+  const tooEarly = todayInPunjab() < doneFrom;
+  const refused = cropRefusal(error, t);
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
     : notes === PAST_AT_START ? t('notePastAtStart') : notes;
@@ -85,6 +94,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         <span className={`kind kind-${task.kind}`} aria-hidden />
         <div className="task-title">
           <strong>{pick(task.titleEn, task.titlePa)}</strong>
+          {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
           <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
         </div>
         <StatusChip status={task.status} />
@@ -106,7 +116,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         </details>
       )}
       {task.status === 'done' && task.irrigatedOn && <p>{t('irrigatedOn', { date: date(task.irrigatedOn) })}</p>}
-      {!readOnly && asking && open && (
+      {!readOnly && !closed && asking && open && (
         <form className="stack" onSubmit={saveDate}>
           <label className="field">
             <span className="field-label">{t('whenIrrigated')}</span>
@@ -120,10 +130,13 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           </div>
         </form>
       )}
-      {!readOnly && !(asking && open) && <div className="task-actions">
-        {open ? (
+      {!readOnly && !closed && open && tooEarly && <p className="muted">{t('doneFrom', { date: date(doneFrom) })}</p>}
+      {!readOnly && !(asking && open && !closed) && <div className="task-actions">
+        {closed ? null : open ? (
           <>
-            <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
+            {!tooEarly && (
+              <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
+            )}
             <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>
           </>
         ) : (
@@ -142,7 +155,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         {questionsButton}
       </div>}
       {readOnly && questionsButton && <div className="task-actions">{questionsButton}</div>}
-      {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
+      {!readOnly && <ErrorBox error={asking && refused === error && error instanceof ApiError && error.status === 409
+        ? new ApiError(t('irrigationTwice'), 409) : refused} />}
       {!readOnly && askOpen && (
         <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} fixedTask={recordButton}
                          onAdded={(o) => { refreshQuestions(cycleId); onRecorded?.(o); }}

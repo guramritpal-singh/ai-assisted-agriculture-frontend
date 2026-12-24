@@ -1,6 +1,10 @@
 import type { AdviceState } from '@/features/advice-check/model/types';
 
-export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
+export type Stage = {
+  code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number;
+  /** Set on the crop's own stages (Calendar.stages). */
+  startDate?: string; endDate?: string;
+};
 
 export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
 
@@ -39,6 +43,8 @@ export type Calendar = {
   reportedStage: Stage | null; reportedStageSince: string | null;
   editionSeason: string | null;
   // The rest are absent from an older server.
+  /** The crop's own stages in order, with their dates: its edition's and variety's, not the live guide's. */
+  stages?: Stage[];
   /** The variety's usual sowing window, else the crop's, as "MM-DD". */
   sowingWindowFrom?: string | null; sowingWindowTo?: string | null; sownLate?: boolean;
   /** Days the tasks still to do were moved; 0 means PAU's days. */
