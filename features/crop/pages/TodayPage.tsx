@@ -49,10 +49,7 @@ export default function TodayPage() {
 
   return (
     <div className="stack-lg">
-      <div className="row between">
-        <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
-        {cycles.data.length > 0 && <Link className="btn ghost" href="/crops/new">+ {t('startCrop')}</Link>}
-      </div>
+      <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
       {relevant.map((a) => (
         <aside key={a.id} className={`alert alert-${a.severity}`}>
           <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
