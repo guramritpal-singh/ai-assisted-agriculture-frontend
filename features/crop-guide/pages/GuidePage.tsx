@@ -121,7 +121,7 @@ export default function GuidePage() {
           {myTasks ? (
             <ul className="tasks">
               {myTasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
+                <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} sowingDate={calendar.data!.sowingDate} onChange={calendar.setData}
                           tasks={calendar.data!.tasks} />
               ))}
             </ul>
@@ -172,7 +172,7 @@ export default function GuidePage() {
               <h3 className="eyebrow">{t('comingUp')}</h3>
               <ul className="tasks">
                 {nextUp.map((task) => (
-                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} sowingDate={calendar.data!.sowingDate} onChange={calendar.setData}
                             tasks={calendar.data!.tasks} />
                 ))}
               </ul>

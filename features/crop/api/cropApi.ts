@@ -1,5 +1,5 @@
 import { api, send } from '@/common/api/client';
-import type { Calendar, CropDetails } from '../model/types';
+import type { Calendar, CropDetails, MissedAnswer } from '../model/types';
 
 export const cropsPath = '/crops';
 /** Every crop now growing, newest sowing first. */
@@ -22,3 +22,6 @@ export const reportStage = (cycleId: string, stageCode: string) => send<Calendar
 /** doneOn is the day a wheat irrigation was done. */
 export const updateTask = (taskId: string, status: 'pending' | 'done' | 'skipped', doneOn?: string) =>
   send<Calendar>('PATCH', `/tasks/${taskId}`, { status, doneOn });
+/** Answers "Did you irrigate?" on an overdue wheat irrigation; the dates go with 'irrigated' and 'rained', the note with 'other'. */
+export const answerMissedIrrigation = (taskId: string, body: { answer: MissedAnswer; irrigatedOn?: string; rainedOn?: string; note?: string }) =>
+  send<Calendar>('PUT', `/tasks/${taskId}/missed-irrigation`, body);
