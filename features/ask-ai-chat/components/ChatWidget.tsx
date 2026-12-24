@@ -7,8 +7,10 @@ import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag'
 import type { chatApi } from '../api/chatApi';
 import type { ChatConversation, ChatMessage } from '../model/types';
 import { AnswerText } from './AnswerText';
+import { MicButton, MicStatus } from './MicButton';
 import { Sources } from './Sources';
 import { useChatSession } from './useChatSession';
+import { useSpeechInput } from './useSpeechInput';
 
 /** Where the open chat is remembered in this tab. */
 const OPEN_CHAT_KEY = 'chatConversation';
@@ -29,6 +31,7 @@ export function ChatWidget() {
     },
   });
   const { api, conversationId, messages, pending, error, input, setInput, load } = chat;
+  const speech = useSpeechInput(input, setInput, !!pending);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
@@ -105,10 +108,12 @@ export function ChatWidget() {
               </div>
               <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
                 <textarea ref={box} value={input} onChange={(e) => setInput(e.target.value)} rows={2} maxLength={1000}
-                          placeholder={t('chatPlaceholder')} aria-label={t('chatPlaceholder')}
+                          placeholder={speech.listening ? t('micListening') : t('chatPlaceholder')} aria-label={t('chatPlaceholder')}
                           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+                <MicButton speech={speech} className="btn ghost chat-mic" disabled={!!pending} />
                 <button className="btn" disabled={!!pending || !input.trim()}>{t('chatSend')}</button>
               </form>
+              <MicStatus speech={speech} className="chat-note mic-status" />
               <p className="chat-note">{t('chatCheck')}</p>
             </>
           )}

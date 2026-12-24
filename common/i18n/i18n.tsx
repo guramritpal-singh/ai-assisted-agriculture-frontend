@@ -23,6 +23,8 @@ const en = {
   seeCycle: 'See the full crop cycle', cycleTitle: 'Crop cycle', cycleIntro: 'Days are counted from the day you sow or plant.', cycleStages: 'Stages', cycleTasks: 'Tasks', cycleTask: 'Task', cycleWhen: 'When', cycleWeek: 'Week {n}', cycleWeeks: 'Weeks {from}–{to}', cycleWeekBefore: 'The week before', cycleWeeksBefore: '{n} weeks before', cycleOwnDate: 'The date of your crop on {field}. Choose another day to see its dates.', cycleExampleDate: 'These dates are an example. Choose the day you plan to sow or plant.', cycleOlder: 'Your crop started on an earlier calendar ({season}), so its dates on Today can differ from these.', cyclePage: 'PAU page', cycleMaturity: 'Days to maturity', cycleSowing: 'Sowing window', cycleNoVarieties: 'No varieties listed.',
   chatOpen: 'Ask', chatTitle: 'Ask Crop Guide', chatClose: 'Close', chatNew: 'New chat', chatHistory: 'Earlier chats',
   chatBack: 'Back', chatPlaceholder: 'Ask about your crop: sowing, fertiliser, weeds, pests…', chatSend: 'Send',
+  micStart: 'Speak your question', micStop: 'Stop listening', micListening: 'Listening… speak now. It stops when you pause.',
+  micDenied: 'The microphone is blocked. Allow it for this site in your browser settings.', micFailed: 'Could not hear that. Try again, or type your question.',
   chatIntro: 'Ask a question about your crops. Answers come from PAU\'s Package of Practices, with the page they are on.',
   chatExamples: 'For example: Which herbicide for gulli danda in wheat? · How much urea for basmati?',
   chatSearching: 'Looking in the PAU booklets…', chatWriting: 'Writing the answer…',
@@ -355,6 +357,8 @@ export type Key = keyof typeof en;
 const pa: Record<Key, string> = {
   chatOpen: 'ਪੁੱਛੋ', chatTitle: 'ਫ਼ਸਲ ਗਾਈਡ ਨੂੰ ਪੁੱਛੋ', chatClose: 'ਬੰਦ ਕਰੋ', chatNew: 'ਨਵੀਂ ਗੱਲਬਾਤ', chatHistory: 'ਪਿਛਲੀਆਂ ਗੱਲਾਂ',
   chatBack: 'ਪਿੱਛੇ', chatPlaceholder: 'ਆਪਣੀ ਫ਼ਸਲ ਬਾਰੇ ਪੁੱਛੋ: ਬਿਜਾਈ, ਖਾਦ, ਨਦੀਨ, ਕੀੜੇ…', chatSend: 'ਭੇਜੋ',
+  micStart: 'ਬੋਲ ਕੇ ਪੁੱਛੋ', micStop: 'ਸੁਣਨਾ ਬੰਦ ਕਰੋ', micListening: 'ਸੁਣ ਰਿਹਾ ਹੈ… ਹੁਣ ਬੋਲੋ। ਰੁਕਣ ’ਤੇ ਆਪੇ ਬੰਦ ਹੋ ਜਾਵੇਗਾ।',
+  micDenied: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਸਾਈਟ ਨੂੰ ਇਜਾਜ਼ਤ ਦਿਓ।', micFailed: 'ਆਵਾਜ਼ ਸਮਝ ਨਹੀਂ ਆਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਲਿਖ ਕੇ ਪੁੱਛੋ।',
   chatIntro: 'ਆਪਣੀਆਂ ਫ਼ਸਲਾਂ ਬਾਰੇ ਸਵਾਲ ਪੁੱਛੋ। ਜਵਾਬ PAU ਦੀ ਖੇਤੀ ਸਿਫ਼ਾਰਸ਼ਾਂ ਦੀ ਕਿਤਾਬ ਵਿੱਚੋਂ ਆਉਂਦੇ ਹਨ, ਸਫ਼ੇ ਦੇ ਨੰਬਰ ਨਾਲ।',
   chatExamples: 'ਜਿਵੇਂ: ਕਣਕ ਵਿੱਚ ਗੁੱਲੀ ਡੰਡੇ ਲਈ ਕਿਹੜੀ ਦਵਾਈ? · ਬਾਸਮਤੀ ਵਿੱਚ ਯੂਰੀਆ ਕਿੰਨਾ?',
   chatSearching: 'PAU ਦੀਆਂ ਕਿਤਾਬਾਂ ਵਿੱਚ ਲੱਭ ਰਹੇ ਹਾਂ…', chatWriting: 'ਜਵਾਬ ਲਿਖ ਰਹੇ ਹਾਂ…',

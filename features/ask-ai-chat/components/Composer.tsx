@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
+import { MicButton, MicStatus } from './MicButton';
+import { useSpeechInput } from './useSpeechInput';
 
 /** The Ask AI page's question box: it grows with the text; Enter sends, Shift+Enter starts a new line. */
 export function Composer({ value, onChange, onSend, onStop, streaming, disabled, crops, crop, onCrop }: {
@@ -10,6 +12,7 @@ export function Composer({ value, onChange, onSend, onStop, streaming, disabled,
 }) {
   const { t } = useI18n();
   const box = useRef<HTMLTextAreaElement>(null);
+  const speech = useSpeechInput(value, onChange, streaming || disabled);
 
   // As tall as its text, up to the max-height in the stylesheet, after which it scrolls.
   useEffect(() => {
@@ -25,7 +28,7 @@ export function Composer({ value, onChange, onSend, onStop, streaming, disabled,
     <div className="ask-composer">
       <form className="ask-box" onSubmit={(e) => { e.preventDefault(); onSend(); }}>
         <textarea ref={box} value={value} onChange={(e) => onChange(e.target.value)} rows={1} maxLength={1000}
-                  placeholder={t('expertChatPlaceholder')} aria-label={t('expertChatPlaceholder')}
+                  placeholder={speech.listening ? t('micListening') : t('expertChatPlaceholder')} aria-label={t('expertChatPlaceholder')}
                   onKeyDown={(e) => {
                     // Enter that only finishes a word being composed (Punjabi keyboards) does not send.
                     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); }
@@ -37,6 +40,7 @@ export function Composer({ value, onChange, onSend, onStop, streaming, disabled,
               {crops.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           )}
+          <MicButton speech={speech} className="ask-mic" disabled={streaming || disabled} />
           {/* Keys keep React from turning the stop button into the send button mid-click, which would submit the form. */}
           {streaming ? (
             <button key="stop" type="button" className="ask-send" onClick={onStop} aria-label={t('askStop')} title={t('askStop')}>
@@ -51,6 +55,7 @@ export function Composer({ value, onChange, onSend, onStop, streaming, disabled,
           )}
         </div>
       </form>
+      <MicStatus speech={speech} className="ask-note mic-status" />
       <p className="ask-note">{t('expertChatCheck')}</p>
     </div>
   );

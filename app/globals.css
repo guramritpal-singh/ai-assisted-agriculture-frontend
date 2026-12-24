@@ -571,6 +571,16 @@ body:has(.page-chat) .top { flex: none; }
 .ask-send { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
   background: var(--green); color: #fff; cursor: pointer; }
 .ask-send:disabled { opacity: .4; cursor: default; }
+/* Speak instead of typing: the mic beside Send, red and pulsing while it listens. */
+.ask-mic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line);
+  border-radius: 50%; background: var(--card); color: var(--green); cursor: pointer; }
+.ask-mic:disabled { opacity: .4; cursor: default; }
+.chat-input .chat-mic { flex: none; width: 44px; padding: 0; display: grid; place-items: center; }
+.mic-btn.listening { background: var(--red); border-color: var(--red); color: #fff; animation: mic-pulse 1.4s ease-out infinite; }
+@keyframes mic-pulse { 0% { box-shadow: 0 0 0 0 rgb(179 38 30 / .45); } 100% { box-shadow: 0 0 0 10px rgb(179 38 30 / 0); } }
+@media (prefers-reduced-motion: reduce) { .mic-btn.listening { animation: none; } }
+.mic-status { font-weight: 600; color: var(--green); }
+.mic-status.mic-error { color: var(--red); }
 .ask-note { margin-top: .4rem; text-align: center; font-size: .75rem; color: var(--muted); }
 
 /* On a phone the chats are a drawer over the chat, to the right of the app's left bar. */
