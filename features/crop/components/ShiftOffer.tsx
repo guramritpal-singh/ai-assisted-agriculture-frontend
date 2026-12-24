@@ -5,6 +5,7 @@ import { ErrorBox } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { shiftTasks } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { cropRefusal } from '../model/refusal';
 import type { Calendar } from '../model/types';
 
 /** What an offer is about: a new stage report or a different gap makes a new one. */
@@ -16,7 +17,8 @@ export function ShiftOffer({ calendar, onChange }: { calendar: Calendar; onChang
   const [hidden, setHidden] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
-  const gap = calendar.stageGap ?? null;
+  // With no stage reported there is nothing to be away from the dates.
+  const gap = calendar.reportedStage === null ? null : calendar.stageGap ?? null;
   const shifted = calendar.shiftDays ?? 0;
   const offer = gap !== null && !!calendar.canShift && hidden !== offerKey(calendar);
   const farOff = gap !== null && !calendar.canShift;
@@ -58,7 +60,7 @@ export function ShiftOffer({ calendar, onChange }: { calendar: Calendar; onChang
           <button type="button" className="link" disabled={busy} onClick={() => shift(0)}>{t('backToPauDates')}</button>
         </p>
       )}
-      <ErrorBox error={error} />
+      <ErrorBox error={cropRefusal(error, t)} />
     </div>
   );
 }

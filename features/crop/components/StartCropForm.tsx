@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { formBody } from '@/common/api/client';
+import { api, ApiError, formBody } from '@/common/api/client';
 import { ChoiceSelect } from '@/common/choices/choices';
 import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
@@ -12,13 +12,16 @@ import { addPlot } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
 import { editionPath, varietiesPath } from '@/features/crop-guide/api/cropGuideApi';
 import type { Edition, Variety } from '@/features/crop-guide/model/types';
-import { cropsPath, startCycle } from '../api/cropApi';
+import { activeCyclesPath, cropsPath, startCycle } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
-import { isLate } from '../model/sowingWindow';
-import type { Crop } from '../model/types';
+import { sowingDateLimits, sowingError } from '../model/sowingDate';
+import { inWindow, isLate } from '../model/sowingWindow';
+import type { Calendar, Crop } from '../model/types';
 import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
 
 const NEW_FIELD = 'new';
+// Stands for "the field already has a growing crop" until it is shown, in the language then chosen.
+const FIELD_TAKEN = 'fieldTaken';
 // Inputs that describe the field, not the crop: they are taken out before the crop is sent.
 const FIELD_INPUTS = ['plotChoice', 'newFieldName', 'newVillage', 'newDistrict'];
 
@@ -42,11 +45,24 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
   const usual = variety?.sowingFrom && variety.sowingTo ? variety : edition.data;
   const from = usual?.sowingFrom;
   const to = usual?.sowingTo;
-  const late = from && to && sowingDate && isLate(sowingDate, from, to) ? { from, to } : null;
+  const outside = from && to && sowingDate && !inWindow(sowingDate, from, to) ? { from, to } : null;
+  const late = !!outside && isLate(sowingDate, outside.from, outside.to);
   const terms = termsFor(chosen);
   const known = plots ?? [];
-  const [plotChoice, setPlotChoice] = useState(
+  const [picked, setPlotChoice] = useState(
     initialPlotId && known.some((p) => p.id === initialPlotId) ? initialPlotId : known[0]?.id ?? NEW_FIELD);
+  // A field takes one growing crop at a time. If this cannot be loaded, the server still refuses a second one.
+  const growing = useLoad<Calendar[]>(activeCyclesPath);
+  const cropOn = (id: string) => growing.data?.find((c) => c.plotId === id)?.cropCode;
+  const plotChoice = picked !== NEW_FIELD && cropOn(picked) ? known.find((p) => !cropOn(p.id))?.id ?? NEW_FIELD : picked;
+  const fieldName = (id: string, name: string) => {
+    const code = cropOn(id);
+    if (!code) return name;
+    const crop = crops.data?.find((c) => c.code === code);
+    return t('fieldGrowing', { field: name, crop: crop ? pick(crop.nameEn, crop.namePa) : code });
+  };
+  // Stays true once the crop is started, while its page is still opening.
+  const [started, setStarted] = useState(false);
   // A field made here is kept, so trying again after a crop error does not add the same field twice.
   const [madeField, setMadeField] = useState<Plot>();
 
@@ -62,8 +78,29 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
       target = field.id;
     }
     for (const name of FIELD_INPUTS) delete body[name];
-    return startCycle({ ...body, plotId: target });
-  }, (calendar) => router.push(`/crops/${calendar.cycleId}`));
+    try {
+      return await startCycle({ ...body, plotId: target });
+    } catch (e) {
+      // A 409 has other causes too, so the field is looked up again before saying it is taken.
+      if (e instanceof ApiError && e.status === 409) {
+        const now = await api<Calendar[]>(activeCyclesPath).catch(() => []);
+        if (now.some((c) => c.plotId === target)) {
+          growing.reload();
+          throw new ApiError(FIELD_TAKEN, 409);
+        }
+      }
+      throw e;
+    }
+  }, (calendar) => {
+    setStarted(true);
+    router.push(`/crops/${calendar.cycleId}`);
+  });
+  const error = start.error instanceof ApiError && start.error.message === FIELD_TAKEN
+    ? new ApiError(t('fieldTaken'), 409) : sowingError(start.error, t);
+  const limits = sowingDateLimits();
+  const saving = start.busy || started;
+  // The one field this form is for already has a crop.
+  const full = !!plotId && !!cropOn(plotId);
 
   const newField = !plotId && plotChoice === NEW_FIELD && !madeField;
 
@@ -74,12 +111,13 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
         <Field label={t('whichField')}>
           <select name="plotChoice" value={madeField ? madeField.id : plotChoice} disabled={!!madeField}
                   onChange={(e) => setPlotChoice(e.target.value)}>
-            {known.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            {known.map((p) => <option key={p.id} value={p.id} disabled={!!cropOn(p.id)}>{fieldName(p.id, p.name)}</option>)}
             {madeField && <option value={madeField.id}>{madeField.name}</option>}
             <option value={NEW_FIELD}>{t('newFieldOption')}</option>
           </select>
         </Field>
       )}
+      {(full || (!plotId && known.some((p) => cropOn(p.id)))) && <p className="muted">{t('fieldHasCrop')}</p>}
       {newField && (
         <div className="grid2">
           <Field help="field-name" label={t('fieldName')} hint={t('fieldNameHint')} error={start.fields.name}>
@@ -102,19 +140,23 @@ export function StartCropForm({ plotId, plots, initialPlotId, heading = true }: 
             <VarietyOptions varieties={varieties.data} sowingDate={sowingDate} />
           </select>
         </Field>
-        <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)} error={start.fields.sowingDate}>
-          <input name="sowingDate" type="date" required value={sowingDate} onChange={(e) => setSowingDate(e.target.value)} />
+        <Field help="sowing-date" label={t(terms.dateLabel)} hint={terms.dateHint && t(terms.dateHint)}
+               error={error === start.error ? start.fields.sowingDate : undefined}>
+          <input name="sowingDate" type="date" required min={limits.min} max={limits.max} value={sowingDate}
+                 onChange={(e) => setSowingDate(e.target.value)} />
         </Field>
         <CropDetailInputs cropCode={chosen} errors={start.fields} />
       </div>
-      {late && (
+      {outside && (
         <div className="notice" role="status">
-          <p>{t(terms.lateText, { from: date(`2000-${late.from}`), to: date(`2000-${late.to}`) })}</p>
-          <p>{t('lateAskLater')}</p>
+          <p>{t(late ? terms.lateText : terms.earlyText, { from: date(`2000-${outside.from}`), to: date(`2000-${outside.to}`) })}</p>
+          {late && <p>{t('lateAskLater')}</p>}
         </div>
       )}
-      <ErrorBox error={start.error} />
-      <button className="btn" disabled={start.busy || !chosen}>{start.busy ? t('saving') : t('startCrop')}</button>
+      <ErrorBox error={error} />
+      <button className="btn" disabled={saving || full || !chosen || (!growing.data && !growing.error)}>
+        {saving ? t('saving') : t('startCrop')}
+      </button>
     </form>
   );
 }

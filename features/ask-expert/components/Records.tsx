@@ -3,10 +3,13 @@
 import { useState } from 'react';
 import { ErrorBox, Field, StatusChip, useSubmit } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
+import { isStageTask } from '@/features/crop/model/followUp';
 import type { Task } from '@/features/crop/model/types';
 import { addObservation, giveFeedback } from '../api/recordApi';
 import type { Advice, Feedback, Observation } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
+import { MicButton, MicStatus } from '@/features/ask-ai-chat/components/MicButton';
+import { useSpeechInput } from '@/features/ask-ai-chat/components/useSpeechInput';
 
 /** Phone photos are often 4–8 MB. Send a 1600-pixel JPEG instead: plenty for a leaf, and quick on a rural connection. */
 async function shrink(file: File): Promise<Blob> {
@@ -34,6 +37,11 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
   const { t, pick } = useI18n();
   const [preview, setPreview] = useState<string>();
   const [noInput, setNoInput] = useState(false);
+  // A question cannot be about a follow-up task: the server refuses its id.
+  const choosable = tasks.filter(isStageTask);
+  // The note is typed or spoken (the mic adds what is said after what is already there).
+  const [note, setNote] = useState('');
+  const setNoteFrom = (value: string) => { setNote(value); setNoInput(false); };
   const { busy, error, onSubmit } = useSubmit(async (form) => {
     const data = new FormData(form);
     const file = data.get('photo') as File | null;
@@ -49,14 +57,16 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
     return addObservation(cycleId, body);
   }, (o, form) => {
     form.reset();
+    setNote('');
     setPreview(undefined);
     onAdded(o);
   });
+  const speech = useSpeechInput(note, setNoteFrom, busy);
 
   return (
     <form className={inDialog ? 'stack' : 'card stack'} id={inDialog ? undefined : 'record'} onSubmit={onSubmit} onChange={() => setNoInput(false)}>
       <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
-      {fixedTask && taskId && tasks.some((x) => x.id === taskId) ? (
+      {fixedTask && taskId && choosable.some((x) => x.id === taskId) ? (
         <p>
           <span className="muted">{t('forTask')}: </span>
           <strong>{(() => { const x = tasks.find((y) => y.id === taskId)!; return pick(x.titleEn, x.titlePa); })()}</strong>
@@ -66,7 +76,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
         <Field label={t('forTask')}>
           <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
             <option value="">{t('noTask')}</option>
-            {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
+            {choosable.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
           </select>
         </Field>
       )}
@@ -79,8 +89,16 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
       </Field>
       {preview && <img className="preview" src={preview} alt="" />}
       <Field help="note" label={t('note')}>
-        <textarea name="text" rows={3} placeholder={t('notePlaceholder')} />
+        <textarea name="text" rows={3} value={note} onChange={(e) => setNoteFrom(e.target.value)}
+                  placeholder={speech.listening ? t('micListening') : t('notePlaceholder')} />
       </Field>
+      {speech.supported && (
+        <div className="note-mic">
+          <MicButton speech={speech} className="ask-mic" disabled={busy} />
+          <MicStatus speech={speech} className="mic-status" />
+          {!speech.listening && !speech.error && <span className="muted">{t('micStart')}</span>}
+        </div>
+      )}
       {noInput && <div className="error" role="alert">{t('needPhotoOrNote')}</div>}
       <ErrorBox error={error} />
       <button className="btn" disabled={busy}>{busy ? t('saving') : t('sendRecord')}</button>

@@ -12,9 +12,10 @@ import { productsPath } from '@/features/crop-guide/api/cropGuideApi';
 import type { Product } from '@/features/crop-guide/model/types';
 import { reviewDiagnosis, waitingReviewsPath } from '../api/recordApi';
 import type { AiDraft, Returned, ReviewItem } from '../model/types';
-import { AiDraftNotice, AiMarker, answerFields, draftFields } from './AiDraftStatus';
+import { AiDraftNotice, AiMarker, answerFields, draftFields, draftKey } from './AiDraftStatus';
 import { AiTrail } from './AiTrail';
 import { ExpandRow } from './ExpandRow';
+import { followUpsFrom, FollowUpRows, rowsFrom } from './FollowUpRows';
 import { ReviewHeader } from './ReviewHeader';
 
 /** Photos farmers sent to an expert, oldest first. A row opens to show the whole query and the form to answer it. */
@@ -76,7 +77,10 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
   onDraft: (draft: AiDraft) => void; onDone: () => void;
 }) {
   const { t } = useI18n();
-  const answer = useSubmit((form) => reviewDiagnosis(item.diagnosisId, formBody(form)), onDone);
+  const answer = useSubmit((form) => {
+    const followUps = followUpsFrom(rows);
+    return reviewDiagnosis(item.diagnosisId, { ...formBody(form), ...(followUps.length > 0 && { followUps }) });
+  }, onDone);
   const draft = item.aiDraft;
   const ready = draft?.status === 'ready' ? draft : null;
   // The boxes are filled once, when the form first shows. A draft that arrives or changes later waits for the
@@ -85,14 +89,16 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
   const returned = item.returned;
   const initial = ready && !returned ? ready : null;
   const [fields, setFields] = useState(() => (initial ? draftFields(initial) : answerFields));
-  const [used, setUsed] = useState(() => (initial ? JSON.stringify(draftFields(initial)) : null));
+  const [rows, setRows] = useState(() => rowsFrom(initial?.followUps));
+  const [used, setUsed] = useState(() => (initial ? draftKey(initial) : null));
   // The draft that was sent is the previous answer itself, which the panel above the form already offers.
   const sent = returned && ready?.autoSent ? ready : null;
   const set = (name: keyof typeof answerFields) => (e: { target: { value: string } }) =>
     setFields((f) => ({ ...f, [name]: e.target.value }));
   function applyDraft(d: AiDraft) {
     setFields(draftFields(d));
-    setUsed(JSON.stringify(draftFields(d)));
+    setRows(rowsFrom(d.followUps));
+    setUsed(draftKey(d));
   }
   function applyPrevious({ previousAnswer: p }: Returned) {
     // The product and source come from the draft that was sent, when it is still here.
@@ -112,7 +118,7 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
       {returned && <PreviousAnswer returned={returned} onUse={() => applyPrevious(returned)} />}
       {!sent && (
         <AiDraftNotice diagnosisId={item.diagnosisId} draft={draft} unapprovedProduct={unapproved}
-                       isNew={!!ready && JSON.stringify(draftFields(ready)) !== used}
+                       isNew={!!ready && draftKey(ready) !== used}
                        onUse={() => ready && applyDraft(ready)} onRetried={onDraft} />
       )}
       <form className="stack" onSubmit={answer.onSubmit}>
@@ -131,6 +137,7 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
         <Field label={t('adviceText')} help="expert-advice" hint={t('optional')}>
           <textarea name="advice" rows={used ? 7 : 3} value={fields.advice} onChange={set('advice')} />
         </Field>
+        <FollowUpRows rows={rows} onChange={setRows} />
         <div className="grid2">
           <Field label={t('product')} help="expert-product" hint={t('onlyApproved')} error={answer.fields.productId}>
             <select name="productId" value={productId} onChange={set('productId')}>

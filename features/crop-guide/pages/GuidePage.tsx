@@ -10,7 +10,9 @@ import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag'
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
 import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
+import { isStageTask } from '@/features/crop/model/followUp';
 import { termsFor } from '@/features/crop/model/cropTerms';
+import { cropRefusal } from '@/features/crop/model/refusal';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/profile/api/farmerApi';
 import type { FarmerProfile } from '@/features/profile/model/types';
@@ -45,19 +47,27 @@ export default function GuidePage() {
         .map((c) => ({ code: c.cropCode, nameEn: c.cropNameEn, namePa: c.cropNamePa, plotName: c.plotName }))
     : crops.data;
   const crop = listed?.find((c) => c.code === code);
-  const mine = me.data?.crops.find((c) => c.cropCode === code);
+  // The same crop can be growing on more than one field; the farmer picks which one this is about.
+  const fields = me.data?.crops.filter((c) => c.cropCode === code) ?? [];
+  const [pickedCycle, setPickedCycle] = useState<string>();
+  const mine = fields.find((c) => c.cycleId === pickedCycle) ?? fields[0];
+  // The farmer's own tasks for this crop, with their dates and Done / Skip buttons.
+  const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
+  // Where their crop is: the stage they reported, else (null: never reported) the one the days put it in.
+  const byDays = calendar.data?.reportedStage === null;
+  const myStage = byDays ? calendar.data!.currentStage?.code : calendar.data?.reportedStage?.code ?? mine?.stageCode;
+  const reportedSince = byDays ? null : calendar.data?.reportedStageSince;
   const stages = guide.data;
-  const currentIndex = stages?.findIndex((s) => s.code === mine?.stageCode) ?? -1;
+  const currentIndex = stages?.findIndex((s) => s.code === myStage) ?? -1;
   // The stage the farmer moved to, else the stage their crop is at, else the first.
   const selected = stages?.find((s) => s.code === picked) ?? stages?.[Math.max(0, currentIndex)];
   const index = selected && stages ? stages.indexOf(selected) : -1;
-  // The farmer's own tasks for this crop, with their dates and Done / Skip buttons.
-  const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
-  const myTasks = mine ? calendar.data?.tasks.filter((x) => x.stage === selected?.code) : undefined;
+  // Follow-up tasks from experts' answers are not the guide's: the crop's own page and Today show them.
+  const myTasks = mine ? calendar.data?.tasks.filter((x) => isStageTask(x) && x.stage === selected?.code) : undefined;
   const isOpen = (x: { status: string }) => x.status === 'pending' || x.status === 'overdue';
   // At the farmer's own stage with nothing left to do: show what comes next, so there is always an action in view.
-  const nextUp = mine && selected?.code === mine.stageCode && myTasks && !myTasks.some(isOpen)
-    ? calendar.data!.tasks.filter((x) => isOpen(x) && x.stage !== selected.code).slice(0, 2) : [];
+  const nextUp = mine && selected && selected.code === myStage && myTasks && !myTasks.some(isOpen)
+    ? calendar.data!.tasks.filter((x) => isStageTask(x) && isOpen(x) && x.stage !== selected.code).slice(0, 2) : [];
   const report = useSubmit(() => reportStage(mine!.cycleId, selected!.code), (next) => {
     calendar.setData(next);
     setPicked(undefined);
@@ -98,15 +108,15 @@ export default function GuidePage() {
       {!guide.data && !guide.error && <Loading />}
 
       {stages && selected && (
-        <section className={`card stage-panel${selected.code === mine?.stageCode ? ' now' : ''}`}
+        <section className={`card stage-panel${mine && selected.code === myStage ? ' now' : ''}`}
                  style={{ ['--dot' as string]: `var(--stage-${Math.min(index, 10)})` }} aria-live="polite">
           <div className="stage-panel-head">
             <div>
               <p className="eyebrow">{t('stageOf', { n: index + 1, total: stages.length })} · {range(selected)}</p>
               <h2>{pick(selected.nameEn, selected.namePa)}</h2>
-              {mine && selected.code === mine.stageCode && (
-                <p className="here">{t('atStageSince', { field: mine.plotName, date: date(mine.stageSince) })}</p>
-              )}
+              {mine && selected.code === myStage && (byDays
+                ? <p className="here">{t('atStageByDays', { field: mine.plotName })}</p>
+                : reportedSince && <p className="here">{t('atStageSince', { field: mine.plotName, date: date(reportedSince) })}</p>)}
             </div>
             <div className="row">
               <button type="button" className="btn ghost" disabled={index === 0}
@@ -116,13 +126,23 @@ export default function GuidePage() {
             </div>
           </div>
 
-          {mine && calendar.data && <ShiftOffer calendar={calendar.data} onChange={calendar.setData} />}
+          {fields.length > 1 && (
+            <label className="field">
+              <span className="field-label">{t('whichField')}</span>
+              <select value={mine!.cycleId}
+                      onChange={(e) => { setPickedCycle(e.target.value); showStage(undefined); report.setError(undefined); }}>
+                {fields.map((f) => <option key={f.cycleId} value={f.cycleId}>{f.plotName}</option>)}
+              </select>
+            </label>
+          )}
+          {mine && calendar.data && <ShiftOffer key={mine.cycleId} calendar={calendar.data} onChange={calendar.setData} />}
 
           {myTasks ? (
             <ul className="tasks">
               {myTasks.map((task) => (
                 <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
-                          tasks={calendar.data!.tasks} />
+                          sowingDate={calendar.data!.sowingDate} tasks={calendar.data!.tasks}
+                          closed={calendar.data!.status === 'harvested'} />
               ))}
             </ul>
           ) : (
@@ -173,7 +193,7 @@ export default function GuidePage() {
               <ul className="tasks">
                 {nextUp.map((task) => (
                   <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
-                            tasks={calendar.data!.tasks} />
+                            sowingDate={calendar.data!.sowingDate} tasks={calendar.data!.tasks} />
                 ))}
               </ul>
             </div>
@@ -181,7 +201,7 @@ export default function GuidePage() {
           <ErrorBox error={calendar.error} retry={calendar.reload} />
 
           <div className="row">
-            {mine && selected.code !== mine.stageCode && (
+            {mine && selected.code !== myStage && calendar.data?.status !== 'harvested' && (
               <form onSubmit={report.onSubmit} className="row">
                 <button className="btn" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
                 <button type="button" className="link" onClick={() => showStage(undefined)}>{t('backToMyStage')}</button>
@@ -190,7 +210,7 @@ export default function GuidePage() {
             <button type="button" className="btn ghost" aria-expanded={tipOpen}
                     onClick={() => { setTipOpen(!tipOpen); setSent(false); }}>{t('shareTip')}</button>
           </div>
-          <ErrorBox error={report.error} />
+          <ErrorBox error={cropRefusal(report.error, t)} />
           {sent && <p className="ok" role="status">{t('tipSent')}</p>}
           {tipOpen && (
             <form className="tip-form stack" onSubmit={tip.onSubmit}>

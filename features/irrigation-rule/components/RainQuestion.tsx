@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { ErrorBox } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
+import { cropRefusal } from '@/features/crop/model/refusal';
 import { answerRain } from '../api/irrigationApi';
 import type { RainDay, Water } from '../model/types';
 
@@ -68,7 +69,7 @@ export function RainQuestion({ cycleId, rain, onChange, compact = false, readOnl
           <button className="btn ghost" disabled={busy}>{t('save')}</button>
         </form>
       )}
-      <ErrorBox error={error} />
+      <ErrorBox error={cropRefusal(error, t)} />
     </div>
   );
 }

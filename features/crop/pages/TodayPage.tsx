@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
@@ -14,6 +15,7 @@ import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
+import { isDueNow } from '../model/due';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -23,6 +25,8 @@ export default function TodayPage() {
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
   const alerts = useLoad<Alert[]>(alertsPath);
+  // Irrigations answered "no" on this visit stay listed, so the reason and the advice can be read.
+  const [notIrrigated, setNotIrrigated] = useState<string[]>([]);
 
   if (cycles.error || plots.error) return <ErrorBox error={cycles.error ?? plots.error} retry={() => { cycles.reload(); plots.reload(); }} />;
   if (!cycles.data || !plots.data) return <Loading />;
@@ -45,10 +49,7 @@ export default function TodayPage() {
 
   return (
     <div className="stack-lg">
-      <div className="row between">
-        <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
-        {cycles.data.length > 0 && <Link className="btn ghost" href="/crops/new">+ {t('startCrop')}</Link>}
-      </div>
+      <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
       {relevant.map((a) => (
         <aside key={a.id} className={`alert alert-${a.severity}`}>
           <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
@@ -63,11 +64,10 @@ export default function TodayPage() {
       )}
       {cycles.data.map((c) => {
         const open = c.tasks.filter((x) => x.status === 'pending' || x.status === 'overdue');
-        const overdue = open.filter((x) => x.status === 'overdue');
-        // A task the weather calls for is today's work, even before its window starts.
-        const isNow = (x: (typeof open)[number]) => x.windowStart <= today || x.weather?.effect === 'do_now';
-        const now = open.filter((x) => x.status === 'pending' && isNow(x));
-        const soon = open.filter((x) => x.status === 'pending' && !isNow(x) && x.windowStart <= addDays(today, 14)).slice(0, 2);
+        const overdue = c.tasks.filter((x) => x.status === 'overdue'
+          || (x.status === 'skipped' && notIrrigated.includes(x.id)));
+        const now = open.filter((x) => x.status === 'pending' && isDueNow(x, today));
+        const soon = open.filter((x) => !isDueNow(x, today) && x.windowStart <= addDays(today, 14)).slice(0, 2);
         const plot = plotOf(c.plotId);
         return (
           <section key={c.cycleId} className="card stack">
@@ -75,7 +75,7 @@ export default function TodayPage() {
               <h2>{plot?.name ?? '—'} · {cropName(c.cropCode)}</h2>
               <Link href={`/crops/${c.cycleId}`} className="link">{t('openCrop')} →</Link>
             </div>
-            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} />
+            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>
@@ -85,7 +85,7 @@ export default function TodayPage() {
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
                       <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
-                                tasks={c.tasks} />
+                                tasks={c.tasks} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
                     ))}
                   </ul>
                 </div>

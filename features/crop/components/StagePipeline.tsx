@@ -3,10 +3,13 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Loading } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { addDays } from '@/common/lib/dates';
+import { addDays, todayInPunjab } from '@/common/lib/dates';
 import type { GuideStage } from '@/features/crop-guide/model/types';
 import type { Observation } from '@/features/ask-expert/model/types';
+import { isDueNow } from '../model/due';
+import { isStageTask } from '../model/followUp';
 import type { Calendar, Stage, Task } from '../model/types';
+import { FollowUpSection } from './FollowUpSection';
 import { TaskItem } from './TaskItem';
 
 const isOpen = (task: Task) => task.status === 'pending' || task.status === 'overdue';
@@ -15,15 +18,17 @@ const isOpen = (task: Task) => task.status === 'pending' || task.status === 'ove
 const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 /**
- * Every stage of the crop, in order: the guide's, plus any the crop's own calendar has that the guide does not
- * (a crop started on an earlier edition). Those without a guide entry take their days from their tasks.
+ * Every stage of the crop, in order: the crop's own, from the calendar. An older server does not send them: then the
+ * guide's, plus any the calendar has that the guide does not (a crop started on an earlier edition). A stage with
+ * neither takes its days from its tasks.
  */
 function stagesOf(calendar: Calendar, guide: GuideStage[]): Stage[] {
-  const stages = new Map<string, Stage>(guide.map((s) => [s.code, s]));
+  const own: Stage[] = calendar.stages?.length ? calendar.stages : guide;
+  const stages = new Map<string, Stage>(own.map((s) => [s.code, s]));
   if (calendar.currentStage && !stages.has(calendar.currentStage.code)) {
     stages.set(calendar.currentStage.code, calendar.currentStage);
   }
-  const unknown = calendar.tasks.filter((x) => !stages.has(x.stage));
+  const unknown = calendar.tasks.filter(isStageTask).filter((x) => !stages.has(x.stage));
   for (const code of new Set(unknown.map((x) => x.stage))) {
     const tasks = unknown.filter((x) => x.stage === code);
     stages.set(code, {
@@ -43,7 +48,7 @@ function startIndex(calendar: Calendar, stages: Stage[]): number {
   if (das < stages[0].startDay) return 0;
   if (das > stages[stages.length - 1].endDay) return stages.length - 1;
   // Between two stages: the first with something left to do, else the next to come.
-  const open = stages.findIndex((s) => calendar.tasks.some((x) => x.stage === s.code && isOpen(x)));
+  const open = stages.findIndex((s) => calendar.tasks.filter(isStageTask).some((x) => x.stage === s.code && isOpen(x)));
   return open >= 0 ? open : Math.max(0, stages.findIndex((s) => s.endDay >= das));
 }
 
@@ -51,20 +56,23 @@ function startIndex(calendar: Calendar, stages: Stage[]): number {
  * The season as a row of stages, left to right, and below it the tasks of the stage picked. `aside` sits beside
  * the stage (below it on a phone), and `notice` above its tasks. Without an `aside` the stage takes the full width.
  * `readOnly` shows the tasks with nothing to mark or record; the row can still be moved through.
+ * With `showDue`, every task of the crop that needs doing now is listed first, whatever its stage, and not again below.
  */
-export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, notice, aside, panelAction, readOnly = false }: {
+export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, notice, aside, panelAction, readOnly = false, showDue = false }: {
   calendar: Calendar;
   /** The crop's guide stages; undefined while loading, empty when it could not be loaded. */
   guide: GuideStage[] | undefined;
   cycleId: string; onChange?: (calendar: Calendar) => void; onRecorded?: (o: Observation) => void;
   notice?: ReactNode;
-  aside?: ReactNode; readOnly?: boolean;
+  aside?: ReactNode; readOnly?: boolean; showDue?: boolean;
   /** A button on the stage panel, beside its name; it gets the stage shown. */
   panelAction?: (stage: Stage) => ReactNode;
 }) {
   const { t, pick, date, lang } = useI18n();
   // Nothing picked means the current stage, so the view follows it when the sowing date is corrected.
   const [picked, setPicked] = useState<string>();
+  // Irrigations answered "no" on this visit stay under To do now, so the reason and the advice can be read.
+  const [notIrrigated, setNotIrrigated] = useState<string[]>([]);
   const row = useRef<HTMLDivElement>(null);
   const scrolled = useRef(false);
   // A page can hold several pipelines (one per crop), so the ids are per instance.
@@ -73,6 +81,8 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const panelId = `${uid}-pipe-panel`;
 
   const stages = guide ? stagesOf(calendar, guide) : [];
+  // A harvested crop has nothing left to do: no counts of open tasks, and no buttons to mark them.
+  const closed = calendar.status === 'harvested';
   const das = calendar.daysAfterSowing;
   const current = stages.findIndex((s) => s.code === calendar.currentStage?.code);
   const home = startIndex(calendar, stages);
@@ -85,7 +95,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
     return stages[i].endDay < das ? 'past' : 'future';
   };
   const dates = (s: Stage) => t('windowRange', {
-    from: date(addDays(calendar.sowingDate, s.startDay)), to: date(addDays(calendar.sowingDate, s.endDay)),
+    from: date(s.startDate ?? addDays(calendar.sowingDate, s.startDay)), to: date(s.endDate ?? addDays(calendar.sowingDate, s.endDay)),
   });
 
   // Brings the picked stage to the middle of the row. Only the row scrolls, never the page.
@@ -115,16 +125,44 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
     if (next) document.getElementById(tabId(next.code))?.focus({ preventScroll: true });
   };
 
-  const tasks = calendar.tasks.filter((x) => x.stage === selected?.code);
+  const today = todayInPunjab();
+  // Overdue (and just answered) first; the rest keep the calendar's order.
+  const due = showDue && guide && !closed
+    ? calendar.tasks.filter((x) => isDueNow(x, today) || (x.status === 'skipped' && notIrrigated.includes(x.id)))
+      .sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending'))
+    : [];
+  // Follow-up tasks are not part of a stage: they are in "To do now" and in their own list.
+  const stageTasks = calendar.tasks.filter(isStageTask);
+  const inStage = stageTasks.filter((x) => x.stage === selected?.code);
+  const tasks = inStage.filter((x) => !due.includes(x));
+  const listedAbove = inStage.length - tasks.length;
+  const stageName = (code: string | null) => {
+    const s = stages.find((x) => x.code === code);
+    return s && pick(s.nameEn, s.namePa);
+  };
+  const item = (task: Task, label?: string) => (
+    <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
+              onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
+              readOnly={readOnly} closed={closed} recordButton stageName={label}
+              onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
+  );
   const state = selected ? stateOf(index) : undefined;
   const wait = selected ? selected.startDay - das : 0;
   // Open tasks in stages before the farmer's own one, so they aren't missed when the row starts at today.
-  const leftover = calendar.tasks.filter((x) => isOpen(x) && stages.findIndex((s) => s.code === x.stage) < home
+  const leftover = closed ? [] : stageTasks.filter((x) => isOpen(x) && !due.includes(x) && stages.findIndex((s) => s.code === x.stage) < home
     && stages.some((s) => s.code === x.stage));
   const firstLeftover = leftover.length ? Math.min(...leftover.map((x) => stages.findIndex((s) => s.code === x.stage))) : -1;
 
   const stage = (
     <div className="stack-lg">
+      {due.length > 0 && (
+        <section className="card stack">
+          <h2>{t('toDoNow')} ({due.filter(isOpen).length})</h2>
+          <ul className="tasks">
+            {due.map((task) => item(task, task.stage === selected?.code ? undefined : stageName(task.stage)))}
+          </ul>
+        </section>
+      )}
       {notice}
       {index === home && leftover.length > 0 && (
         <p className={leftover.some((x) => x.status === 'overdue') ? 'pipe-leftover pipe-late' : 'pipe-leftover'}>
@@ -153,17 +191,12 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
             </p>
           </div>
           <h3 className="pipe-tasks-title">{t('pipeTasks')}{tasks.length > 0 && ` (${tasks.length})`}</h3>
-          {tasks.length ? (
-            <ul className="tasks">
-              {tasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
-                          onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
-                          readOnly={readOnly} recordButton />
-              ))}
-            </ul>
-          ) : <p className="muted">{t('pipeNoTasks')}</p>}
+          {listedAbove > 0 && <p className="muted">{t('pipeInToDoNow', { n: listedAbove })}</p>}
+          {tasks.length > 0 && <ul className="tasks">{tasks.map((task) => item(task))}</ul>}
+          {inStage.length === 0 && <p className="muted">{t('pipeNoTasks')}</p>}
         </section>
       )}
+      <FollowUpSection tasks={calendar.tasks} item={item} />
     </div>
   );
 
@@ -179,7 +212,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
               <div className="pipe-row" ref={row} role="tablist" aria-label={t('cycleStages')} onKeyDown={onKeyDown}>
                 {stages.map((s, i) => {
                   const at = stateOf(i);
-                  const left = at === 'past' ? calendar.tasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
+                  const left = at === 'past' && !closed ? stageTasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
                   const late = left.some((x) => x.status === 'overdue');
                   return (
                     <button key={s.code} id={tabId(s.code)} type="button" role="tab" className={`pipe-step pipe-${at}`}

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { todayInPunjab } from '@/common/lib/dates';
 
 // English and Punjabi. The Punjabi is a first draft: have a native speaker check it before farmers see it.
 const en = {
@@ -23,6 +24,8 @@ const en = {
   seeCycle: 'See the full crop cycle', cycleTitle: 'Crop cycle', cycleIntro: 'Days are counted from the day you sow or plant.', cycleStages: 'Stages', cycleTasks: 'Tasks', cycleTask: 'Task', cycleWhen: 'When', cycleWeek: 'Week {n}', cycleWeeks: 'Weeks {from}–{to}', cycleWeekBefore: 'The week before', cycleWeeksBefore: '{n} weeks before', cycleOwnDate: 'The date of your crop on {field}. Choose another day to see its dates.', cycleExampleDate: 'These dates are an example. Choose the day you plan to sow or plant.', cycleOlder: 'Your crop started on an earlier calendar ({season}), so its dates on Today can differ from these.', cyclePage: 'PAU page', cycleMaturity: 'Days to maturity', cycleSowing: 'Sowing window', cycleNoVarieties: 'No varieties listed.',
   chatOpen: 'Ask', chatTitle: 'Ask Crop Guide', chatClose: 'Close', chatNew: 'New chat', chatHistory: 'Earlier chats',
   chatBack: 'Back', chatPlaceholder: 'Ask about your crop: sowing, fertiliser, weeds, pests…', chatSend: 'Send',
+  micStart: 'Speak your question', micStop: 'Stop listening', micListening: 'Listening… speak now. It stops when you pause.',
+  micDenied: 'The microphone is blocked. Allow it for this site in your browser settings.', micFailed: 'Could not hear that. Try again, or type your question.',
   chatIntro: 'Ask a question about your crops. Answers come from PAU\'s Package of Practices, with the page they are on.',
   chatExamples: 'For example: Which herbicide for gulli danda in wheat? · How much urea for basmati?',
   chatSearching: 'Looking in the PAU booklets…', chatWriting: 'Writing the answer…',
@@ -86,6 +89,25 @@ const en = {
   pipeCurrent: 'Current stage · day {n}', pipeFinished: 'Finished', pipeInDays: 'Coming up in {n} days', pipeTomorrow: 'Coming up tomorrow', pipeLeft: '{n} not done', pipeNoTasks: 'No tasks in this stage.',
   pipeLeftover: '{n} tasks left from earlier stages.', pipeShowLeftover: 'Show them',
   pipeTasks: 'Tasks',
+  toDoNow: 'To do now', taskStage: 'Stage: {stage}', pipeInToDoNow: 'Shown above under “To do now”: {n}',
+  fieldGrowing: '{field} · {crop} growing', fieldHasCrop: 'A field with a growing crop cannot take another. Harvest or remove that crop first.',
+  fieldTaken: 'This field already has a growing crop. Harvest or remove it first.',
+  sowingDateRefused: 'This date cannot be used. It may be too far ahead, or so old that the crop season is already over. Check the date.',
+  sowingAfterIrrigation: 'An irrigation is already recorded before this date. Remove that irrigation, or choose an earlier date.',
+  earlySowing: 'This is earlier than the usual sowing time, {from} to {to}. Check the date.',
+  earlyPlanting: 'This is earlier than the usual planting time, {from} to {to}. Check the date.',
+  earlyTransplant: 'This is earlier than the usual transplanting time, {from} to {to}. Check the date.',
+  harvestedOn: 'This crop was harvested on {date}. Its tasks and irrigations cannot be changed.',
+  harvestedClosed: 'This crop is harvested. Its tasks and irrigations cannot be changed.',
+  reopenCrop: 'Reopen this crop', reopenConfirm: 'Reopen this crop? It will show as growing again, and the saved harvest will be removed.',
+  reopenFieldTaken: 'This field already has another growing crop. Harvest or remove that crop first, then reopen this one.',
+  cropHarvestedRefused: 'This crop is harvested. Reopen it to change it.',
+  earlyHarvest: 'This is earlier than the usual harvest time, from {date}. Save anyway?',
+  doneFrom: 'You can mark this done from {date}.',
+  tooEarlyRefused: 'It is too early for this task. Mark it done closer to its date.',
+  irrigationOrderRefused: 'This date is out of order. Each irrigation must be after the one before it. Check the date.',
+  irrigationDateRange: 'Choose a date from the sowing date to today.',
+  atStageByDays: 'Going by the days, your crop on {field} should be at this stage.', stageByDays: '{stage}, going by the days',
   harvestTitle: 'Harvest', harvestDate: 'Harvest date', yield: 'Yield (quintal/acre)',
   problems: 'Problems faced', problemsHelp: 'Separate with commas', inputCost: 'Input cost (₹)',
   salePrice: 'Sale price (₹/quintal)', notes: 'Notes', saveHarvest: 'Save harvest and close crop',
@@ -105,6 +127,10 @@ const en = {
   queueEmpty: 'Nothing is waiting.', diagnosisLabel: 'What it is', comment: 'Comment for the farmer',
   adviceText: 'Advice', noProduct: 'No product', sourceRef: 'Source (e.g. PAU Package of Practices, page)',
   sendAnswer: 'Send answer', onlyApproved: 'Only PAU-approved products are listed.',
+  followUpsTitle: 'Add follow-up tasks', followUpAddRow: 'Add a task', followUpName: 'Task', followUpNamePlaceholder: 'Spray again',
+  followUpDays: 'In days', followUpDue: 'Due {date}', answerFollowUps: 'Follow-up tasks from this answer', followUpDoneOn: 'Done on {date}',
+  followUpFarmerNote: "Farmer's note: {note}", followUpFrom: "From the expert's answer", followUpSeeAnswer: 'See the answer',
+  followUpAnswer: "The expert's answer", followUpSection: "From the expert's answers",
   aiWorking: 'AI working', aiWorkingStage: 'AI working: {stage}', aiReady: 'AI draft ready', aiReadyScore: 'AI draft ready · {n}/10',
   aiNeedsInfo: 'AI needs more from the farmer', aiFailed: 'AI could not draft',
   aiCheckDraft: 'This is an AI draft. Check it before you send it.', aiScore: 'Score {n}/10',
@@ -165,6 +191,15 @@ const en = {
   wxSnow: 'Snow', wxThunderstorm: 'Thunderstorm', wxHail: 'Hail', wxUnknown: 'Not known',
   irrigatedOn: 'Irrigated on {date}',
   whenIrrigated: 'When did you irrigate?',
+  didIrrigate: 'Did you irrigate?',
+  missedYes: 'Yes', missedRained: 'No, it rained', missedNoWater: 'No, there was no water', missedOther: 'No, another reason',
+  missedRainDay: 'Which day did it rain?', missedNoteLabel: 'What was the reason?',
+  notIrrigatedRained: 'Not irrigated: it rained', notIrrigatedNoWater: 'Not irrigated: no water was available',
+  notIrrigatedOther: 'Not irrigated: {note}',
+  // Placeholder until the expert-approved advice for a missed irrigation arrives: replace this text (both languages).
+  missedNoWaterAdvice: 'Missing an irrigation can affect the crop. Ask an expert what to do next.',
+  irrigationDateRefused: 'Choose a date from the sowing date to today.',
+  missedNotAsked: 'This question is only for a wheat irrigation that is still to do.',
   waterTitle: 'Water and rain',
   irrigationsTitle: 'Irrigations',
   noIrrigations: 'No irrigation recorded yet.',
@@ -355,6 +390,8 @@ export type Key = keyof typeof en;
 const pa: Record<Key, string> = {
   chatOpen: 'ਪੁੱਛੋ', chatTitle: 'ਫ਼ਸਲ ਗਾਈਡ ਨੂੰ ਪੁੱਛੋ', chatClose: 'ਬੰਦ ਕਰੋ', chatNew: 'ਨਵੀਂ ਗੱਲਬਾਤ', chatHistory: 'ਪਿਛਲੀਆਂ ਗੱਲਾਂ',
   chatBack: 'ਪਿੱਛੇ', chatPlaceholder: 'ਆਪਣੀ ਫ਼ਸਲ ਬਾਰੇ ਪੁੱਛੋ: ਬਿਜਾਈ, ਖਾਦ, ਨਦੀਨ, ਕੀੜੇ…', chatSend: 'ਭੇਜੋ',
+  micStart: 'ਬੋਲ ਕੇ ਪੁੱਛੋ', micStop: 'ਸੁਣਨਾ ਬੰਦ ਕਰੋ', micListening: 'ਸੁਣ ਰਿਹਾ ਹੈ… ਹੁਣ ਬੋਲੋ। ਰੁਕਣ ’ਤੇ ਆਪੇ ਬੰਦ ਹੋ ਜਾਵੇਗਾ।',
+  micDenied: 'ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਸ ਸਾਈਟ ਨੂੰ ਇਜਾਜ਼ਤ ਦਿਓ।', micFailed: 'ਆਵਾਜ਼ ਸਮਝ ਨਹੀਂ ਆਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਲਿਖ ਕੇ ਪੁੱਛੋ।',
   chatIntro: 'ਆਪਣੀਆਂ ਫ਼ਸਲਾਂ ਬਾਰੇ ਸਵਾਲ ਪੁੱਛੋ। ਜਵਾਬ PAU ਦੀ ਖੇਤੀ ਸਿਫ਼ਾਰਸ਼ਾਂ ਦੀ ਕਿਤਾਬ ਵਿੱਚੋਂ ਆਉਂਦੇ ਹਨ, ਸਫ਼ੇ ਦੇ ਨੰਬਰ ਨਾਲ।',
   chatExamples: 'ਜਿਵੇਂ: ਕਣਕ ਵਿੱਚ ਗੁੱਲੀ ਡੰਡੇ ਲਈ ਕਿਹੜੀ ਦਵਾਈ? · ਬਾਸਮਤੀ ਵਿੱਚ ਯੂਰੀਆ ਕਿੰਨਾ?',
   chatSearching: 'PAU ਦੀਆਂ ਕਿਤਾਬਾਂ ਵਿੱਚ ਲੱਭ ਰਹੇ ਹਾਂ…', chatWriting: 'ਜਵਾਬ ਲਿਖ ਰਹੇ ਹਾਂ…',
@@ -435,6 +472,25 @@ const pa: Record<Key, string> = {
   pipeCurrent: 'ਮੌਜੂਦਾ ਪੜਾਅ · ਦਿਨ {n}', pipeFinished: 'ਪੂਰਾ ਹੋ ਗਿਆ', pipeInDays: '{n} ਦਿਨਾਂ ਵਿੱਚ ਆਵੇਗਾ', pipeTomorrow: 'ਕੱਲ੍ਹ ਸ਼ੁਰੂ ਹੋਵੇਗਾ', pipeLeft: '{n} ਬਾਕੀ', pipeNoTasks: 'ਇਸ ਪੜਾਅ ਵਿੱਚ ਕੋਈ ਕੰਮ ਨਹੀਂ।',
   pipeLeftover: 'ਪਿਛਲੇ ਪੜਾਵਾਂ ਦੇ {n} ਕੰਮ ਬਾਕੀ ਹਨ।', pipeShowLeftover: 'ਵੇਖੋ',
   pipeTasks: 'ਕੰਮ',
+  toDoNow: 'ਹੁਣ ਕਰਨ ਵਾਲੇ ਕੰਮ', taskStage: 'ਪੜਾਅ: {stage}', pipeInToDoNow: 'ਉੱਪਰ “ਹੁਣ ਕਰਨ ਵਾਲੇ ਕੰਮ” ਵਿੱਚ ਦਿਖਾਏ ਗਏ: {n}',
+  fieldGrowing: '{field} · {crop} ਖੜ੍ਹੀ ਹੈ', fieldHasCrop: 'ਜਿਸ ਖੇਤ ਵਿੱਚ ਫ਼ਸਲ ਖੜ੍ਹੀ ਹੈ, ਉੱਥੇ ਹੋਰ ਫ਼ਸਲ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਪਹਿਲਾਂ ਉਹ ਫ਼ਸਲ ਵੱਢੋ ਜਾਂ ਹਟਾਓ।',
+  fieldTaken: 'ਇਸ ਖੇਤ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਫ਼ਸਲ ਖੜ੍ਹੀ ਹੈ। ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਵੱਢੋ ਜਾਂ ਹਟਾਓ।',
+  sowingDateRefused: 'ਇਹ ਤਾਰੀਖ਼ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਇਹ ਬਹੁਤ ਅੱਗੇ ਦੀ ਹੋ ਸਕਦੀ ਹੈ, ਜਾਂ ਇੰਨੀ ਪੁਰਾਣੀ ਕਿ ਫ਼ਸਲ ਦਾ ਸੀਜ਼ਨ ਲੰਘ ਚੁੱਕਾ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  sowingAfterIrrigation: 'ਇਸ ਤਾਰੀਖ਼ ਤੋਂ ਪਹਿਲਾਂ ਦਾ ਪਾਣੀ ਦਰਜ ਹੈ। ਉਹ ਪਾਣੀ ਹਟਾਓ, ਜਾਂ ਪਹਿਲਾਂ ਦੀ ਤਾਰੀਖ਼ ਚੁਣੋ।',
+  earlySowing: 'ਇਹ ਬਿਜਾਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  earlyPlanting: 'ਇਹ ਬਿਜਾਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  earlyTransplant: 'ਇਹ ਲੁਆਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  harvestedOn: 'ਇਹ ਫ਼ਸਲ {date} ਨੂੰ ਵੱਢੀ ਗਈ। ਇਸ ਦੇ ਕੰਮ ਅਤੇ ਪਾਣੀ ਹੁਣ ਨਹੀਂ ਬਦਲੇ ਜਾ ਸਕਦੇ।',
+  harvestedClosed: 'ਇਹ ਫ਼ਸਲ ਵੱਢੀ ਜਾ ਚੁੱਕੀ ਹੈ। ਇਸ ਦੇ ਕੰਮ ਅਤੇ ਪਾਣੀ ਹੁਣ ਨਹੀਂ ਬਦਲੇ ਜਾ ਸਕਦੇ।',
+  reopenCrop: 'ਇਹ ਫ਼ਸਲ ਮੁੜ ਖੋਲ੍ਹੋ', reopenConfirm: 'ਕੀ ਇਹ ਫ਼ਸਲ ਮੁੜ ਖੋਲ੍ਹਣੀ ਹੈ? ਇਹ ਫਿਰ ਖੜ੍ਹੀ ਫ਼ਸਲ ਵਜੋਂ ਦਿਸੇਗੀ, ਅਤੇ ਸੰਭਾਲੀ ਹੋਈ ਵਾਢੀ ਹਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।',
+  reopenFieldTaken: 'ਇਸ ਖੇਤ ਵਿੱਚ ਹੋਰ ਫ਼ਸਲ ਖੜ੍ਹੀ ਹੈ। ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਵੱਢੋ ਜਾਂ ਹਟਾਓ, ਫਿਰ ਇਹ ਫ਼ਸਲ ਮੁੜ ਖੋਲ੍ਹੋ।',
+  cropHarvestedRefused: 'ਇਹ ਫ਼ਸਲ ਵੱਢੀ ਜਾ ਚੁੱਕੀ ਹੈ। ਬਦਲਣ ਲਈ ਇਸ ਨੂੰ ਮੁੜ ਖੋਲ੍ਹੋ।',
+  earlyHarvest: 'ਇਹ ਵਾਢੀ ਦੇ ਆਮ ਸਮੇਂ ਤੋਂ ਪਹਿਲਾਂ ਹੈ, ਜੋ {date} ਤੋਂ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ। ਫਿਰ ਵੀ ਸੰਭਾਲਣੀ ਹੈ?',
+  doneFrom: 'ਇਸ ਨੂੰ {date} ਤੋਂ “ਹੋ ਗਿਆ” ਕਰ ਸਕਦੇ ਹੋ।',
+  tooEarlyRefused: 'ਇਸ ਕੰਮ ਦਾ ਸਮਾਂ ਅਜੇ ਨਹੀਂ ਆਇਆ। ਇਸ ਦੀ ਤਾਰੀਖ਼ ਨੇੜੇ ਆਉਣ ਤੇ “ਹੋ ਗਿਆ” ਕਰੋ।',
+  irrigationOrderRefused: 'ਇਹ ਤਾਰੀਖ਼ ਪਾਣੀਆਂ ਦੀ ਤਰਤੀਬ ਨਾਲ ਨਹੀਂ ਮਿਲਦੀ। ਹਰ ਪਾਣੀ ਪਿਛਲੇ ਪਾਣੀ ਤੋਂ ਬਾਅਦ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  irrigationDateRange: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਤੋਂ ਅੱਜ ਤੱਕ ਦੀ ਕੋਈ ਤਾਰੀਖ਼ ਚੁਣੋ।',
+  atStageByDays: 'ਦਿਨਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ {field} ਵਾਲੀ ਤੁਹਾਡੀ ਫ਼ਸਲ ਇਸ ਪੜਾਅ ਤੇ ਹੋਣੀ ਚਾਹੀਦੀ ਹੈ।', stageByDays: '{stage}, ਦਿਨਾਂ ਦੇ ਹਿਸਾਬ ਨਾਲ',
   harvestTitle: 'ਵਾਢੀ', harvestDate: 'ਵਾਢੀ ਦੀ ਤਾਰੀਖ਼', yield: 'ਝਾੜ (ਕੁਇੰਟਲ/ਏਕੜ)',
   problems: 'ਆਈਆਂ ਸਮੱਸਿਆਵਾਂ', problemsHelp: 'ਕੌਮੇ ਨਾਲ ਵੱਖ ਕਰੋ', inputCost: 'ਲਾਗਤ (₹)',
   salePrice: 'ਵਿਕਰੀ ਭਾਅ (₹/ਕੁਇੰਟਲ)', notes: 'ਨੋਟ', saveHarvest: 'ਵਾਢੀ ਸੰਭਾਲੋ ਅਤੇ ਫ਼ਸਲ ਬੰਦ ਕਰੋ',
@@ -454,6 +510,10 @@ const pa: Record<Key, string> = {
   queueEmpty: 'ਕੁਝ ਵੀ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ।', diagnosisLabel: 'ਇਹ ਕੀ ਹੈ', comment: 'ਕਿਸਾਨ ਲਈ ਟਿੱਪਣੀ',
   adviceText: 'ਸਲਾਹ', noProduct: 'ਕੋਈ ਦਵਾਈ ਨਹੀਂ', sourceRef: 'ਸਰੋਤ (ਜਿਵੇਂ PAU ਸਿਫ਼ਾਰਸ਼ਾਂ, ਸਫ਼ਾ)',
   sendAnswer: 'ਜਵਾਬ ਭੇਜੋ', onlyApproved: 'ਸਿਰਫ਼ PAU ਵੱਲੋਂ ਪ੍ਰਵਾਨਿਤ ਦਵਾਈਆਂ ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
+  followUpsTitle: 'ਅਗਲੇ ਕੰਮ ਜੋੜੋ', followUpAddRow: 'ਕੰਮ ਜੋੜੋ', followUpName: 'ਕੰਮ', followUpNamePlaceholder: 'ਦੁਬਾਰਾ ਛਿੜਕਾਅ ਕਰੋ',
+  followUpDays: 'ਕਿੰਨੇ ਦਿਨਾਂ ਬਾਅਦ', followUpDue: 'ਤਾਰੀਖ਼: {date}', answerFollowUps: 'ਇਸ ਜਵਾਬ ਤੋਂ ਬਣੇ ਅਗਲੇ ਕੰਮ', followUpDoneOn: '{date} ਨੂੰ ਹੋ ਗਿਆ',
+  followUpFarmerNote: 'ਕਿਸਾਨ ਦਾ ਨੋਟ: {note}', followUpFrom: 'ਮਾਹਿਰ ਦੇ ਜਵਾਬ ਵਿੱਚੋਂ', followUpSeeAnswer: 'ਜਵਾਬ ਵੇਖੋ',
+  followUpAnswer: 'ਮਾਹਿਰ ਦਾ ਜਵਾਬ', followUpSection: 'ਮਾਹਿਰ ਦੇ ਜਵਾਬਾਂ ਵਿੱਚੋਂ ਕੰਮ',
   aiWorking: 'AI ਕੰਮ ਕਰ ਰਿਹਾ ਹੈ', aiWorkingStage: 'AI ਕੰਮ ਕਰ ਰਿਹਾ ਹੈ: {stage}', aiReady: 'AI ਖਰੜਾ ਤਿਆਰ', aiReadyScore: 'AI ਖਰੜਾ ਤਿਆਰ · {n}/10',
   aiNeedsInfo: 'AI ਨੂੰ ਕਿਸਾਨ ਤੋਂ ਹੋਰ ਜਾਣਕਾਰੀ ਚਾਹੀਦੀ ਹੈ', aiFailed: 'AI ਖਰੜਾ ਨਹੀਂ ਬਣਾ ਸਕਿਆ',
   aiCheckDraft: 'ਇਹ AI ਦਾ ਬਣਾਇਆ ਖਰੜਾ ਹੈ। ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਨੂੰ ਜਾਂਚੋ।', aiScore: 'ਅੰਕ {n}/10',
@@ -514,6 +574,15 @@ const pa: Record<Key, string> = {
   wxSnow: 'ਬਰਫ਼ਬਾਰੀ', wxThunderstorm: 'ਗਰਜ ਨਾਲ ਤੂਫ਼ਾਨ', wxHail: 'ਗੜੇ', wxUnknown: 'ਪਤਾ ਨਹੀਂ',
   irrigatedOn: 'ਪਾਣੀ ਲਾਇਆ: {date}',
   whenIrrigated: 'ਤੁਸੀਂ ਪਾਣੀ ਕਦੋਂ ਲਾਇਆ?',
+  didIrrigate: 'ਕੀ ਤੁਸੀਂ ਪਾਣੀ ਲਾਇਆ?',
+  missedYes: 'ਹਾਂ', missedRained: 'ਨਹੀਂ, ਮੀਂਹ ਪੈ ਗਿਆ', missedNoWater: 'ਨਹੀਂ, ਪਾਣੀ ਨਹੀਂ ਮਿਲਿਆ', missedOther: 'ਨਹੀਂ, ਕੋਈ ਹੋਰ ਕਾਰਨ',
+  missedRainDay: 'ਮੀਂਹ ਕਿਸ ਦਿਨ ਪਿਆ?', missedNoteLabel: 'ਕੀ ਕਾਰਨ ਸੀ?',
+  notIrrigatedRained: 'ਪਾਣੀ ਨਹੀਂ ਲਾਇਆ: ਮੀਂਹ ਪੈ ਗਿਆ', notIrrigatedNoWater: 'ਪਾਣੀ ਨਹੀਂ ਲਾਇਆ: ਪਾਣੀ ਨਹੀਂ ਮਿਲਿਆ',
+  notIrrigatedOther: 'ਪਾਣੀ ਨਹੀਂ ਲਾਇਆ: {note}',
+  // Placeholder until the expert-approved advice for a missed irrigation arrives: replace this text (both languages).
+  missedNoWaterAdvice: 'ਪਾਣੀ ਨਾ ਲੱਗਣ ਨਾਲ ਫ਼ਸਲ ਉੱਤੇ ਅਸਰ ਪੈ ਸਕਦਾ ਹੈ। ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ, ਮਾਹਿਰ ਨੂੰ ਪੁੱਛੋ।',
+  irrigationDateRefused: 'ਬਿਜਾਈ ਦੀ ਤਾਰੀਖ਼ ਤੋਂ ਅੱਜ ਤੱਕ ਦੀ ਕੋਈ ਤਾਰੀਖ਼ ਚੁਣੋ।',
+  missedNotAsked: 'ਇਹ ਸਵਾਲ ਸਿਰਫ਼ ਕਣਕ ਦੇ ਉਸ ਪਾਣੀ ਲਈ ਹੈ ਜੋ ਅਜੇ ਲਾਉਣਾ ਬਾਕੀ ਹੈ।',
   waterTitle: 'ਪਾਣੀ ਅਤੇ ਮੀਂਹ',
   irrigationsTitle: 'ਲਾਏ ਗਏ ਪਾਣੀ',
   noIrrigations: 'ਅਜੇ ਕੋਈ ਪਾਣੀ ਦਰਜ ਨਹੀਂ।',
@@ -719,6 +788,8 @@ type I18n = {
   /** The Punjabi text when the language is Punjabi and there is one, otherwise the English. */
   pick: (english: string, punjabi?: string | null) => string;
   date: (iso: string | null | undefined) => string;
+  /** As date, with the year added when it is not this year in Punjab. */
+  dateWithYear: (iso: string | null | undefined) => string;
   setLang: (lang: Lang) => void;
 };
 
@@ -740,7 +811,12 @@ export function LanguageProvider({ initial, children }: { initial: Lang; childre
     const [, month, day] = iso.slice(0, 10).split('-').map(Number);
     return `${day} ${MONTHS[lang][month - 1]}`;
   }, [lang]);
-  return <Context.Provider value={{ lang, t, pick, date, setLang }}>{children}</Context.Provider>;
+  const dateWithYear = useCallback((iso: string | null | undefined) => {
+    if (!iso) return '';
+    const year = iso.slice(0, 4);
+    return year === todayInPunjab().slice(0, 4) ? date(iso) : `${date(iso)} ${year}`;
+  }, [date]);
+  return <Context.Provider value={{ lang, t, pick, date, dateWithYear, setLang }}>{children}</Context.Provider>;
 }
 
 export function useI18n(): I18n {

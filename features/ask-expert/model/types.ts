@@ -24,6 +24,18 @@ export type AiSettings = {
   updatedByName: string | null; updatedAt: string | null;
 };
 
+/** A task an expert adds to the farmer's crop with an answer, due this many days after it is sent. */
+export type FollowUp = { title: string; days: number; note: string | null };
+
+/** What sending an answer posts: the form's filled boxes, and any follow-up tasks. */
+export type ReviewRequest = Record<string, unknown> & { followUps?: FollowUp[] };
+
+/** A follow-up task an answer made, as the expert wrote it, and how the farmer marked it. */
+export type AnswerFollowUp = {
+  id: string; title: string; note: string | null; dueDate: string; windowEnd: string;
+  status: 'pending' | 'done' | 'skipped' | 'overdue'; completedAt: string | null; farmerNotes: string | null;
+};
+
 /** The answer the AI prepared for a query, and the trail of how it got there. Its texts are English, for the expert. */
 export type AiDraft = {
   status: 'queued' | 'running' | 'ready' | 'failed' | 'needs_info';
@@ -44,6 +56,8 @@ export type AiDraft = {
   sources: { kind: 'booklet' | 'web' | 'weather' | 'records' | 'catalogue'; title: string; url: string | null; page: string | null }[];
   steps: { stage: string; status: 'done' | 'failed' | 'skipped'; summary: string | null; detail: string | null; finishedAt: string }[];
   updatedAt: string;
+  /** Follow-up tasks the AI proposes; absent from an older server. */
+  followUps?: FollowUp[];
 };
 
 export type ReviewItem = {

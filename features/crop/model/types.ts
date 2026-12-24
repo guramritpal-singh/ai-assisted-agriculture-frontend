@@ -1,23 +1,36 @@
 import type { AdviceState } from '@/features/advice-check/model/types';
 
-export type Stage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };
+export type Stage = {
+  code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number;
+  /** Set on the crop's own stages (Calendar.stages). */
+  startDate?: string; endDate?: string;
+};
 
 export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
 
 export type Task = {
-  id: string; code: string; stage: string; kind: string; titleEn: string; titlePa: string | null;
+  id: string; code: string; stage: string | null; kind: string; titleEn: string; titlePa: string | null;
   windowStart: string; dueDate: string; windowEnd: string; status: TaskStatus; completedAt: string | null;
   notes: string | null; instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null;
   sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
   /** When the field was irrigated, on a done wheat irrigation task; null or absent on others. */
   irrigatedOn?: string | null;
+  /** True for an overdue wheat irrigation the farmer is asked about; absent from an older server, like the two below. */
+  askIfIrrigated?: boolean;
+  /** Why it was not irrigated, on a task skipped by that answer; the note is for 'other'. */
+  missedReason?: 'rained' | 'no_water' | 'other' | null; missedNote?: string | null;
   /** The advice's confidence out of 10, and whether farmers see it; its text is null for a farmer unless shown. */
   confidence?: number | null; adviceState?: AdviceState | null;
   /** True when the instructions are the ones written for a late-sown crop; absent from an older server. */
   lateAdvice?: boolean;
   /** Set while the district's forecast meets the task's weather rule; absent from an older server. */
   weather?: TaskWeather | null;
+  /** On a follow-up task (kind "follow_up"), the question whose answer made it; absent from an older server. */
+  answerId?: string | null;
 };
+
+/** The farmer's answer to "Did you irrigate?". */
+export type MissedAnswer = 'irrigated' | NonNullable<Task['missedReason']>;
 
 /** A task's weather notice: the rule's effect and message, the forecast days that met it, and where. */
 export type TaskWeather = {
@@ -39,6 +52,8 @@ export type Calendar = {
   reportedStage: Stage | null; reportedStageSince: string | null;
   editionSeason: string | null;
   // The rest are absent from an older server.
+  /** The crop's own stages in order, with their dates: its edition's and variety's, not the live guide's. */
+  stages?: Stage[];
   /** The variety's usual sowing window, else the crop's, as "MM-DD". */
   sowingWindowFrom?: string | null; sowingWindowTo?: string | null; sownLate?: boolean;
   /** Days the tasks still to do were moved; 0 means PAU's days. */

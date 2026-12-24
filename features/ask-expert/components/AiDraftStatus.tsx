@@ -18,6 +18,10 @@ export const draftFields = (d: AiDraft): typeof answerFields => ({
   productId: d.productId == null ? '' : String(d.productId), sourceRef: d.sourceRef ?? '',
 });
 
+/** What of a draft the form takes, to tell whether the form was filled from this one. */
+export const draftKey = (d: AiDraft) =>
+  JSON.stringify(d.followUps?.length ? { ...draftFields(d), followUps: d.followUps } : draftFields(d));
+
 /** Green from the score farmers' advice needs, mustard below it or without one. */
 const scoreChip = (score: number | null) => (score != null && score >= MIN_CONFIDENCE ? '' : 'chip-warning');
 

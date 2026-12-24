@@ -85,7 +85,8 @@ export default function FieldPage({ params }: { params: Promise<{ id: string }> 
         </ul>
       </section>
 
-      <StartCropForm plotId={id} />
+      {/* Loads again once a crop is removed, so the field is free to take another. */}
+      <StartCropForm key={removed.length} plotId={id} />
     </div>
   );
 }

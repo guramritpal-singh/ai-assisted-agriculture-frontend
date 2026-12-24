@@ -1,6 +1,6 @@
 import { api, send } from '@/common/api/client';
 import type {
-  AiDraft, AiSettings, AiWeather, AiWeatherDecision, AiWeatherRun, Feedback, Harvest, Observation,
+  AiDraft, AiSettings, AiWeather, AiWeatherDecision, AiWeatherRun, Feedback, Harvest, Observation, ReviewRequest,
 } from '../model/types';
 
 export const observationsPath = (cycleId: string) => `/crop-cycles/${cycleId}/observations`;
@@ -13,7 +13,9 @@ export const outcomePath = (cycleId: string) => `/crop-cycles/${cycleId}/outcome
 /** A photo and/or note; multipart, so it does not go through send(). */
 export const addObservation = (cycleId: string, body: FormData) =>
   api<Observation>(observationsPath(cycleId), { method: 'POST', body });
-export const reviewDiagnosis = (diagnosisId: string, body: unknown) => send('POST', `/diagnoses/${diagnosisId}/review`, body);
+export const reviewDiagnosis = (diagnosisId: string, body: ReviewRequest) => send('POST', `/diagnoses/${diagnosisId}/review`, body);
+/** The follow-up tasks an answer made. */
+export const followUpTasksPath = (diagnosisId: string) => `/diagnoses/${diagnosisId}/follow-up-tasks`;
 /** Admins only; experts read the settings at aiSettingsPath. */
 export const saveAiSettings = (body: Pick<AiSettings, 'mode' | 'holdChemicals'>) =>
   send<AiSettings>('PUT', '/admin/ai-settings', body);
