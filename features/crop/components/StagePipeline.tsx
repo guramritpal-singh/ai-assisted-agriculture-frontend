@@ -7,7 +7,9 @@ import { addDays, todayInPunjab } from '@/common/lib/dates';
 import type { GuideStage } from '@/features/crop-guide/model/types';
 import type { Observation } from '@/features/ask-expert/model/types';
 import { isDueNow } from '../model/due';
+import { isStageTask } from '../model/followUp';
 import type { Calendar, Stage, Task } from '../model/types';
+import { FollowUpSection } from './FollowUpSection';
 import { TaskItem } from './TaskItem';
 
 const isOpen = (task: Task) => task.status === 'pending' || task.status === 'overdue';
@@ -26,7 +28,7 @@ function stagesOf(calendar: Calendar, guide: GuideStage[]): Stage[] {
   if (calendar.currentStage && !stages.has(calendar.currentStage.code)) {
     stages.set(calendar.currentStage.code, calendar.currentStage);
   }
-  const unknown = calendar.tasks.filter((x) => !stages.has(x.stage));
+  const unknown = calendar.tasks.filter(isStageTask).filter((x) => !stages.has(x.stage));
   for (const code of new Set(unknown.map((x) => x.stage))) {
     const tasks = unknown.filter((x) => x.stage === code);
     stages.set(code, {
@@ -46,7 +48,7 @@ function startIndex(calendar: Calendar, stages: Stage[]): number {
   if (das < stages[0].startDay) return 0;
   if (das > stages[stages.length - 1].endDay) return stages.length - 1;
   // Between two stages: the first with something left to do, else the next to come.
-  const open = stages.findIndex((s) => calendar.tasks.some((x) => x.stage === s.code && isOpen(x)));
+  const open = stages.findIndex((s) => calendar.tasks.filter(isStageTask).some((x) => x.stage === s.code && isOpen(x)));
   return open >= 0 ? open : Math.max(0, stages.findIndex((s) => s.endDay >= das));
 }
 
@@ -129,10 +131,12 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
     ? calendar.tasks.filter((x) => isDueNow(x, today) || (x.status === 'skipped' && notIrrigated.includes(x.id)))
       .sort((a, b) => Number(a.status === 'pending') - Number(b.status === 'pending'))
     : [];
-  const inStage = calendar.tasks.filter((x) => x.stage === selected?.code);
+  // Follow-up tasks are not part of a stage: they are in "To do now" and in their own list.
+  const stageTasks = calendar.tasks.filter(isStageTask);
+  const inStage = stageTasks.filter((x) => x.stage === selected?.code);
   const tasks = inStage.filter((x) => !due.includes(x));
   const listedAbove = inStage.length - tasks.length;
-  const stageName = (code: string) => {
+  const stageName = (code: string | null) => {
     const s = stages.find((x) => x.code === code);
     return s && pick(s.nameEn, s.namePa);
   };
@@ -145,7 +149,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   const state = selected ? stateOf(index) : undefined;
   const wait = selected ? selected.startDay - das : 0;
   // Open tasks in stages before the farmer's own one, so they aren't missed when the row starts at today.
-  const leftover = closed ? [] : calendar.tasks.filter((x) => isOpen(x) && !due.includes(x) && stages.findIndex((s) => s.code === x.stage) < home
+  const leftover = closed ? [] : stageTasks.filter((x) => isOpen(x) && !due.includes(x) && stages.findIndex((s) => s.code === x.stage) < home
     && stages.some((s) => s.code === x.stage));
   const firstLeftover = leftover.length ? Math.min(...leftover.map((x) => stages.findIndex((s) => s.code === x.stage))) : -1;
 
@@ -192,6 +196,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
           {inStage.length === 0 && <p className="muted">{t('pipeNoTasks')}</p>}
         </section>
       )}
+      <FollowUpSection tasks={calendar.tasks} item={item} />
     </div>
   );
 
@@ -207,7 +212,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
               <div className="pipe-row" ref={row} role="tablist" aria-label={t('cycleStages')} onKeyDown={onKeyDown}>
                 {stages.map((s, i) => {
                   const at = stateOf(i);
-                  const left = at === 'past' && !closed ? calendar.tasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
+                  const left = at === 'past' && !closed ? stageTasks.filter((x) => x.stage === s.code && isOpen(x)) : [];
                   const late = left.some((x) => x.status === 'overdue');
                   return (
                     <button key={s.code} id={tabId(s.code)} type="button" role="tab" className={`pipe-step pipe-${at}`}

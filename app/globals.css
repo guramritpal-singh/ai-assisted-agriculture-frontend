@@ -183,6 +183,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .kind-weed, .kind-spray { background: var(--stage-4); }
 .kind-scout, .kind-photo { background: var(--sarson); border-radius: 50%; }
 .kind-harvest { background: var(--stage-8); }
+.kind-follow_up { background: var(--green); border-radius: 50%; }
+.follow-up-open { min-height: 44px; }
+
+/* Follow-up tasks: the rows under the answer form, and the list under a sent answer. */
+.follow-ups .btn { align-self: flex-start; }
+.follow-up-row { border: 1px solid var(--line); border-radius: 10px; padding: .75rem; overflow-wrap: anywhere; }
+.follow-up-row input[type=number] { width: 8rem; }
 
 .earlier { border: 1px dashed var(--line); border-radius: 10px; padding: .6rem .85rem; }
 .earlier > summary { cursor: pointer; color: var(--muted); font-weight: 600; }

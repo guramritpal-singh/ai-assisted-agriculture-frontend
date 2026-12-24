@@ -9,7 +9,7 @@ export type Stage = {
 export type TaskStatus = 'pending' | 'done' | 'skipped' | 'overdue';
 
 export type Task = {
-  id: string; code: string; stage: string; kind: string; titleEn: string; titlePa: string | null;
+  id: string; code: string; stage: string | null; kind: string; titleEn: string; titlePa: string | null;
   windowStart: string; dueDate: string; windowEnd: string; status: TaskStatus; completedAt: string | null;
   notes: string | null; instructionsMd: string | null; instructionsPa: string | null; sourceRef: string | null;
   sourceRefPa: string | null; requiresPhoto: boolean; photoGuide: string | null; photoGuidePa: string | null;
@@ -25,6 +25,8 @@ export type Task = {
   lateAdvice?: boolean;
   /** Set while the district's forecast meets the task's weather rule; absent from an older server. */
   weather?: TaskWeather | null;
+  /** On a follow-up task (kind "follow_up"), the question whose answer made it; absent from an older server. */
+  answerId?: string | null;
 };
 
 /** The farmer's answer to "Did you irrigate?". */
