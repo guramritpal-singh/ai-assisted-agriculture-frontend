@@ -106,12 +106,19 @@ export function ChatWidget() {
                 {error && <p className="chat-error" role="alert">{error}</p>}
                 <div ref={end} />
               </div>
+              {/* Speaking language and mic on their own row, so the question box keeps the full width below. */}
               <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
-                <textarea ref={box} value={input} onChange={(e) => setInput(e.target.value)} rows={2} maxLength={1000}
-                          placeholder={speech.listening ? t('micListening') : t('chatPlaceholder')} aria-label={t('chatPlaceholder')}
-                          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
-                <MicButton speech={speech} className="btn ghost chat-mic" disabled={!!pending} />
-                <button className="btn" disabled={!!pending || !input.trim()}>{t('chatSend')}</button>
+                {speech.supported && (
+                  <div className="chat-mic-row">
+                    <MicButton speech={speech} className="btn ghost chat-mic" disabled={!!pending} />
+                  </div>
+                )}
+                <div className="chat-type-row">
+                  <textarea ref={box} value={input} onChange={(e) => setInput(e.target.value)} rows={2} maxLength={1000}
+                            placeholder={speech.listening ? t('micListening') : t('chatPlaceholder')} aria-label={t('chatPlaceholder')}
+                            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
+                  <button className="btn" disabled={!!pending || !input.trim()}>{t('chatSend')}</button>
+                </div>
               </form>
               <MicStatus speech={speech} className="chat-note mic-status" />
               <p className="chat-note">{t('chatCheck')}</p>

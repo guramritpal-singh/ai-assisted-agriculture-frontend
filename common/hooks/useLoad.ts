@@ -30,6 +30,13 @@ export function useLoad<T>(path: string | null, { keepDataOnError = false } = {}
 
   const mine = path !== null && loaded?.path === path ? loaded : undefined;
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  const setData = useCallback((data: T) => { if (path) setLoaded({ path, data }); }, [path]);
-  return { data: mine?.data, error: mine?.error, reload, setData };
+  // A late answer for a path no longer on show is dropped rather than pushing out the one that is.
+  const setData = useCallback((data: T) => {
+    if (path) setLoaded((l) => (l && l.path !== path ? l : { path, data }));
+  }, [path]);
+  // For answers that each patch part of the data: a change builds on the latest, not on what a callback saw earlier.
+  const updateData = useCallback((change: (data: T) => T) => {
+    setLoaded((l) => (l && l.path === path && l.data !== undefined ? { path: l.path, data: change(l.data) } : l));
+  }, [path]);
+  return { data: mine?.data, error: mine?.error, reload, setData, updateData };
 }

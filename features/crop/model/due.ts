@@ -1,3 +1,4 @@
+import { addDays } from '@/common/lib/dates';
 import type { Task } from './types';
 
 /**
@@ -7,4 +8,14 @@ import type { Task } from './types';
 export function isDueNow(task: Task, today: string): boolean {
   return task.status === 'overdue'
     || (task.status === 'pending' && (task.windowStart <= today || task.weather?.effect === 'do_now'));
+}
+
+/**
+ * The day Done opens on a task it is still too early for, else null. The server refuses Done more than a week before
+ * the window, unless the weather says to do the task now.
+ */
+export function doneFrom(task: Task, today: string): string | null {
+  if (task.weather?.effect === 'do_now') return null;
+  const from = addDays(task.windowStart, -7);
+  return today < from ? from : null;
 }
