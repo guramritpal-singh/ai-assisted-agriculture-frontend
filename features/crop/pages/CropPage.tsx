@@ -31,7 +31,7 @@ export default function CropPage({ params, searchParams }: {
 }) {
   const { id } = use(params);
   const { task: taskId } = use(searchParams);
-  const { t, pick, date } = useI18n();
+  const { t, pick, date, dateWithYear } = useI18n();
   const calendar = useLoad<Calendar>(cyclePath(id));
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
@@ -97,8 +97,8 @@ export default function CropPage({ params, searchParams }: {
           <StatusChip status={c.status} />
         </div>
         <p className="muted">
-          {t(terms.startedOn, { date: date(c.sowingDate) })}
-          {c.expectedHarvest && ` · ${t('harvestAround', { date: date(c.expectedHarvest) })}`}
+          {t(terms.startedOn, { date: dateWithYear(c.sowingDate) })}
+          {c.expectedHarvest && ` · ${t('harvestAround', { date: dateWithYear(c.expectedHarvest) })}`}
         </p>
       </div>
       {c.sownLate && c.sowingWindowFrom && c.sowingWindowTo && !harvested && c.daysAfterSowing <= 30 && (
@@ -149,7 +149,7 @@ export default function CropPage({ params, searchParams }: {
 
       {/* A failed guide still shows the stages the tasks name. */}
       <StagePipeline key={id} calendar={c} guide={guide.data ?? (guide.error ? [] : undefined)} cycleId={id}
-                     onChange={calendar.setData} onRecorded={records.reload}
+                     onChange={calendar.setData} onRecorded={records.reload} showDue
                      notice={
                        <>
                          <ShiftOffer key={id} calendar={c} onChange={calendar.setData} />

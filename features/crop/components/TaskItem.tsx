@@ -22,7 +22,7 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false }: {
+export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, recordButton = false, stageName }: {
   task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
@@ -30,6 +30,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   readOnly?: boolean;
   /** The crop page: every task gets "Record what you see", opening the form with this task already set. */
   recordButton?: boolean;
+  /** Said under the title when the task is listed away from its own stage. */
+  stageName?: string;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -85,6 +87,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         <span className={`kind kind-${task.kind}`} aria-hidden />
         <div className="task-title">
           <strong>{pick(task.titleEn, task.titlePa)}</strong>
+          {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
           <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
         </div>
         <StatusChip status={task.status} />

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { todayInPunjab } from '@/common/lib/dates';
 
 // English and Punjabi. The Punjabi is a first draft: have a native speaker check it before farmers see it.
 const en = {
@@ -86,6 +87,14 @@ const en = {
   pipeCurrent: 'Current stage · day {n}', pipeFinished: 'Finished', pipeInDays: 'Coming up in {n} days', pipeTomorrow: 'Coming up tomorrow', pipeLeft: '{n} not done', pipeNoTasks: 'No tasks in this stage.',
   pipeLeftover: '{n} tasks left from earlier stages.', pipeShowLeftover: 'Show them',
   pipeTasks: 'Tasks',
+  toDoNow: 'To do now', taskStage: 'Stage: {stage}', pipeInToDoNow: 'Shown above under “To do now”: {n}',
+  fieldGrowing: '{field} · {crop} growing', fieldHasCrop: 'A field with a growing crop cannot take another. Harvest or remove that crop first.',
+  fieldTaken: 'This field already has a growing crop. Harvest or remove it first.',
+  sowingDateRefused: 'This date cannot be used. It may be too far ahead, or so old that the crop season is already over. Check the date.',
+  sowingAfterIrrigation: 'An irrigation is already recorded before this date. Remove that irrigation, or choose an earlier date.',
+  earlySowing: 'This is earlier than the usual sowing time, {from} to {to}. Check the date.',
+  earlyPlanting: 'This is earlier than the usual planting time, {from} to {to}. Check the date.',
+  earlyTransplant: 'This is earlier than the usual transplanting time, {from} to {to}. Check the date.',
   harvestTitle: 'Harvest', harvestDate: 'Harvest date', yield: 'Yield (quintal/acre)',
   problems: 'Problems faced', problemsHelp: 'Separate with commas', inputCost: 'Input cost (₹)',
   salePrice: 'Sale price (₹/quintal)', notes: 'Notes', saveHarvest: 'Save harvest and close crop',
@@ -435,6 +444,14 @@ const pa: Record<Key, string> = {
   pipeCurrent: 'ਮੌਜੂਦਾ ਪੜਾਅ · ਦਿਨ {n}', pipeFinished: 'ਪੂਰਾ ਹੋ ਗਿਆ', pipeInDays: '{n} ਦਿਨਾਂ ਵਿੱਚ ਆਵੇਗਾ', pipeTomorrow: 'ਕੱਲ੍ਹ ਸ਼ੁਰੂ ਹੋਵੇਗਾ', pipeLeft: '{n} ਬਾਕੀ', pipeNoTasks: 'ਇਸ ਪੜਾਅ ਵਿੱਚ ਕੋਈ ਕੰਮ ਨਹੀਂ।',
   pipeLeftover: 'ਪਿਛਲੇ ਪੜਾਵਾਂ ਦੇ {n} ਕੰਮ ਬਾਕੀ ਹਨ।', pipeShowLeftover: 'ਵੇਖੋ',
   pipeTasks: 'ਕੰਮ',
+  toDoNow: 'ਹੁਣ ਕਰਨ ਵਾਲੇ ਕੰਮ', taskStage: 'ਪੜਾਅ: {stage}', pipeInToDoNow: 'ਉੱਪਰ “ਹੁਣ ਕਰਨ ਵਾਲੇ ਕੰਮ” ਵਿੱਚ ਦਿਖਾਏ ਗਏ: {n}',
+  fieldGrowing: '{field} · {crop} ਖੜ੍ਹੀ ਹੈ', fieldHasCrop: 'ਜਿਸ ਖੇਤ ਵਿੱਚ ਫ਼ਸਲ ਖੜ੍ਹੀ ਹੈ, ਉੱਥੇ ਹੋਰ ਫ਼ਸਲ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਪਹਿਲਾਂ ਉਹ ਫ਼ਸਲ ਵੱਢੋ ਜਾਂ ਹਟਾਓ।',
+  fieldTaken: 'ਇਸ ਖੇਤ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ ਫ਼ਸਲ ਖੜ੍ਹੀ ਹੈ। ਪਹਿਲਾਂ ਉਸ ਨੂੰ ਵੱਢੋ ਜਾਂ ਹਟਾਓ।',
+  sowingDateRefused: 'ਇਹ ਤਾਰੀਖ਼ ਨਹੀਂ ਚੱਲ ਸਕਦੀ। ਇਹ ਬਹੁਤ ਅੱਗੇ ਦੀ ਹੋ ਸਕਦੀ ਹੈ, ਜਾਂ ਇੰਨੀ ਪੁਰਾਣੀ ਕਿ ਫ਼ਸਲ ਦਾ ਸੀਜ਼ਨ ਲੰਘ ਚੁੱਕਾ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  sowingAfterIrrigation: 'ਇਸ ਤਾਰੀਖ਼ ਤੋਂ ਪਹਿਲਾਂ ਦਾ ਪਾਣੀ ਦਰਜ ਹੈ। ਉਹ ਪਾਣੀ ਹਟਾਓ, ਜਾਂ ਪਹਿਲਾਂ ਦੀ ਤਾਰੀਖ਼ ਚੁਣੋ।',
+  earlySowing: 'ਇਹ ਬਿਜਾਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  earlyPlanting: 'ਇਹ ਬਿਜਾਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
+  earlyTransplant: 'ਇਹ ਲੁਆਈ ਅਗੇਤੀ ਹੈ: ਆਮ ਸਮਾਂ {from} ਤੋਂ {to} ਤੱਕ ਹੈ। ਤਾਰੀਖ਼ ਜਾਂਚ ਲਵੋ।',
   harvestTitle: 'ਵਾਢੀ', harvestDate: 'ਵਾਢੀ ਦੀ ਤਾਰੀਖ਼', yield: 'ਝਾੜ (ਕੁਇੰਟਲ/ਏਕੜ)',
   problems: 'ਆਈਆਂ ਸਮੱਸਿਆਵਾਂ', problemsHelp: 'ਕੌਮੇ ਨਾਲ ਵੱਖ ਕਰੋ', inputCost: 'ਲਾਗਤ (₹)',
   salePrice: 'ਵਿਕਰੀ ਭਾਅ (₹/ਕੁਇੰਟਲ)', notes: 'ਨੋਟ', saveHarvest: 'ਵਾਢੀ ਸੰਭਾਲੋ ਅਤੇ ਫ਼ਸਲ ਬੰਦ ਕਰੋ',
@@ -719,6 +736,8 @@ type I18n = {
   /** The Punjabi text when the language is Punjabi and there is one, otherwise the English. */
   pick: (english: string, punjabi?: string | null) => string;
   date: (iso: string | null | undefined) => string;
+  /** As date, with the year added when it is not this year in Punjab. */
+  dateWithYear: (iso: string | null | undefined) => string;
   setLang: (lang: Lang) => void;
 };
 
@@ -740,7 +759,12 @@ export function LanguageProvider({ initial, children }: { initial: Lang; childre
     const [, month, day] = iso.slice(0, 10).split('-').map(Number);
     return `${day} ${MONTHS[lang][month - 1]}`;
   }, [lang]);
-  return <Context.Provider value={{ lang, t, pick, date, setLang }}>{children}</Context.Provider>;
+  const dateWithYear = useCallback((iso: string | null | undefined) => {
+    if (!iso) return '';
+    const year = iso.slice(0, 4);
+    return year === todayInPunjab().slice(0, 4) ? date(iso) : `${date(iso)} ${year}`;
+  }, [date]);
+  return <Context.Provider value={{ lang, t, pick, date, dateWithYear, setLang }}>{children}</Context.Provider>;
 }
 
 export function useI18n(): I18n {

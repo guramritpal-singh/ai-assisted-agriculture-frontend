@@ -9,6 +9,7 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 import type { Variety } from '@/features/crop-guide/model/types';
 import { changeCropDetails, changeSowingDate, cyclePath, cycleVarietiesPath } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { sowingDateLimits, sowingError } from '../model/sowingDate';
 import type { Calendar, CropDetails } from '../model/types';
 import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
 import { PageDialog } from './PageDialog';
@@ -51,6 +52,8 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
       if (changed) keep(await changeCropDetails(cycleId, details));
     }
   }, onClose);
+  const error = sowingError(edit.error, t);
+  const limits = sowingDateLimits();
 
   return (
     <PageDialog title={t('editCrop')} onClose={onClose}>
@@ -59,8 +62,11 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
         <form className="stack" onSubmit={edit.onSubmit}>
           <h3>{t(terms.correctDate)}</h3>
           <p className="muted">{t('changeSowingHelp')}</p>
-          <Field help="sowing-date" label={t(terms.dateLabel)} error={edit.fields.sowingDate}>
-            <input name="sowingDate" type="date" required defaultValue={c.sowingDate} />
+          <Field help="sowing-date" label={t(terms.dateLabel)} error={error === edit.error ? edit.fields.sowingDate : undefined}>
+            {/* A saved date outside the limits must not stop the details below from being saved. */}
+            <input name="sowingDate" type="date" required defaultValue={c.sowingDate}
+                   min={c.sowingDate < limits.min ? c.sowingDate : limits.min}
+                   max={c.sowingDate > limits.max ? c.sowingDate : limits.max} />
           </Field>
           <h3>{t('cropDetails')}</h3>
           {varieties.error ? <ErrorBox error={varieties.error} retry={varieties.reload} /> : !ready && <Loading />}
@@ -72,7 +78,7 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
             </Field>
             <CropDetailInputs cropCode={c.cropCode} errors={edit.fields} defaults={c} />
           </fieldset>
-          <ErrorBox error={edit.error} />
+          <ErrorBox error={error} />
           <button className="btn" disabled={edit.busy}>{edit.busy ? t('saving') : t('save')}</button>
         </form>
       )}
