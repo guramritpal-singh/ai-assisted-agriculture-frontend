@@ -43,6 +43,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav { display: flex; gap: .25rem; }
 .nav a { color: #fff; text-decoration: none; padding: .5rem .85rem; border-radius: 999px; opacity: .85; }
 .nav a.on { background: rgba(255, 255, 255, .16); opacity: 1; font-weight: 600; }
+/* Experts have seven main links: tighter on a laptop so they stay on one line. */
+.nav a { white-space: nowrap; }
+@media (max-width: 1400px) and (min-width: 721px) { .nav a { padding: .45rem .55rem; font-size: .92rem; } .top { gap: .6rem; } }
+@media (max-width: 1180px) and (min-width: 721px) { .brand small { display: none; } .me-name { display: none; } }
 .nav-icon { display: none; }
 .lang { background: transparent; border: 1px solid rgba(255, 255, 255, .5); color: #fff; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
 .me { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; padding: .2rem .7rem .2rem .2rem;
@@ -741,7 +745,13 @@ body:has(.page-chat) .top { flex: none; }
 /* A task card's submitted questions: rows in a dialog, then one question with its answer. */
 .task-waiting { margin-left: .4rem; padding: .1rem .5rem; border-radius: 999px; background: var(--sarson-soft); color: #7a5c00; font-size: .8rem; }
 .ask-dialog.wide { width: min(880px, 94vw); min-height: min(520px, 80vh); padding: 1.6rem 1.9rem; }
-.task-questions h2 { margin: 0; padding-right: 2.75rem; }
+.task-questions-head h2 { margin: 0; padding-right: 2.75rem; }
+/* Heading and Back stay put; only the content scrolls, with its own scrollbar. */
+.ask-dialog.split { --pad-y: 1.25rem; --pad-x: 1.4rem; padding: 0; overflow: hidden; }
+.ask-dialog.split.wide { --pad-y: 1.6rem; --pad-x: 1.9rem; }
+.ask-dialog.split[open] { display: flex; flex-direction: column; }
+.ask-dialog-head { flex: none; padding: var(--pad-y) var(--pad-x) .9rem; border-bottom: 1px solid var(--line); }
+.ask-dialog-body { flex: 1; min-height: 0; overflow: auto; padding: 1rem var(--pad-x) var(--pad-y); }
 .task-questions ul { list-style: none; margin: 0; padding: 0; }
 .task-question { display: flex; gap: .75rem; align-items: flex-start; width: 100%; min-height: 44px; padding: .6rem .75rem; text-align: left;
   font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
@@ -778,3 +788,8 @@ body:has(.page-chat) .top { flex: none; }
 .returned .eyebrow { margin: .25rem 0 0; }
 .task-questions.read-only .ai-feedback-note { display: none; }
 @media (max-width: 520px) { .ai-trail { padding-left: .6rem; padding-right: .6rem; } .ai-notice .btn { width: 100%; } }
+
+/* Irrigation rule: the results come first; the settings open from a button in a dialog. */
+.rule-head { justify-content: space-between; align-items: center; gap: .75rem; }
+.rule-head h1 { margin: 0; }
+.rule-settings-dialog > .card { border: 0; box-shadow: none; padding: 0; background: none; }

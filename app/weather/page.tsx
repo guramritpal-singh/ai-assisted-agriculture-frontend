@@ -1,1 +1,1 @@
-export { default } from '@/features/weather/pages/WeatherPage';
+export { default } from '@/features/weather-forecast/pages/WeatherPage';

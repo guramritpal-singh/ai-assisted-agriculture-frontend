@@ -2,8 +2,8 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { api } from '@/common/api/client';
-import { observationsPath } from '@/features/record/api/recordApi';
-import type { Observation } from '@/features/record/model/types';
+import { observationsPath } from '@/features/ask-expert/api/recordApi';
+import type { Observation } from '@/features/ask-expert/model/types';
 
 // One copy of each crop's questions for all its task cards, so a page of cards asks the server once.
 type Entry = { data?: Observation[]; latest: number; loading: boolean; listeners: Set<() => void> };

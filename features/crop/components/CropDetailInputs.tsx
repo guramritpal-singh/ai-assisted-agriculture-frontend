@@ -3,19 +3,39 @@
 import { ChoiceSelect } from '@/common/choices/choices';
 import { Field } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import type { Variety } from '@/features/knowledge/model/types';
+import type { Variety } from '@/features/crop-guide/model/types';
 import { termsFor } from '../model/cropTerms';
+import { inWindow } from '../model/sowingWindow';
 import type { CropDetails } from '../model/types';
 
-/** The options of a variety dropdown, "not sure" first. */
-export function VarietyOptions({ varieties }: { varieties: Variety[] | undefined }) {
+const option = (v: Variety) => (
+  <option key={v.id} value={v.id}>{v.name}{v.durationDays ? ` (${v.durationDays} d)` : ''}</option>
+);
+
+/**
+ * The options of a variety dropdown, "not sure" first. Given a sowing date that some varieties' windows cover and
+ * others' do not, those that cover it are listed first, in their own group.
+ */
+export function VarietyOptions({ varieties, sowingDate }: { varieties: Variety[] | undefined; sowingDate?: string }) {
   const { t } = useI18n();
+  const suits: Variety[] = [];
+  const rest: Variety[] = [];
+  let outside = false;
+  for (const v of varieties ?? []) {
+    const window = sowingDate && v.sowingFrom && v.sowingTo ? { from: v.sowingFrom, to: v.sowingTo } : null;
+    const covers = !!window && inWindow(sowingDate!, window.from, window.to);
+    if (window && !covers) outside = true;
+    (covers ? suits : rest).push(v);
+  }
   return (
     <>
       <option value="">{t('chooseVariety')}</option>
-      {varieties?.map((v) => (
-        <option key={v.id} value={v.id}>{v.name}{v.durationDays ? ` (${v.durationDays} d)` : ''}</option>
-      ))}
+      {suits.length && outside ? (
+        <>
+          <optgroup label={t('varietiesForDate')}>{suits.map(option)}</optgroup>
+          <optgroup label={t('otherVarieties')}>{rest.map(option)}</optgroup>
+        </>
+      ) : varieties?.map(option)}
     </>
   );
 }

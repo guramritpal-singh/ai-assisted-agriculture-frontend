@@ -62,6 +62,10 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 6. Press **Save**. The app plans all the season's tasks.
 
 > Sown later than the usual time? The app says so. It still starts the crop, and on the crop's page you can press **Ask an expert** during the first 30 days.
+>
+> For a late crop, some tasks show different advice, marked with a label such as **Advice for a late-sown crop**. In the **Variety** list, the varieties that suit your sowing date come first.
+>
+> Some tasks may show a weather notice, **Weather: do this now** or **Weather: wait**, based on the forecast for your district. It is only a prompt: the dates of the task do not change. Ask an expert when you are unsure. Some weather notices come from the AI Expert and say so; they are based on PAU's advice and the forecast.
 
 > Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
 

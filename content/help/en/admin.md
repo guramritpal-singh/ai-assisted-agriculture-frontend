@@ -120,6 +120,28 @@ Open **Configuration** and look under **AI Expert replies**. It says how farmers
 
 > An answer the AI Expert does not send is held: it stays in **Waiting** on the Expert desk for a person. Its draft says **Not sent automatically** and why.
 
+### AI features {#admin-settings-ai}
+
+The settings below the replies are kept by the app. Tick or clear a box and it is saved at once. For a number, type it and press **Save**. Under a setting you can see who last changed it and when.
+
+- **AI Expert drafts an answer for each new question from a farmer**: when off, no new drafts are made and nothing is sent by itself. Questions asked while it is off get no draft later.
+- **AI weather notices on farmers' coming tasks**: when on, the AI Expert checks the forecast and may put a **do now** or **wait** notice on a task. When off, the notices disappear from farmers' tasks at once. Weather rules written by experts are not affected.
+
+### Advice {#admin-settings-advice}
+
+- **Score advice and chat answers against the booklets**: when on, advice and chat answers are checked against the booklets and farmers see only what scores high enough. When off, they are shown without that check.
+- **Lowest score farmers see**: from 0 to 10. A higher number holds back more. It applies at once, also to advice scored before.
+
+### Notifications {#admin-settings-notifications}
+
+- **Morning task reminders and weather notifications**: sent at 6 in the morning when on.
+- **Push notifications to phones and browsers**: when off, nothing is sent to phones. Notifications still show in the app.
+- **New notifications show at once in the open app**: when off, a new notification shows when the page is opened again. A page already open may keep receiving for up to half an hour.
+
+### Chat {#admin-settings-chat}
+
+- **Questions a day for each farmer** and **for each expert**: from 1 to 1000. The count starts again at midnight.
+
 ## What the words mean {#admin-words}
 
 ### Booklets and their reading {#admin-words-booklets}

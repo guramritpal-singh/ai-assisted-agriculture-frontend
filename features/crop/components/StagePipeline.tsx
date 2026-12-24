@@ -4,8 +4,8 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { Loading } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays } from '@/common/lib/dates';
-import type { GuideStage } from '@/features/knowledge/model/types';
-import type { Observation } from '@/features/record/model/types';
+import type { GuideStage } from '@/features/crop-guide/model/types';
+import type { Observation } from '@/features/ask-expert/model/types';
 import type { Calendar, Stage, Task } from '../model/types';
 import { TaskItem } from './TaskItem';
 
@@ -156,7 +156,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
           {tasks.length ? (
             <ul className="tasks">
               {tasks.map((task) => (
-                <TaskItem key={task.id} task={task} cycleId={cycleId} sowingDate={calendar.sowingDate}
+                <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
                           onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
                           readOnly={readOnly} recordButton />
               ))}

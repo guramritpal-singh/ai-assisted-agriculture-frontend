@@ -6,8 +6,8 @@ import { useAutoRefresh } from '@/common/hooks/useAutoRefresh';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import { aiSettingsPath, saveAiSettings } from '@/features/record/api/recordApi';
-import type { AiSettings } from '@/features/record/model/types';
+import { aiSettingsPath, saveAiSettings } from '@/features/ask-expert/api/recordApi';
+import type { AiSettings } from '@/features/ask-expert/model/types';
 
 /** Sets whether a person sends every answer or the AI Expert sends those that pass its checks (admins only).
  *  What is shown is always what the server last confirmed. */

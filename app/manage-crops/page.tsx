@@ -1,1 +1,1 @@
-export { default } from '@/features/editions/pages/ManageCropsPage';
+export { default } from '@/features/crop-cycle-editions/pages/ManageCropsPage';

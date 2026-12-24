@@ -6,7 +6,7 @@ import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
-import type { Variety } from '@/features/knowledge/model/types';
+import type { Variety } from '@/features/crop-guide/model/types';
 import { changeCropDetails, changeSowingDate, cyclePath, cycleVarietiesPath } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import type { Calendar, CropDetails } from '../model/types';
@@ -67,7 +67,7 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
           <fieldset className="grid2 edit-crop-details" disabled={!ready}>
             <Field help="variety" label={t('variety')} hint={t('optional')} error={edit.fields.varietyId}>
               <select name="varietyId" defaultValue={c.varietyId ?? ''} key={varieties.data ? 'ready' : 'loading'}>
-                <VarietyOptions varieties={varieties.data} />
+                <VarietyOptions varieties={varieties.data} sowingDate={c.sowingDate} />
               </select>
             </Field>
             <CropDetailInputs cropCode={c.cropCode} errors={edit.fields} defaults={c} />
