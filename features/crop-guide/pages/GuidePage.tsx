@@ -10,6 +10,7 @@ import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag'
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
 import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
+import { isStageTask } from '@/features/crop/model/followUp';
 import { termsFor } from '@/features/crop/model/cropTerms';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath } from '@/features/profile/api/farmerApi';
@@ -53,11 +54,12 @@ export default function GuidePage() {
   const index = selected && stages ? stages.indexOf(selected) : -1;
   // The farmer's own tasks for this crop, with their dates and Done / Skip buttons.
   const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
-  const myTasks = mine ? calendar.data?.tasks.filter((x) => x.stage === selected?.code) : undefined;
+  // Follow-up tasks from experts' answers are not the guide's: the crop's own page and Today show them.
+  const myTasks = mine ? calendar.data?.tasks.filter((x) => isStageTask(x) && x.stage === selected?.code) : undefined;
   const isOpen = (x: { status: string }) => x.status === 'pending' || x.status === 'overdue';
   // At the farmer's own stage with nothing left to do: show what comes next, so there is always an action in view.
   const nextUp = mine && selected?.code === mine.stageCode && myTasks && !myTasks.some(isOpen)
-    ? calendar.data!.tasks.filter((x) => isOpen(x) && x.stage !== selected.code).slice(0, 2) : [];
+    ? calendar.data!.tasks.filter((x) => isStageTask(x) && isOpen(x) && x.stage !== selected.code).slice(0, 2) : [];
   const report = useSubmit(() => reportStage(mine!.cycleId, selected!.code), (next) => {
     calendar.setData(next);
     setPicked(undefined);

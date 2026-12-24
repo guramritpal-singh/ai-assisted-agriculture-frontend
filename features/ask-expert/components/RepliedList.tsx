@@ -10,6 +10,7 @@ import type { Crop } from '@/features/crop/model/types';
 import { repliedReviewsPath } from '../api/recordApi';
 import type { Feedback, Observation, ReviewItem } from '../model/types';
 import { AiTrail } from './AiTrail';
+import { AnswerFollowUps } from './AnswerFollowUps';
 import { ExpandRow } from './ExpandRow';
 import { ReviewHeader } from './ReviewHeader';
 
@@ -36,6 +37,7 @@ export function RepliedList() {
                    summary={<Summary observation={item.observation} aiDraft={item.aiDraft} />}>
           {item.observation.text && <blockquote>{item.observation.text}</blockquote>}
           <SentAnswer observation={item.observation} />
+          <AnswerFollowUps diagnosisId={item.diagnosisId} />
           <AiTrail draft={item.aiDraft} />
         </ExpandRow>
       ))}

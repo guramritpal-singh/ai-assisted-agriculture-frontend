@@ -13,7 +13,9 @@ import { AskExpertDialog } from '@/features/ask-expert/components/AskExpertDialo
 import type { Observation } from '@/features/ask-expert/model/types';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { isFollowUp } from '../model/followUp';
 import type { Calendar, Task } from '../model/types';
+import { FollowUpTag } from './FollowUpTag';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
 import { WeatherNotice } from './WeatherNotice';
 import { refreshQuestions, useCycleQuestions } from './useCycleQuestions';
@@ -49,6 +51,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
     </button>
   );
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
+  const followUp = isFollowUp(task);
   const open = task.status === 'pending' || task.status === 'overdue';
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
@@ -92,6 +95,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         </div>
         <StatusChip status={task.status} />
       </div>
+      {followUp && <FollowUpTag task={task} cycleId={cycleId} tasks={tasks} readOnly={readOnly} />}
       {task.weather && <WeatherNotice weather={task.weather} />}
       {(withheld || task.instructionsMd || task.notes || guideInAdvice) && (
         <details className="task-more" open>
@@ -139,7 +143,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
             </button>
             {task.requiresPhoto && task.photoGuide && <HelpTip title={t('photoGuide')} text={pick(task.photoGuide, task.photoGuidePa)} />}
           </span>
-        ) : task.requiresPhoto && !asksExpert && (
+        ) : (followUp || task.requiresPhoto) && !asksExpert && (
           <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
         )}
         {questionsButton}
@@ -147,7 +151,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
       {readOnly && questionsButton && <div className="task-actions">{questionsButton}</div>}
       {!readOnly && <ErrorBox error={asking && error instanceof ApiError && error.status === 409 ? new ApiError(t('irrigationTwice'), 409) : error} />}
       {!readOnly && askOpen && (
-        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={task.id} fixedTask={recordButton}
+        // A question cannot be about a follow-up task: the server refuses its id.
+        <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={followUp ? '' : task.id} fixedTask={recordButton && !followUp}
                          onAdded={(o) => { refreshQuestions(cycleId); onRecorded?.(o); }}
                          onClose={() => setAskOpen(false)} />
       )}

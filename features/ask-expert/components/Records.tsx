@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ErrorBox, Field, StatusChip, useSubmit } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
+import { isStageTask } from '@/features/crop/model/followUp';
 import type { Task } from '@/features/crop/model/types';
 import { addObservation, giveFeedback } from '../api/recordApi';
 import type { Advice, Feedback, Observation } from '../model/types';
@@ -34,6 +35,8 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
   const { t, pick } = useI18n();
   const [preview, setPreview] = useState<string>();
   const [noInput, setNoInput] = useState(false);
+  // A question cannot be about a follow-up task: the server refuses its id.
+  const choosable = tasks.filter(isStageTask);
   const { busy, error, onSubmit } = useSubmit(async (form) => {
     const data = new FormData(form);
     const file = data.get('photo') as File | null;
@@ -56,7 +59,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
   return (
     <form className={inDialog ? 'stack' : 'card stack'} id={inDialog ? undefined : 'record'} onSubmit={onSubmit} onChange={() => setNoInput(false)}>
       <h2>{t('recordTitle')}<HelpTip id="record" /></h2>
-      {fixedTask && taskId && tasks.some((x) => x.id === taskId) ? (
+      {fixedTask && taskId && choosable.some((x) => x.id === taskId) ? (
         <p>
           <span className="muted">{t('forTask')}: </span>
           <strong>{(() => { const x = tasks.find((y) => y.id === taskId)!; return pick(x.titleEn, x.titlePa); })()}</strong>
@@ -66,7 +69,7 @@ export function RecordForm({ cycleId, tasks, taskId, onAdded, inDialog, fixedTas
         <Field label={t('forTask')}>
           <select name="taskId" defaultValue={taskId ?? ''} key={taskId}>
             <option value="">{t('noTask')}</option>
-            {tasks.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
+            {choosable.map((task) => <option key={task.id} value={task.id}>{pick(task.titleEn, task.titlePa)}</option>)}
           </select>
         </Field>
       )}
