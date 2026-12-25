@@ -10,6 +10,7 @@ import {
 } from '@/features/admin/api/adminApi';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { AddStageForm, AddTaskForm, SowingWindowForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
+import { editionName } from '@/features/crop-cycle-editions/model/editionName';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -64,7 +65,7 @@ function Editions({ basePath, knowledge, showList, top }: {
               {editions.map((e) => (
                 <button key={e.id} type="button" className={`card edition-item${e.id === selected ? ' on' : ''}`} onClick={() => open(e.id)}>
                   <span className="row between">
-                    <strong>{cap(e.cropCode)} · {e.season}</strong>
+                    <strong>{[cap(e.cropCode), editionName(e.season)].filter(Boolean).join(' · ')}</strong>
                     <StatusBadge edition={e} />
                   </span>
                   <small className="muted">
