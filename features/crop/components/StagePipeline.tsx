@@ -243,7 +243,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
                 )}
               </span>
               {index !== home && (
-                <button type="button" className="link pipe-back" onClick={() => setPicked(undefined)}>
+                <button type="button" className="btn ghost pipe-back" onClick={() => setPicked(undefined)}>
                   {t('backToMyStage')}
                 </button>
               )}
