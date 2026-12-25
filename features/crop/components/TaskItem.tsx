@@ -14,8 +14,8 @@ import type { Observation } from '@/features/ask-expert/model/types';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { isFollowUp } from '../model/followUp';
-import { doneFrom } from '../model/due';
 import { cropRefusal } from '../model/refusal';
+import { taskButtons } from '../model/taskButtons';
 import type { Calendar, Task } from '../model/types';
 import { FollowUpTag } from './FollowUpTag';
 import { MissedIrrigationForm } from './MissedIrrigationForm';
@@ -59,11 +59,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   );
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
-  const open = task.status === 'pending' || task.status === 'overdue';
-  // Too early for Done; Skip stays.
-  const opensOn = doneFrom(task, todayInPunjab());
+  const { askMissed, markable, opensOn, done, skip, undo } = taskButtons(task, todayInPunjab(), { readOnly, closed });
   const refused = cropRefusal(error, t);
-  const askMissed = !readOnly && !closed && open && !!task.askIfIrrigated;
   const reason = task.status === 'skipped' ? task.missedReason : null;
   // Rain needs no follow-up; the other reasons offer an expert.
   const needsExpert = !readOnly && (reason === 'no_water' || reason === 'other');
@@ -147,7 +144,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           if (answer !== 'irrigated') onNotIrrigated?.(task.id);
         }} />
       )}
-      {!readOnly && !closed && asking && open && !askMissed && (
+      {asking && markable && (
         <form className="stack" onSubmit={saveDate}>
           <label className="field">
             <span className="field-label">{t('whenIrrigated')}</span>
@@ -161,18 +158,13 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           </div>
         </form>
       )}
-      {!readOnly && !closed && open && opensOn && !askMissed && <p className="muted">{t('doneFrom', { date: date(opensOn) })}</p>}
-      {!readOnly && !(asking && open && !closed && !askMissed) && <div className="task-actions">
-        {closed ? null : open ? !askMissed && (
-          <>
-            {!opensOn && (
-              <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
-            )}
-            <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>
-          </>
-        ) : (
-          <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>
+      {opensOn && <p className="muted">{t('doneFrom', { date: date(opensOn) })}</p>}
+      {!readOnly && !(asking && markable) && <div className="task-actions">
+        {done && (
+          <button type="button" className="btn" disabled={busy} onClick={() => (irrigation ? setAsking(true) : mark('done'))}>{t('taskDone')}</button>
         )}
+        {skip && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>}
+        {undo && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>}
         {recordButton ? (
           <span className="task-photo">
             <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>
