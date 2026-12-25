@@ -88,7 +88,7 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 
 ### Tell the app your crop's stage {#report-stage}
 
-1. Open **Crop guide** and move to the stage your crop has reached.
+1. Open **Crop stage** and move to the stage your crop has reached.
 2. Press **My crop has reached this stage**.
 3. Your crop now shows at that stage, from today.
 4. If your crop is well behind or ahead of the dates, the app asks whether to move the tasks still to do. Press **Move the dates** or **Not now**. Tasks fixed by the sowing date, such as weed spraying and wheat watering, stay where they are.
@@ -211,15 +211,15 @@ Some questions are answered by the **AI Expert**, a computer program, without a 
 
 > Answers are written by AI from the PAU booklets. Check doses on the product label, and record a photo for an expert when unsure. There is a limit on questions per day.
 
-### Read the crop guide {#guide}
+### Read the crop stages {#guide}
 
-- **Crop guide** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
+- **Crop stage** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
 - The days come from the PAU Package of Practices edition named under the guide.
 - To see every stage, task and variety on one page, press **See the full crop cycle** at the bottom of any page. Its dates and weeks follow your sowing date; choose another day to see the dates for that day.
 
 ### Share a tip with other farmers {#share-tip}
 
-1. In **Crop guide**, open a stage and press **Share a tip**.
+1. In **Crop stage**, open a stage and press **Share a tip**.
 2. Write **What you noticed** and **What you do about it**.
 3. Press **Send**. An expert checks every tip before other farmers see it.
 
