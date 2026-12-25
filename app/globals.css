@@ -179,6 +179,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .task-done .task-title strong, .task-skipped .task-title strong { color: var(--muted); }
 .task-head { display: flex; align-items: flex-start; gap: .6rem; }
 .task-title { flex: 1; display: flex; flex-direction: column; }
+/* A finished task folds to its title, which is a button that opens it again. */
+.task-toggle { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.task-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+.task-chevron { display: inline-block; transition: transform .15s; color: var(--muted); }
+.task-toggle[aria-expanded="true"] .task-chevron { transform: rotate(90deg); }
+.task-folded { padding-block: .55rem; }
+@media (prefers-reduced-motion: reduce) { .task-chevron { transition: none; } }
 .task-more summary { cursor: pointer; color: var(--green); font-weight: 600; font-size: .95rem; }
 .task-more[open] { display: flex; flex-direction: column; gap: .4rem; }
 .task-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
