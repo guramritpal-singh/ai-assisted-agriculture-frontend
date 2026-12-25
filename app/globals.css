@@ -106,6 +106,15 @@ details.card > summary { cursor: pointer; list-style: none; }
 details.card > summary::before { content: '+'; display: inline-block; width: 1.2rem; color: var(--muted); }
 details.card[open] > summary::before { content: '−'; }
 details.card[open] > summary { margin-bottom: .75rem; }
+/* A page section that folds: its heading is the button, with a chevron that turns when open. */
+.fold-section > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .45rem; width: max-content; max-width: 100%; }
+.fold-section > summary::-webkit-details-marker { display: none; }
+.fold-section > summary::before { content: '›'; display: inline-block; font-size: 1.4rem; line-height: 1; color: var(--muted);
+  transition: transform .15s ease; }
+.fold-section[open] > summary::before { transform: rotate(90deg); }
+.fold-section > summary h2 { margin: 0; }
+.fold-section > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+.fold-count { color: var(--muted); font-weight: 600; }
 .empty { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem 1rem; }
 .muted { color: var(--muted); }
 .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: .25rem 0 .4rem; }

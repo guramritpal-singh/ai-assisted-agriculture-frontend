@@ -208,8 +208,14 @@ function SignedIn({ sessions, error, retry, onSignedOut }: {
   }
 
   return (
-    <section className="stack">
-      <h2>{t('sessionsSignedInNow')}</h2>
+    // Folded away by default: the heading opens and closes it, and says how many are signed in.
+    <details className="stack fold-section">
+      <summary>
+        <h2>
+          {t('sessionsSignedInNow')}
+          {sessions && <span className="fold-count"> ({sessions.length})</span>}
+        </h2>
+      </summary>
       <ErrorBox error={error} retry={retry} />
       <ErrorBox error={failed} />
       {!sessions ? (!error && <Loading />) : sessions.length === 0 ? <p className="muted">{t('sessionsNoneSignedIn')}</p> : (
@@ -240,6 +246,6 @@ function SignedIn({ sessions, error, retry, onSignedOut }: {
           </table>
         </div>
       )}
-    </section>
+    </details>
   );
 }
