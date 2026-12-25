@@ -46,7 +46,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Experts have seven main links: tighter on a laptop so they stay on one line. */
 .nav a { white-space: nowrap; }
 @media (max-width: 1400px) and (min-width: 721px) { .nav a { padding: .45rem .55rem; font-size: .92rem; } .top { gap: .6rem; } }
-@media (max-width: 1180px) and (min-width: 721px) { .brand small { display: none; } .me-name { display: none; } }
+@media (max-width: 1180px) and (min-width: 721px) { .brand small { display: none; } .me-name { display: none; } .nav a { padding: .45rem .4rem; font-size: .88rem; } }
 .nav-icon { display: none; }
 .lang { background: transparent; border: 1px solid rgba(255, 255, 255, .5); color: #fff; border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
 .me { display: flex; align-items: center; gap: .5rem; color: #fff; text-decoration: none; padding: .2rem .7rem .2rem .2rem;
@@ -154,7 +154,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .chip-waiting, .chip-review, .chip-warning { background: var(--sarson-soft); color: #7a5c00; }
 .chip-skipped, .chip-retired, .chip-harvested, .chip-draft { background: #eceae6; color: #6b6458; }
 
-.tabs { display: flex; gap: .35rem; border-bottom: 2px solid var(--line); overflow-x: auto; }
+.tabs { display: flex; gap: .35rem; border-bottom: 2px solid var(--line); overflow-x: auto; overflow-y: hidden; }
 .tabs button { border: 0; background: none; padding: .7rem 1rem; margin-bottom: -2px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; color: var(--muted); }
 .tabs button.on { border-bottom-color: var(--green); color: var(--ink); font-weight: 700; }
 
@@ -191,6 +191,16 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .task-more[open] { display: flex; flex-direction: column; gap: .4rem; }
 .task-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .task-photo { display: inline-flex; align-items: center; gap: .1rem; }
+/* "Report a problem": a quiet text link at the right end of the buttons; on a narrow card it wraps to its own line. */
+.task-report { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin-left: auto; padding: 0 .2rem;
+  background: none; border: 0; font: inherit; font-size: .9rem; color: var(--muted); }
+button.task-report { text-decoration: underline; cursor: pointer; }
+.problem-head h2 { margin: 0; padding-right: 2.75rem; }
+.problem-reasons { border: 0; margin: 0; padding: 0; min-width: 0; }
+.problem-reasons .check-row input { width: 20px; height: 20px; min-height: 0; padding: 0; }
+.problem-report { border-top: 1px solid var(--line); padding-top: .6rem; }
+.problem-report .btn-small { margin-left: 0; }
+.problem-note { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* "Did you irrigate?" on an overdue irrigation. The longer selector beats the full-width rule for inputs. */
 .missed-question { border: 0; margin: 0; padding: 0; min-width: 0; }
 .missed-question legend { font-weight: 700; padding: 0; }

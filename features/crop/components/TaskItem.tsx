@@ -11,6 +11,8 @@ import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag'
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { AskExpertDialog } from '@/features/ask-expert/components/AskExpertDialog';
 import type { Observation } from '@/features/ask-expert/model/types';
+import { ReportProblemDialog } from '@/features/problem-report/components/ReportProblemDialog';
+import { refreshProblems, useCycleProblems } from '@/features/problem-report/components/useCycleProblems';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { isFollowUp } from '../model/followUp';
@@ -59,6 +61,10 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   );
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
+  // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up, which has no task id.
+  const reportable = !readOnly && !followUp;
+  const [reportOpen, setReportOpen] = useState(false);
+  const reported = useCycleProblems(reportable ? cycleId : null)?.some((p) => p.taskId === task.id && p.status === 'open');
   const { askMissed, markable, opensOn, done, skip, undo } = taskButtons(task, todayInPunjab(), { readOnly, closed });
   const refused = cropRefusal(error, t);
   const reason = task.status === 'skipped' ? task.missedReason : null;
@@ -191,6 +197,13 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
           <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>{t('taskAskExpert')}</button>
         )}
         {questionsButton}
+        {reportable && (reported ? (
+          <span className="task-report">{t('prReported')} <span aria-hidden>✓</span></span>
+        ) : (
+          <button type="button" className="task-report" onClick={() => setReportOpen(true)}>
+            <span aria-hidden>⚑</span> {t('prTitle')}
+          </button>
+        ))}
       </div>}
       {readOnly && questionsButton && <div className="task-actions">{questionsButton}</div>}
       </>}
@@ -201,6 +214,11 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         <AskExpertDialog cycleId={cycleId} tasks={tasks} taskId={followUp ? '' : task.id} fixedTask={recordButton && !followUp}
                          onAdded={(o) => { refreshQuestions(cycleId); onRecorded?.(o); }}
                          onClose={() => setAskOpen(false)} />
+      )}
+      {reportOpen && (
+        <ReportProblemDialog taskId={task.id} taskTitle={pick(task.titleEn, task.titlePa)}
+                             defaultReason={withheld ? 'missing_advice' : undefined}
+                             onSent={() => refreshProblems(cycleId)} onClose={() => setReportOpen(false)} />
       )}
       {questionsOpen && questions.length > 0 && (
         <TaskQuestionsDialog cycleId={cycleId} task={task} questions={questions} readOnly={readOnly}

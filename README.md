@@ -74,6 +74,7 @@ features/
   expert-desk/        the Expert desk: tips review, alerts, varieties and products as an expert changes them
   weather-forecast/   the district weather forecast
   ask-ai-chat/        the farmer's chat (answers stream in over server-sent events, read with fetch)
+  problem-report/     a farmer's report that something is wrong with a task, and the reports the expert desk reads
 ```
 
 Each feature has `api/` (its server calls: names ending in `Path` are read with `useLoad`, the rest send changes),

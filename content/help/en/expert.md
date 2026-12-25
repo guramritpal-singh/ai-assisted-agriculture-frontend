@@ -14,13 +14,14 @@ Experts read what the PAU booklets say, ask questions of them, update each crop'
 
 ### The menus {#expert-menu}
 
-The menu at the top has seven items:
+The menu at the top has eight items:
 
 - **Knowledge base**: browse and search what the PAU booklets say.
 - **Ask AI**: ask a question and get an answer written from the booklets.
 - **Pending queries**: the Expert desk. It opens on the farmers' photos waiting for an answer.
 - **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
 - **Weather notices**: the AI Expert's do now and wait notices, for you to approve or reject.
+- **Problems**: tasks farmers say are wrong. Fix the crop cycle by hand, then mark the reports **Fixed**, or **Dismiss** them.
 - **Tips**: tips farmers shared, for you to check.
 - **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
 
