@@ -138,7 +138,7 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 ### Mark a task done or skipped {#mark-task}
 
 1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
-2. Pressed the wrong button? Press **Undo**.
+2. Pressed the wrong button? A finished task folds to its title: tap the title to open it, then press **Undo**.
 3. Some tasks show **Source**: the PAU page the advice comes from.
 
 ### Water and rain {#water-rain}
