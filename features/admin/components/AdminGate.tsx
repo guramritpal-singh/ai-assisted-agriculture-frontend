@@ -3,11 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
+import { useI18n, type Key } from '@/common/i18n/i18n';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import type { AdminStatus } from '../model/types';
 import { adminStatus } from '../api/adminApi';
 
-type Item = { href: string; label: string; hint: string };
+/** An item's words are English, or i18n keys for a page that is in both languages. */
+type Item = { href: string } & ({ label: string; hint: string } | { labelKey: Key; hintKey: Key });
 type Group = { title?: string; items: Item[] };
 
 /** The admin's operations, grouped as the left pane shows them. */
@@ -24,7 +26,13 @@ const groups: Group[] = [
     title: 'Crop calendar',
     items: [{ href: '/admin/editions', label: 'PAU editions', hint: 'Draft, review and publish each season\'s days' }],
   },
-  { title: 'People', items: [{ href: '/admin/users', label: 'Users', hint: 'Who can sign in' }] },
+  {
+    title: 'People',
+    items: [
+      { href: '/admin/users', label: 'Users', hint: 'Who can sign in' },
+      { href: '/admin/sessions', labelKey: 'navSessions', hintKey: 'sessionsNavHint' },
+    ],
+  },
   { title: 'Settings', items: [{ href: '/admin/configuration', label: 'Configuration', hint: 'How the app behaves' }] },
 ];
 
@@ -37,6 +45,7 @@ export function AdminGate({ title, intro, needsLibrary = true, children }: {
   title: string; intro?: ReactNode; needsLibrary?: boolean; wide?: boolean; children: ReactNode;
 }) {
   const path = usePathname();
+  const { t } = useI18n();
   const { account, loading, error, reload, signOut } = useAccount();
   const [status, setStatus] = useState<AdminStatus>();
   const staff = account?.role === 'admin';
@@ -76,8 +85,8 @@ export function AdminGate({ title, intro, needsLibrary = true, children }: {
                 const on = item.href === '/admin' ? path === '/admin' : path.startsWith(item.href);
                 return (
                   <Link key={item.href} href={item.href} className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}>
-                    <strong>{item.label}</strong>
-                    <small>{item.hint}</small>
+                    <strong>{'labelKey' in item ? t(item.labelKey) : item.label}</strong>
+                    <small>{'hintKey' in item ? t(item.hintKey) : item.hint}</small>
                   </Link>
                 );
               })}
