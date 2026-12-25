@@ -128,6 +128,7 @@ details.card[open] > summary { margin-bottom: .75rem; }
   border-radius: 10px; border: 2px solid var(--green); background: var(--green); color: #fff; font-weight: 600;
   text-decoration: none; cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--green); }
+.btn.danger { background: var(--red); border-color: var(--red); }
 .btn:disabled { opacity: .55; cursor: wait; }
 .link { background: none; border: 0; padding: 0; color: var(--green); font-weight: 600; text-decoration: none; cursor: pointer; }
 .pill { min-height: 40px; padding: .3rem 1rem; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }

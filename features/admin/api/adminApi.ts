@@ -70,6 +70,8 @@ export const createUser = (body: NewUser) => admin<AdminUser>('/users', json('PO
 export const updateUser = (id: number, body: UserChange) => admin<AdminUser>(`/users/${id}`, json('PUT', body));
 export const resetPassword = (id: number, password: string) => admin<void>(`/users/${id}/password`, json('PUT', { password }));
 export const deleteUser = (id: number) => admin<void>(`/users/${id}`, { method: 'DELETE' });
+/** Switches an account back on; for one waiting to be deleted, cancels the deletion. */
+export const enableUser = (id: number) => admin<void>(`/users/${id}/enable`, { method: 'POST' });
 
 // Who is using the app (admins only).
 export const sessionUsersPath = '/admin/sessions/users';

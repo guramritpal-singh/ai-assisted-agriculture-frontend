@@ -21,6 +21,15 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 3. You can change your **phone** and **language** yourself. Press **Save** after changing them.
 4. Your profile also lists your crops. If it says your profile is not set up, ask the administrator.
 
+### Switch off or delete your account {#delete-account}
+
+1. Press your name at the top, then **Profile**, and go down to **My account**. It shows what the app holds about you.
+2. To stop using the app for now, press **Switch off my account** and enter your password. You are signed out everywhere and get no notifications. Everything is kept, and the agriculture office can switch it back on.
+3. To erase your data, press **Delete my data**, read what will be erased, press **Continue** and enter your password. It is deleted after 60 days.
+4. Changed your mind? Before the 60 days are over, sign in and press **Cancel deletion and sign in**. After that it cannot be undone.
+
+> Backup copies may keep your data for a short time after it is deleted.
+
 ## Your fields {#fields}
 
 ### Add a field {#add-field}

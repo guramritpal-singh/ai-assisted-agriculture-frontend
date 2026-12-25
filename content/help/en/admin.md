@@ -22,7 +22,7 @@ The left pane lists the admin pages in groups. The page you are on is highlighte
 - **Uploads** (under **Booklets**): add PAU booklet PDFs and follow their reading.
 - **Knowledge base** (under **Booklets**): browse and search what the booklets say. Experts open the same page from the top menu.
 - **PAU editions** (under **Crop calendar**): draft a new edition. Checking and publishing is on **Update crop cycle**.
-- **Users** (under **People**): who can sign in.
+- **Users** (under **People**): who can sign in. A person who switched their account off shows **Switched off**, and one who asked for their data to be deleted shows **Deletion on** with the day. Press **Switch on again** to let them sign in; this also cancels the deletion. **Delete** erases a person's data at once and cannot be undone.
 - **Sessions** (under **People**): who is using the app, and who is signed in now.
 - **Configuration** (under **Settings**): settings for the whole app. **Configuration** is also in the menu at the top.
 

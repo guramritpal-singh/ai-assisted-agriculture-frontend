@@ -10,6 +10,7 @@ import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/profile/api/far
 import type { FarmerProfile } from '@/features/profile/model/types';
 import { ChatWidget } from '@/features/ask-ai-chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
+import { isPublicPath } from '@/features/account/model/types';
 import { NotificationBell } from '@/features/notification/components/NotificationBell';
 import { NotificationsProvider } from '@/features/notification/components/NotificationsProvider';
 import { NavIcon } from './NavIcon';
@@ -18,6 +19,7 @@ import { UserMenu } from './UserMenu';
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   if (path.startsWith('/login')) return <main className="page login-page">{children}</main>;
+  if (isPublicPath(path)) return <main className="page">{children}</main>;
   return <AppShell>{children}</AppShell>;
 }
 

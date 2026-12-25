@@ -5,7 +5,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { ApiError, toLogin } from '@/common/api/client';
 import { disablePush } from '@/features/notification/push';
 import { currentAccount, logout } from '../api/accountApi';
-import type { Account } from '../model/types';
+import { isPublicPath, type Account } from '../model/types';
 
 type AccountState = {
   account: Account | null;
@@ -19,13 +19,13 @@ type AccountState = {
 
 const Ctx = createContext<AccountState | null>(null);
 
-/** Loads who is signed in once, and sends a visitor who is not signed in to the login page. */
+/** Loads who is signed in once, and sends a visitor who is not signed in to the login page, except on a public page. */
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [version, setVersion] = useState(0);
-  const onLogin = usePathname().startsWith('/login');
+  const isPublic = isPublicPath(usePathname());
 
   useEffect(() => {
     let current = true;
@@ -34,12 +34,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       .catch((e) => {
         if (!current) return;
         setAccount(null);
-        if (e instanceof ApiError && e.status === 401) { if (!onLogin) toLogin(); }
+        if (e instanceof ApiError && e.status === 401) { if (!isPublic) toLogin(); }
         else setError(e instanceof ApiError ? e : new ApiError(String(e), 0));
       })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [version, onLogin]);
+  }, [version, isPublic]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const signOut = useCallback(async () => {
