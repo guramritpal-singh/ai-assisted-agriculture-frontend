@@ -1,18 +1,31 @@
 'use client';
 
 import { useEffect } from 'react';
-import { lastServerContact, noteServerContact } from '@/common/api/client';
 
 const PING_MS = 60_000;
 /** How long after the last touch, click, key or scroll the person still counts as reading. */
 const IDLE_MS = 5 * 60_000;
 const INPUT = ['pointerdown', 'keydown', 'wheel', 'scroll', 'touchstart'] as const;
+/** The clock minute of the last ping from any tab, so tabs open side by side send one between them. */
+const LAST_PING_KEY = 'lastActivityPing';
+
+const minute = (ms: number) => Math.floor(ms / 60_000);
+
+/** Claims this clock minute's ping for this tab: false when another tab has already sent it. */
+function claimMinute(now: number): boolean {
+  try {
+    if (minute(Number(localStorage.getItem(LAST_PING_KEY)) || 0) === minute(now)) return false;
+    localStorage.setItem(LAST_PING_KEY, String(now));
+  } catch { /* private mode: every tab pings, the server still counts the minute once */ }
+  return true;
+}
 
 /**
- * Tells the server the app is in use, for the admin's minutes of use: once a minute while enabled (a person is signed
- * in), the page is visible and the person has done something in the last IDLE_MS, so a tab left open on a desk is not
- * counted. Stops for good when the session has ended (401). The server counts a minute once, so extra pings do no harm.
- * Other failures (offline, a server without this yet) are ignored.
+ * Tells the server the app is in use. Minutes of use are counted from these pings alone (not from other requests, so
+ * pages that refresh themselves do not count a screen left on): once a minute while enabled (a person is signed in),
+ * the page is visible and the person has done something in the last IDLE_MS, so a tab left open on a desk stops
+ * counting. Stops for good when the session has ended (401). Other failures (offline, a server without this yet) are
+ * ignored.
  */
 export function useActivityPing(enabled: boolean) {
   useEffect(() => {
@@ -24,13 +37,10 @@ export function useActivityPing(enabled: boolean) {
     // A plain fetch, not api(): api() sends a 401 to the login page, and a background ping must never take someone
     // away from what they are typing. The next real request handles an expired session.
     const ping = () => {
-      if (ended || document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_MS) return;
-      // This tab or another already reached the server in this clock minute: that minute is counted, no ping needed.
-      if (Math.floor(lastServerContact() / 60_000) === Math.floor(Date.now() / 60_000)) return;
+      const now = Date.now();
+      if (ended || document.visibilityState !== 'visible' || now - lastInput > IDLE_MS || !claimMinute(now)) return;
       fetch('/api/activity/ping', { method: 'POST', cache: 'no-store' })
-        .then((r) => {
-          if (r.status === 401) { ended = true; clearInterval(timer); } else if (r.ok) noteServerContact();
-        })
+        .then((r) => { if (r.status === 401) { ended = true; clearInterval(timer); } })
         .catch(() => { /* this minute is not counted */ });
     };
     const sync = () => {
