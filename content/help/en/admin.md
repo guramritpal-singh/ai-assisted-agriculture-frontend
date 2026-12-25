@@ -151,6 +151,7 @@ The settings below the replies are kept by the app. Tick or clear a box and it i
 ### Notifications {#admin-settings-notifications}
 
 - **Morning task reminders and weather notifications**: sent at 6 in the morning when on.
+- **Heavy rain warnings (6 am and 5 pm)**: when the forecast shows at least 35 mm of rain today or tomorrow in a district, each farmer growing a crop there is told, with the tasks they have in hand. Once per farmer and rainy day.
 - **Push notifications to phones and browsers**: when off, nothing is sent to phones. Notifications still show in the app.
 - **New notifications show at once in the open app**: when off, a new notification shows when the page is opened again. A page already open may keep receiving for up to half an hour.
 

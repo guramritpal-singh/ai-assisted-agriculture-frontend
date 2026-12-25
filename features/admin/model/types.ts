@@ -116,7 +116,7 @@ export type EditionDetail = {
 /** The settings an admin changes on the Configuration page. */
 export type AppSettingKey =
   | 'aiexpert.enabled' | 'aiweather.enabled' | 'recommendation.enabled' | 'recommendation.min-score'
-  | 'notification.task-reminders.enabled' | 'notification.push.enabled' | 'notification.live.enabled'
+  | 'notification.task-reminders.enabled' | 'notification.rain-warnings.enabled' | 'notification.push.enabled' | 'notification.live.enabled'
   | 'chat.daily-limit' | 'chat.expert-daily-limit';
 
 /** value is 'true', 'false' or a whole number; min and max are null for an on/off setting. */
