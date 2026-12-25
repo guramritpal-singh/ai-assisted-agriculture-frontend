@@ -75,6 +75,7 @@ function AppShell({ children }: { children: ReactNode }) {
   const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') },
     { href: '/irrigation-rule', icon: 'water' as const, label: t('navIrrigationRule'), active: on('/irrigation-rule') },
     { href: '/weather-notices', icon: 'notice' as const, label: t('tabAiWeather'), active: on('/weather-notices') },
+    { href: '/problem-reports', icon: 'report' as const, label: t('navProblemReports'), active: on('/problem-reports') },
     { href: '/tips', icon: 'tips' as const, label: t('tabTips'), active: on('/tips') },
     { href: '/advice', icon: 'check' as const, label: t('navAdviceCheck'), active: on('/advice') }];
   const links = role === 'farmer'

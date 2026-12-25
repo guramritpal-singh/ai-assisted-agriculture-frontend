@@ -140,6 +140,7 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
 2. Pressed the wrong button? A finished task folds to its title: tap the title to open it, then press **Undo**.
 3. Some tasks show **Source**: the PAU page the advice comes from.
+4. Is something wrong with a task, such as its dates or advice? Press **Report a problem** on it and choose what is wrong. An expert will look at it.
 
 ### Water and rain {#water-rain}
 
