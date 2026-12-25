@@ -823,3 +823,11 @@ body:has(.page-chat) .top { flex: none; }
 .rule-head { justify-content: space-between; align-items: center; gap: .75rem; }
 .rule-head h1 { margin: 0; }
 .rule-settings-dialog > .card { border: 0; box-shadow: none; padding: 0; background: none; }
+
+/* ===== Admin: sessions ===== */
+.session-row { cursor: pointer; }
+.session-row button { text-align: left; }
+/* One square per day, oldest first; filled when the person used the app. */
+.day-strip { display: flex; flex-wrap: wrap; gap: 3px; }
+.day-strip span { width: 14px; height: 14px; border-radius: 3px; background: var(--line); }
+.day-strip span.used { background: var(--green); }
