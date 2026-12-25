@@ -37,6 +37,19 @@ export function since(instant: string, now: number): { key: 'justNow' | 'minutes
   return { key: 'daysAgo', n: Math.floor(minutes / (24 * 60)) };
 }
 
+/**
+ * Minutes of use as hours and minutes, leaving out a part that is zero (but "0 min"). null when the server did not say
+ * (an older one).
+ */
+export function duration(minutes: number | undefined):
+  { key: 'durationMinutes' | 'durationHours' | 'durationHoursMinutes'; h: number; n: number } | null {
+  if (minutes === undefined) return null;
+  const h = Math.floor(minutes / 60);
+  const n = minutes % 60;
+  if (h === 0) return { key: 'durationMinutes', h, n };
+  return { key: n === 0 ? 'durationHours' : 'durationHoursMinutes', h, n };
+}
+
 /** The last count days ending today, oldest first, each marked when it is one of the used days. */
 export function dayStrip(used: { day: string }[], today: string, count = 30): { day: string; used: boolean }[] {
   const days = new Set(used.map((u) => u.day));

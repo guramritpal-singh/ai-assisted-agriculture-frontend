@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
+import { useActivityPing } from '@/common/hooks/useActivityPing';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/profile/api/farmerApi';
@@ -38,6 +39,7 @@ function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { account, loading, error, reload: reloadAccount } = useAccount();
   const role = account?.role;
+  useActivityPing(!!account);
   // Only a farmer has a farmer profile; experts and admins have just their account.
   const me = useLoad<FarmerProfile>(role === 'farmer' ? mePath : null);
   const { reload } = me;

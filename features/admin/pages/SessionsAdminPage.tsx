@@ -8,7 +8,7 @@ import { useI18n, type Key } from '@/common/i18n/i18n';
 import { timeInPunjab, todayInPunjab } from '@/common/lib/dates';
 import { activeSessionsPath, sessionDaysPath, sessionUsersPath, signOutSession } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
-import { activity, byLastActive, dayStrip, matching, since } from '../model/sessions';
+import { activity, byLastActive, dayStrip, duration, matching, since } from '../model/sessions';
 import type { ActiveSession, AdminUser, SessionClient, SessionDay, SessionUser } from '../model/types';
 
 const REFRESH_MS = 30_000;
@@ -40,12 +40,12 @@ function Sessions() {
   );
 }
 
-/** A moment as its Punjab date and time. */
+/** A moment as its Punjab date and time, marked IST so nobody reads it as their own clock. */
 function useExact() {
   const { dateWithYear } = useI18n();
   return (instant: string) => {
     const at = timeInPunjab(instant);
-    return `${dateWithYear(at.date)}, ${at.time}`;
+    return `${dateWithYear(at.date)}, ${at.time} IST`;
   };
 }
 
@@ -55,6 +55,13 @@ function Ago({ instant }: { instant: string }) {
   const exact = useExact();
   const { key, n } = since(instant, Date.now());
   return <time dateTime={instant} title={exact(instant)}>{t(key, { n })}</time>;
+}
+
+/** Minutes of use as a short length of time, or a dash from a server that does not count them. */
+function Minutes({ minutes }: { minutes?: number }) {
+  const { t } = useI18n();
+  const length = duration(minutes);
+  return <>{length ? t(length.key, { h: length.h, n: length.n }) : '—'}</>;
 }
 
 function Client({ client, version }: { client: SessionClient; version?: string | null }) {
@@ -97,7 +104,7 @@ function People({ people, error, retry }: { people?: SessionUser[]; error?: unkn
                   <tr>
                     <th>{t('sessionsPerson')}</th><th>{t('sessionsRole')}</th><th>{t('sessionsUses')}</th>
                     <th>{t('sessionsLastActive')}</th><th>{t('sessionsLastSignIn')}</th><th>{t('sessionsDays7')}</th>
-                    <th>{t('sessionsDays30')}</th><th>{t('sessionsSignedInCount')}</th>
+                    <th>{t('sessionsDays30')}</th><th>{t('sessionsMinutes7')}</th><th>{t('sessionsSignedInCount')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -138,9 +145,10 @@ function Person({ person, open, toggle }: { person: SessionUser; open: boolean; 
         </td>
         <td>{person.activeDays7}</td>
         <td>{person.activeDays30}</td>
+        <td className="live"><Minutes minutes={person.activeMinutes7} /></td>
         <td>{person.activeSessions}</td>
       </tr>
-      {open && <tr><td colSpan={8}><Days userId={person.userId} name={person.name} /></td></tr>}
+      {open && <tr><td colSpan={9}><Days userId={person.userId} name={person.name} /></td></tr>}
     </>
   );
 }
@@ -164,14 +172,16 @@ function Days({ userId, name }: { userId: number; name: string }) {
           {days.data.length === 0 ? <p className="muted">{t('sessionsNoDays')}</p> : (
             <table className="edition-table">
               <thead>
-                <tr><th>{t('sessionsDay')}</th><th>{t('sessionsUses')}</th><th>{t('sessionsTimes')}</th><th>{t('sessionsRequests')}</th></tr>
+                <tr><th>{t('sessionsDay')}</th><th>{t('sessionsUses')}</th><th>{t('sessionsTimes')}</th><th>{t('sessionsMinutes')}</th>
+                  <th>{t('sessionsRequests')}</th></tr>
               </thead>
               <tbody>
                 {days.data.map((d) => (
                   <tr key={`${d.day} ${d.client}`}>
                     <td>{dateWithYear(d.day)}</td>
                     <td><Client client={d.client} /></td>
-                    <td>{timeInPunjab(d.firstSeenAt).time}–{timeInPunjab(d.lastSeenAt).time}</td>
+                    <td>{timeInPunjab(d.firstSeenAt).time}–{timeInPunjab(d.lastSeenAt).time} IST</td>
+                    <td><Minutes minutes={d.minutes} /></td>
                     <td>{d.requests}</td>
                   </tr>
                 ))}
