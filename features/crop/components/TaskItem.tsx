@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '@/common/api/client';
 import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
@@ -67,6 +67,11 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   // The backend writes these two notes itself, in English; the farmer's own notes are shown as written.
   const noteText = (notes: string) => notes === SOWN_AT_START ? t('noteSownAtStart')
     : notes === PAST_AT_START ? t('notePastAtStart') : notes;
+  // A finished task folds to its title, so the tasks still to do stand out; its title opens it again. One still asking
+  // for an expert (skipped for want of water) stays open.
+  const finished = (task.status === 'done' || task.status === 'skipped') && !needsExpert;
+  const [expanded, setExpanded] = useState(!finished);
+  useEffect(() => setExpanded(!finished), [finished]);
 
   // Advice farmers do not get: the server sends them no text, and sends experts and admins all of it.
   const held = !!task.adviceState && task.adviceState !== 'shown';
@@ -96,16 +101,26 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   };
 
   return (
-    <li className={`task task-${task.status}`}>
+    <li className={`task task-${task.status}${expanded ? '' : ' task-folded'}`}>
       <div className="task-head">
         <span className={`kind kind-${task.kind}`} aria-hidden />
-        <div className="task-title">
-          <strong>{pick(task.titleEn, task.titlePa)}</strong>
-          {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
-          <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
-        </div>
+        {finished ? (
+          <button type="button" className="task-title task-toggle" aria-expanded={expanded}
+                  onClick={() => setExpanded((x) => !x)}>
+            <strong><span className="task-chevron" aria-hidden>›</span> {pick(task.titleEn, task.titlePa)}</strong>
+            {expanded && stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
+            {expanded && <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>}
+          </button>
+        ) : (
+          <div className="task-title">
+            <strong>{pick(task.titleEn, task.titlePa)}</strong>
+            {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
+            <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
+          </div>
+        )}
         <StatusChip status={task.status} />
       </div>
+      {expanded && <>
       {followUp && <FollowUpTag task={task} cycleId={cycleId} tasks={tasks} readOnly={readOnly} />}
       {task.weather && <WeatherNotice weather={task.weather} />}
       {(withheld || task.instructionsMd || task.notes || guideInAdvice) && (
@@ -178,6 +193,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         {questionsButton}
       </div>}
       {readOnly && questionsButton && <div className="task-actions">{questionsButton}</div>}
+      </>}
       {!readOnly && <ErrorBox error={asking && refused === error && error instanceof ApiError && error.status === 409
         ? new ApiError(t('irrigationTwice'), 409) : refused} />}
       {!readOnly && askOpen && (

@@ -162,12 +162,6 @@ export default function CropPage({ params, searchParams }: {
                     <Field help="yield" label={t('yield')} hint={t('optional')} error={harvestForm.fields.yieldQtlAcre}>
                       <input name="yieldQtlAcre" type="number" min="0" max="1000" step="0.1" inputMode="decimal" defaultValue={harvest.data?.yieldQtlAcre ?? ''} />
                     </Field>
-                    <Field help="input-cost" label={t('inputCost')} hint={t('optional')}>
-                      <input name="inputCost" type="number" min="0" step="1" inputMode="numeric" defaultValue={harvest.data?.inputCost ?? ''} />
-                    </Field>
-                    <Field help="sale-price" label={t('salePrice')} hint={t('optional')}>
-                      <input name="salePrice" type="number" min="0" step="1" inputMode="numeric" defaultValue={harvest.data?.salePrice ?? ''} />
-                    </Field>
                   </div>
                   <Field help="problems" label={t('problems')} hint={t('problemsHelp')}>
                     <input name="problems" defaultValue={harvest.data?.problems.join(', ') ?? ''} />

@@ -88,7 +88,7 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 ### Close the crop at harvest {#harvest}
 
 1. Open the crop and scroll to **Harvest**.
-2. Enter the **Harvest date** and, if you can, the yield, problems faced, input cost and sale price.
+2. Enter the **Harvest date** and, if you can, the yield and problems faced.
 3. Press **Save harvest and close crop**. The crop moves from *Growing* to *Harvested* and its tasks stop.
 
 ## Daily work {#daily}
@@ -257,5 +257,3 @@ Some questions are answered by the **AI Expert**, a computer program, without a 
 - **Harvest date** {#harvest-date}: the day you cut the crop.
 - **Yield (quintal/acre)** {#yield}: grain per acre in quintals, e.g. *22*.
 - **Problems faced** {#problems}: anything that hurt the crop, separated with commas, e.g. *yellow rust, lodging*.
-- **Input cost (₹)** {#input-cost}: what you spent on seed, fertiliser, sprays and labour for this crop.
-- **Sale price (₹/quintal)** {#sale-price}: the price you got per quintal.
