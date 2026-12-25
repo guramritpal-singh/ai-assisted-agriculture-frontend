@@ -11,6 +11,7 @@ import type { Plot } from '@/features/field/model/types';
 import { waterKey } from '@/features/irrigation-rule/components/changedKey';
 import { TodayRain } from '@/features/irrigation-rule/components/TodayRain';
 import { alertsPath } from '@/features/crop-guide/api/cropGuideApi';
+import { alertText } from '@/features/crop-guide/model/alertText';
 import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
@@ -20,7 +21,7 @@ import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function TodayPage() {
-  const { t, pick } = useI18n();
+  const { t, pick, lang } = useI18n();
   const cycles = useLoad<Calendar[]>(activeCyclesPath);
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
@@ -51,12 +52,15 @@ export default function TodayPage() {
   return (
     <div className="stack-lg">
       <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
-      {relevant.map((a) => (
-        <aside key={a.id} className={`alert alert-${a.severity}`}>
-          <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
-          {a.body && <p>{a.body}</p>}
-        </aside>
-      ))}
+      {relevant.map((a) => {
+        const { title, body } = alertText(a, lang);
+        return (
+          <aside key={a.id} className={`alert alert-${a.severity}`}>
+            <div className="row between"><strong>{title}</strong><StatusChip status={a.severity} /></div>
+            {body && <p>{body}</p>}
+          </aside>
+        );
+      })}
       {cycles.data.length === 0 && (
         <div className="card empty">
           <p>{t('noCrops')}</p>

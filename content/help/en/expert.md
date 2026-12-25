@@ -383,15 +383,16 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 
 ## Alerts {#expert-alerts}
 
-> The **Alerts** tab is hidden on the Expert desk for now.
-
 ### Publish an alert {#expert-alert-write}
 
 1. Open **Alerts**. Under **New alert**, write a **Title** and, if needed, a **Message**.
 2. Choose the **District** and **Crop**, or leave **All districts** and **All crops**.
 3. Choose the **Severity**.
 4. Check the **From** date. It starts as today. Add an **Until** date if the alert should end.
-5. Press **Publish**. The alert joins the list below.
+5. To see the translation first, press **Check translation**. A **Punjabi version** or **English version** appears for you to correct. If you then change the title or message, press **Translate again**.
+6. Press **Publish**. The alert joins the list below.
+
+> Farmers get the alert in their own language. If you publish without checking, it is translated automatically. If translation is not available, the alert is sent as you wrote it.
 
 > A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date. A published alert cannot be changed or removed on this page, so check it before you press **Publish**.
 
