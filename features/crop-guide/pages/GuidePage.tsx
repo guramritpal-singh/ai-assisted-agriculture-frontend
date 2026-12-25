@@ -204,7 +204,7 @@ export default function GuidePage() {
             {mine && selected.code !== myStage && calendar.data?.status !== 'harvested' && (
               <form onSubmit={report.onSubmit} className="row">
                 <button className="btn" disabled={report.busy}>{report.busy ? t('saving') : t('reportStage')}</button>
-                <button type="button" className="link" onClick={() => showStage(undefined)}>{t('backToMyStage')}</button>
+                <button type="button" className="btn ghost" onClick={() => showStage(undefined)}>{t('backToMyStage')}</button>
               </form>
             )}
             <button type="button" className="btn ghost" aria-expanded={tipOpen}
@@ -229,7 +229,7 @@ export default function GuidePage() {
       )}
 
       {crop && guide.data && <p className="muted">{t(termsFor(code).guideIntro, { crop: pick(crop.nameEn, crop.namePa) })}</p>}
-      {edition.data && <p className="muted edition">{t('followsEdition', { season: edition.data.season })}</p>}
+      {edition.data && <p className="muted edition">{t(edition.data.sourceDocId ? 'followsEdition' : 'followsOwnEdition', { season: edition.data.season })}</p>}
     </div>
     </div>
   );

@@ -5,7 +5,6 @@ import { ApiError } from '@/common/api/client';
 import { copyEdition, listEditions } from '@/features/admin/api/adminApi';
 import type { EditionSummary } from '@/features/admin/model/types';
 import { cap, type EditionTools, StatusBadge } from './EditionReview';
-import { editionName } from '@/features/crop-cycle-editions/model/editionName';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
 
@@ -93,7 +92,7 @@ export function CropTiles({ editions, loadError, refresh, open }: EditionTools) 
                       {versions.map((v) => (
                         <li key={v.id}>
                           <button type="button" onClick={() => open(v.id)}>
-                            <span>{editionName(v.season) || v.title}</span>
+                            <span>{v.season}</span>
                             <small className="muted">{STATUS[v.status]} · {day(v.liveSince ?? v.createdAt)}</small>
                           </button>
                         </li>

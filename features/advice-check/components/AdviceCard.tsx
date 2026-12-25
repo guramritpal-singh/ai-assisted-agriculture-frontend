@@ -8,7 +8,6 @@ import { weatherRuleText } from '@/features/crop-guide/model/weatherRuleText';
 import { checkAdvice, setAdviceHidden } from '../api/adviceApi';
 import type { AdviceItem, AdviceState, Claim, Verdict } from '../model/types';
 import { ConfidenceTag } from './ConfidenceTag';
-import { editionName } from '@/features/crop-cycle-editions/model/editionName';
 
 export const STATE_KEYS: Record<AdviceState, Key> = {
   checking: 'adviceStateChecking', low: 'adviceStateLow', hidden: 'adviceStateHidden', shown: 'adviceStateShown',
@@ -74,7 +73,7 @@ export function AdviceCard({ item, cropName, onChecked, onChanged }: {
   return (
     <li className="card stack">
       <div>
-        <p className="eyebrow">{[cropName, editionName(item.season)].filter(Boolean).join(' · ')}</p>
+        <p className="eyebrow">{[cropName, item.season].filter(Boolean).join(' · ')}</p>
         <h2>{title}</h2>
         {item.titlePa && <p lang="pa">{item.titlePa}</p>}
       </div>
