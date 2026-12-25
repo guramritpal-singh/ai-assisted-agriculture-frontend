@@ -9,7 +9,7 @@ registerHooks({
     ? next(new URL(`../../../${specifier.slice(2)}.ts`, import.meta.url).href, context)
     : next(specifier, context)),
 });
-const { activity, byLastActive, dayStrip, matching, since } = await import('./sessions.ts');
+const { activity, byLastActive, dayStrip, duration, matching, since } = await import('./sessions.ts');
 
 const person = (name, lastActiveAt, extra = {}) =>
   ({ name, username: name.toLowerCase(), role: 'farmer', lastActiveAt, activeDays7: 0, ...extra });
@@ -62,4 +62,12 @@ test('the day strip ends today and marks each used day once', () => {
   assert.equal(strip[0].day, '2026-11-25');
   assert.equal(strip[29].day, '2026-12-24');
   assert.deepEqual(strip.filter((d) => d.used).map((d) => d.day), ['2026-12-01', '2026-12-24']);
+});
+
+test('minutes of use read as hours and minutes, and unknown stays unknown', () => {
+  assert.deepEqual(duration(0), { key: 'durationMinutes', h: 0, n: 0 });
+  assert.deepEqual(duration(45), { key: 'durationMinutes', h: 0, n: 45 });
+  assert.deepEqual(duration(80), { key: 'durationHoursMinutes', h: 1, n: 20 });
+  assert.deepEqual(duration(720), { key: 'durationHours', h: 12, n: 0 });
+  assert.equal(duration(undefined), null);
 });

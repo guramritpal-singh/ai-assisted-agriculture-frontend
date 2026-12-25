@@ -134,6 +134,8 @@ export type SessionUser = {
   lastLoginAt: string | null; lastActiveAt: string | null;
   /** Days with any use in the last 7 and the last 30, today included (Punjab days). */
   activeDays7: number; activeDays30: number;
+  /** Minutes of use in the last 7 Punjab days, today included; absent from an older server. */
+  activeMinutes7: number;
   clients: SessionClient[]; appVersion: string | null; activeSessions: number;
 };
 
@@ -145,4 +147,4 @@ export type ActiveSession = {
 };
 
 /** One Punjab day's use by one client. */
-export type SessionDay = { day: string; client: SessionClient; firstSeenAt: string; lastSeenAt: string; requests: number };
+export type SessionDay = { day: string; client: SessionClient; firstSeenAt: string; lastSeenAt: string; requests: number; minutes: number };
