@@ -75,8 +75,8 @@ export type Returned = {
 };
 
 export type Harvest = {
-  harvestDate: string; yieldQtlAcre: number | null; problems: string[]; inputCost: number | null;
-  salePrice: number | null; notes: string | null;
+  harvestDate: string; yieldQtlAcre: number | null; problems: string[];
+  notes: string | null;
 };
 
 /** One judgement of the AI weather check: a task in a district, for the experts to review. */
