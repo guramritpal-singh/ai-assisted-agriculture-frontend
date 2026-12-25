@@ -40,12 +40,12 @@ function Sessions() {
   );
 }
 
-/** A moment as its Punjab date and time. */
+/** A moment as its Punjab date and time, marked IST so nobody reads it as their own clock. */
 function useExact() {
   const { dateWithYear } = useI18n();
   return (instant: string) => {
     const at = timeInPunjab(instant);
-    return `${dateWithYear(at.date)}, ${at.time}`;
+    return `${dateWithYear(at.date)}, ${at.time} IST`;
   };
 }
 
@@ -171,7 +171,7 @@ function Days({ userId, name }: { userId: number; name: string }) {
                   <tr key={`${d.day} ${d.client}`}>
                     <td>{dateWithYear(d.day)}</td>
                     <td><Client client={d.client} /></td>
-                    <td>{timeInPunjab(d.firstSeenAt).time}–{timeInPunjab(d.lastSeenAt).time}</td>
+                    <td>{timeInPunjab(d.firstSeenAt).time}–{timeInPunjab(d.lastSeenAt).time} IST</td>
                     <td>{d.requests}</td>
                   </tr>
                 ))}
