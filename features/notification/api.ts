@@ -1,4 +1,5 @@
 import { api } from '@/common/api/client';
+import type { Translated } from '@/common/lib/translation';
 
 export type Severity = 'info' | 'warning' | 'danger';
 
@@ -7,9 +8,11 @@ export type Notification = {
   /** 'alert', 'task', 'answer', 'weather', or a kind added later. */
   kind: string;
   severity: Severity;
-  /** Already in the reader's language, as body is. */
+  /** As written, in sourceLang; draw it with textIn, which picks the translation for a reader of the other language. */
   title: string;
   body: string | null;
+  sourceLang?: Translated['sourceLang'];
+  translation?: Translated['translation'];
   /** A page of this app, e.g. /crops/{id}. */
   link: string | null;
   createdAt: string;

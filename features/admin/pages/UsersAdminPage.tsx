@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '@/common/api/client';
+import { useI18n } from '@/common/i18n/i18n';
+import { timeInPunjab } from '@/common/lib/dates';
 import { useAccount } from '@/features/account/components/AccountProvider';
 import { LocationPicker } from '@/features/location/components/LocationPicker';
 import type { AdminUser, NewUser, UserChange } from '../model/types';
-import { createUser, deleteUser, listUsers, resetPassword, updateUser } from '../api/adminApi';
+import { createUser, deleteUser, enableUser, listUsers, resetPassword, updateUser } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
 
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
@@ -147,6 +149,7 @@ function Row({ user, isMe, onChanged }: { user: AdminUser; isMe: boolean; onChan
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [note, setNote] = useState<string>();
+  const { dateWithYear } = useI18n();
 
   const run = async (action: () => Promise<unknown>, then?: () => void) => {
     setBusy(true);
@@ -162,14 +165,18 @@ function Row({ user, isMe, onChanged }: { user: AdminUser; isMe: boolean; onChan
     }
   };
   const remove = () => {
-    if (!window.confirm(`Delete ${user.name} (${user.username})? They will no longer be able to sign in.`)) return;
+    if (!window.confirm(`Delete ${user.name} (${user.username})? This erases all their fields, crops, records and questions at once. It cannot be undone.`)) return;
     run(() => deleteUser(user.id), onChanged);
   };
 
   return (
     <>
     <tr>
-      <td>{user.username}{isMe && <small className="muted"> (you)</small>}</td>
+      <td>
+        {user.username}{isMe && <small className="muted"> (you)</small>}
+        {user.deleteAfter ? <div><span className="chip chip-overdue">Deletion on {dateWithYear(timeInPunjab(user.deleteAfter).date)}</span></div>
+          : user.disabledAt && <div><span className="chip chip-retired">Switched off</span></div>}
+      </td>
       <td>{who(user)}</td>
       <td>{user.village ? <>{user.village.name}, {user.village.tehsil.name}{user.village.pinCode && <small className="muted"> · {user.village.pinCode}</small>}</> : '—'}</td>
       <td><span className="badge">{user.role}</span></td>
@@ -188,6 +195,10 @@ function Row({ user, isMe, onChanged }: { user: AdminUser; isMe: boolean; onChan
           </form>
         ) : (
           <span className="row">
+            {(user.disabledAt || user.deleteAfter) && (
+              <button type="button" className="btn btn-small" disabled={busy}
+                      onClick={() => run(() => enableUser(user.id), onChanged)}>Switch on again</button>
+            )}
             <button type="button" className="btn btn-small ghost" disabled={busy} onClick={() => setEditing(true)}>Edit</button>
             <button type="button" className="btn btn-small ghost" disabled={busy} onClick={() => { setResetting(true); setNote(undefined); }}>Reset password</button>
             <button type="button" className="btn btn-small ghost" disabled={busy || isMe} title={isMe ? 'You cannot delete yourself' : undefined} onClick={remove}>Delete</button>

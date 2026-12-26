@@ -97,7 +97,7 @@ export default function CropCyclePage() {
         )}
         {crop && (
           <p className="muted">
-            {pick(crop.nameEn, crop.namePa)}{edition.data && <> · {t('followsEdition', { season: edition.data.season })}</>}
+            {pick(crop.nameEn, crop.namePa)}{edition.data && <> · {t(edition.data.sourceDocId ? 'followsEdition' : 'followsOwnEdition', { season: edition.data.season })}</>}
           </p>
         )}
       </div>

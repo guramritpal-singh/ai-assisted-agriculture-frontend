@@ -6,6 +6,7 @@ import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
+import { textIn } from '@/common/lib/translation';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
 import { waterKey } from '@/features/irrigation-rule/components/changedKey';
@@ -20,7 +21,7 @@ import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
 export default function TodayPage() {
-  const { t, pick } = useI18n();
+  const { t, pick, lang } = useI18n();
   const cycles = useLoad<Calendar[]>(activeCyclesPath);
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
@@ -51,12 +52,15 @@ export default function TodayPage() {
   return (
     <div className="stack-lg">
       <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
-      {relevant.map((a) => (
-        <aside key={a.id} className={`alert alert-${a.severity}`}>
-          <div className="row between"><strong>{a.title}</strong><StatusChip status={a.severity} /></div>
-          {a.body && <p>{a.body}</p>}
-        </aside>
-      ))}
+      {relevant.map((a) => {
+        const { title, body } = textIn(a, lang);
+        return (
+          <aside key={a.id} className={`alert alert-${a.severity}`}>
+            <div className="row between"><strong>{title}</strong><StatusChip status={a.severity} /></div>
+            {body && <p>{body}</p>}
+          </aside>
+        );
+      })}
       {cycles.data.length === 0 && (
         <div className="card empty">
           <p>{t('noCrops')}</p>
@@ -86,7 +90,7 @@ export default function TodayPage() {
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
                       <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
-                                tasks={c.tasks} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
+                                tasks={c.tasks} heavyRain={c.heavyRain} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
                     ))}
                   </ul>
                 </div>

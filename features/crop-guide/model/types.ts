@@ -56,7 +56,13 @@ export type Rule = {
   action: Record<string, unknown>; origin: string; status: 'draft' | 'review' | 'live' | 'retired';
 };
 
+/** An alert's text in the other language, made when it was published. */
+export type AlertTranslation = { lang: 'en' | 'pa'; title: string; body: string | null };
+
 export type Alert = {
   id: string; district: string | null; cropCode: string | null; title: string; body: string | null;
   severity: 'info' | 'warning' | 'urgent'; validFrom: string; validTo: string | null;
+  /** The language the expert wrote in; this and translation are missing on older alerts and older servers. */
+  sourceLang?: 'en' | 'pa';
+  translation?: AlertTranslation | null;
 };

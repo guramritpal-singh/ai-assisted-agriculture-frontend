@@ -9,7 +9,7 @@ registerHooks({
     ? next(new URL(`../../../${specifier.slice(2)}.ts`, import.meta.url).href, context)
     : next(specifier, context)),
 });
-const { doneFrom } = await import('./due.ts');
+const { doneFrom, heavyRainFor } = await import('./due.ts');
 
 const task = (effect) => ({ windowStart: '2026-01-20', weather: effect ? { effect } : null });
 
@@ -25,4 +25,33 @@ test('a do-now weather notice opens Done at any time', () => {
 
 test('a wait notice changes nothing', () => {
   assert.equal(doneFrom(task('wait'), '2026-01-12'), '2026-01-13');
+});
+
+const day = (date) => ({ date, rainMm: 70, severity: 'warning' });
+const rain = { district: 'ludhiana', days: [day('2026-01-20'), day('2026-01-21')] };
+const pending = { status: 'pending', windowStart: '2026-01-20', weather: null };
+const dates = (t, today, r = rain) => heavyRainFor(t, r, today).map((d) => d.date);
+
+test('a task due now gets each rainy day', () => {
+  assert.deepEqual(dates(pending, '2026-01-20'), ['2026-01-20', '2026-01-21']);
+});
+
+test('days before today are dropped', () => {
+  assert.deepEqual(dates(pending, '2026-01-21'), ['2026-01-21']);
+  assert.deepEqual(dates(pending, '2026-01-22'), []);
+});
+
+test('a task coming up gets none, unless the weather says to do it now', () => {
+  const later = { ...pending, windowStart: '2026-01-25' };
+  assert.deepEqual(dates(later, '2026-01-20'), []);
+  assert.deepEqual(dates({ ...later, weather: { effect: 'do_now' } }, '2026-01-20'), ['2026-01-20', '2026-01-21']);
+});
+
+test('done, skipped and overdue tasks get none', () => {
+  for (const status of ['done', 'skipped', 'overdue']) assert.deepEqual(dates({ ...pending, status }, '2026-01-20'), []);
+});
+
+test('no forecast, or an older server without the field, gives none', () => {
+  assert.deepEqual(heavyRainFor(pending, null, '2026-01-20'), []);
+  assert.deepEqual(heavyRainFor(pending, undefined, '2026-01-20'), []);
 });

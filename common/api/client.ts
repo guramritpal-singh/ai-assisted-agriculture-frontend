@@ -2,7 +2,9 @@
 
 /** The server's RFC 7807 answer: a message, and for validation errors one message per field. */
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number, readonly fields: Record<string, string> = {}) {
+  /** data is the whole problem answer, for the properties some refusals add (e.g. code, deleteAfter). */
+  constructor(message: string, readonly status: number, readonly fields: Record<string, string> = {},
+              readonly data: Record<string, unknown> = {}) {
     super(message);
   }
 }
@@ -24,7 +26,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 401 && !path.startsWith('/auth/login') && !path.startsWith('/auth/me')) toLogin();
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
-    throw new ApiError(problem.detail ?? response.statusText, response.status, problem.errors ?? {});
+    throw new ApiError(problem.detail ?? response.statusText, response.status, problem.errors ?? {}, problem);
   }
   // 204, and a 202 that only says "will do", have no body.
   const body = await response.text();

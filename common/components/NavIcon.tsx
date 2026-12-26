@@ -1,6 +1,6 @@
 /** Line icons for the main links; shown only in the phone's left bar, above a small label. */
 export type NavIconName = 'guide' | 'ask' | 'today' | 'weather' | 'farmers' | 'expert' | 'crops' | 'knowledge' | 'products' | 'admin'
-  | 'water' | 'notice' | 'tips' | 'check';
+  | 'water' | 'notice' | 'tips' | 'check' | 'report';
 
 const paths: Record<NavIconName, string> = {
   // A sprout: the crop guide.
@@ -25,6 +25,8 @@ const paths: Record<NavIconName, string> = {
   water: 'M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z M9.5 15a2.5 2.5 0 0 0 2.5 2.5',
   // A cloud with an exclamation mark: weather notices.
   notice: 'M7 18h10.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-.6A3.8 3.8 0 0 0 7 18z M12 9.5v3 M12 15v.01',
+  // A flag: problems farmers reported.
+  report: 'M6 21V4 M6 4h11l-2.5 4L17 12H6',
   // A light bulb: tips.
   tips: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
   // A tick in a circle: the advice check.

@@ -18,6 +18,8 @@ export type IngestJob = {
 export type AdminUser = {
   id: number; username: string; name: string; fatherName: string | null; role: 'farmer' | 'expert' | 'admin';
   phone: string | null; village: VillageDetail | null; lastLoginAt: string | null; createdAt: string;
+  /** Set when the person switched their account off, or asked for their data to be deleted on that day. */
+  disabledAt: string | null; deleteAfter: string | null;
 };
 export type NewUser = {
   username: string; password: string; name: string; role: AdminUser['role'];

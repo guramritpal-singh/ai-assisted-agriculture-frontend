@@ -6,10 +6,12 @@ import { formBody } from '@/common/api/client';
 import { useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
+import { useAccount } from '@/features/account/components/AccountProvider';
+import { MyAccount } from '@/features/account/components/MyAccount';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
 import type { Calendar, Crop } from '@/features/crop/model/types';
-import { mePath, updateMe } from '../api/farmerApi';
+import { mePath, updateMe, languageSync } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
 import { tehsilName, villageName } from '@/features/location/model/format';
@@ -18,11 +20,14 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 export default function ProfilePage() {
   const { t, setLang, lang } = useI18n();
   const { label } = useChoices();
+  const farmer = useAccount().account?.role === 'farmer';
   const me = useLoad<FarmerProfile>(mePath);
   const crops = useLoad<Crop[]>(cropsPath);
   const [saved, setSaved] = useState(false);
   const missing = me.error?.status === 404;
   const save = useSubmit((form) => updateMe(formBody(form)), (profile) => {
+    // The language just saved with the profile is newer than a switch still waiting.
+    languageSync.forget();
     if (profile.language === 'en' || profile.language === 'pa') setLang(profile.language);
     me.setData(profile);
     me.reload();
@@ -30,7 +35,8 @@ export default function ProfilePage() {
   });
 
   if (!me.data && !me.error) return <Loading />;
-  if (me.error && !missing) return <ErrorBox error={me.error} retry={me.reload} />;
+  // Staff have no farmer profile, only the account below.
+  if (me.error && !missing && farmer) return <ErrorBox error={me.error} retry={me.reload} />;
   const p = me.data;
 
   return (
@@ -42,7 +48,7 @@ export default function ProfilePage() {
           {p?.village && <p className="muted">{[villageName(p.village, lang === 'pa'), label('district', p.village.district)].filter(Boolean).join(', ')}</p>}
         </div>
       </div>
-      {missing && <p className="notice">{t('noProfile')}</p>}
+      {missing && farmer && <p className="notice">{t('noProfile')}</p>}
 
       {p && (
         <section className="stack">
@@ -81,6 +87,8 @@ export default function ProfilePage() {
         {saved && <p className="ok" role="status">{t('saved')}</p>}
         <button className="btn" disabled={save.busy}>{save.busy ? t('saving') : t('save')}</button>
       </form>}
+
+      <MyAccount />
     </div>
   );
 }

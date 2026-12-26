@@ -21,6 +21,15 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 3. You can change your **phone** and **language** yourself. Press **Save** after changing them.
 4. Your profile also lists your crops. If it says your profile is not set up, ask the administrator.
 
+### Switch off or delete your account {#delete-account}
+
+1. Press your name at the top, then **Profile**, and go down to **My account**. It shows what the app holds about you.
+2. To stop using the app for now, press **Switch off my account** and enter your password. You are signed out everywhere and get no notifications. Everything is kept, and the agriculture office can switch it back on.
+3. To erase your data, press **Delete my data**, read what will be erased, press **Continue** and enter your password. It is deleted after 60 days.
+4. Changed your mind? Before the 60 days are over, sign in and press **Cancel deletion and sign in**. After that it cannot be undone.
+
+> Backup copies may keep your data for a short time after it is deleted.
+
 ## Your fields {#fields}
 
 ### Add a field {#add-field}
@@ -65,7 +74,7 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 >
 > For a late crop, some tasks show different advice, marked with a label such as **Advice for a late-sown crop**. In the **Variety** list, the varieties that suit your sowing date come first.
 >
-> Some tasks may show a weather notice, **Weather: do this now** or **Weather: wait**, based on the forecast for your district. It is only a prompt: the dates of the task do not change. Ask an expert when you are unsure. Some weather notices come from the AI Expert and say so; they are based on PAU's advice and the forecast.
+> Some tasks may show a weather notice, **Weather: do this now** or **Weather: wait**, based on the forecast for your district. It is only a prompt: the dates of the task do not change. Ask an expert when you are unsure. Some weather notices come from the AI Expert and say so; they are based on PAU's advice and the forecast. When heavy rain is forecast for today or tomorrow, a task that is due now also shows a line with the day and about how much rain may fall.
 
 > Started the crop late in the app? Tasks whose time had already passed are marked as such, so they do not count against you.
 
@@ -79,7 +88,7 @@ Crop Guide plans your crop's season from the day you sow, and tells you what to 
 
 ### Tell the app your crop's stage {#report-stage}
 
-1. Open **Crop guide** and move to the stage your crop has reached.
+1. Open **Crop stage** and move to the stage your crop has reached.
 2. Press **My crop has reached this stage**.
 3. Your crop now shows at that stage, from today.
 4. If your crop is well behind or ahead of the dates, the app asks whether to move the tasks still to do. Press **Move the dates** or **Not now**. Tasks fixed by the sowing date, such as weed spraying and wheat watering, stay where they are.
@@ -140,6 +149,7 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 1. Press **Done** when you have done the work, or **Skip** if you decided not to do it.
 2. Pressed the wrong button? A finished task folds to its title: tap the title to open it, then press **Undo**.
 3. Some tasks show **Source**: the PAU page the advice comes from.
+4. Is something wrong with a task, such as its dates or advice? Press **Report a problem** on it and choose what is wrong. An expert will look at it.
 
 ### Water and rain {#water-rain}
 
@@ -201,15 +211,15 @@ Some questions are answered by the **AI Expert**, a computer program, without a 
 
 > Answers are written by AI from the PAU booklets. Check doses on the product label, and record a photo for an expert when unsure. There is a limit on questions per day.
 
-### Read the crop guide {#guide}
+### Read the crop stages {#guide}
 
-- **Crop guide** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
+- **Crop stage** shows every stage of the crop and its work, in days after sowing. *Your crop* marks the stage your crop is at, with the field's name.
 - The days come from the PAU Package of Practices edition named under the guide.
 - To see every stage, task and variety on one page, press **See the full crop cycle** at the bottom of any page. Its dates and weeks follow your sowing date; choose another day to see the dates for that day.
 
 ### Share a tip with other farmers {#share-tip}
 
-1. In **Crop guide**, open a stage and press **Share a tip**.
+1. In **Crop stage**, open a stage and press **Share a tip**.
 2. Write **What you noticed** and **What you do about it**.
 3. Press **Send**. An expert checks every tip before other farmers see it.
 
