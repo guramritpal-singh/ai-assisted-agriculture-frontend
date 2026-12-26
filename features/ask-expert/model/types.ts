@@ -1,3 +1,5 @@
+import type { Effect } from '@/features/bulletin/model/types';
+
 export type Feedback = { followed: boolean; helped: 'yes' | 'no' | 'unsure'; comment: string | null };
 
 export type Advice = {
@@ -53,7 +55,10 @@ export type AiDraft = {
   notSentReason?: string | null;
   /** Why it failed, or what is missing from the farmer. */
   error: string | null;
-  sources: { kind: 'booklet' | 'web' | 'weather' | 'records' | 'catalogue'; title: string; url: string | null; page: string | null }[];
+  sources: {
+    kind: 'booklet' | 'web' | 'weather' | 'records' | 'catalogue' | 'bulletin';
+    title: string; url: string | null; page: string | null;
+  }[];
   steps: { stage: string; status: 'done' | 'failed' | 'skipped'; summary: string | null; detail: string | null; finishedAt: string }[];
   updatedAt: string;
   /** Follow-up tasks the AI proposes; absent from an older server. */
@@ -67,6 +72,12 @@ export type ReviewItem = {
   aiDraft?: AiDraft | null;
   /** A question back in the queue because the farmer said the AI Expert's answer did not help. */
   returned?: Returned | null;
+  /** This week's points of PAU's bulletin for the crop; absent from an older server. */
+  bulletin?: BulletinPoint[];
+};
+
+export type BulletinPoint = {
+  id: string; cropLabel: string; issued: string; validTo: string; effect: Effect; textEn: string; textPa: string | null;
 };
 
 export type Returned = {

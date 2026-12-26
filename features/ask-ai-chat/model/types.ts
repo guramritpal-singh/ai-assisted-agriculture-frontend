@@ -1,7 +1,14 @@
-/** A passage of a PAU booklet an answer was given; cited when the answer refers to it as [n]. */
+/**
+ * A passage of a PAU booklet, or a point of PAU's weekly bulletin, an answer was given; cited when the answer refers to
+ * it as [n]. For a bulletin point, path is the crop's label, sectionId the point's id and the pages are empty.
+ */
 export type ChatSource = {
   n: number; sectionId: string; documentId: string; documentTitle: string; path: string;
   pageLabel: string | null; pageFrom: number; pageTo: number; cited: boolean;
+  /** Absent on older messages, which cite booklets only. */
+  kind?: 'booklet' | 'bulletin';
+  /** The day the bulletin was issued, yyyy-mm-dd; null for a booklet. */
+  issued?: string | null;
 };
 
 /**

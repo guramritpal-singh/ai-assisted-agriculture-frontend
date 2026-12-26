@@ -354,6 +354,7 @@ An AI prepares a draft answer for each farmer's query. It can be wrong. When you
 - If the draft is ready or changes while the query is open, nothing you typed is touched. Press **Use AI draft** to put it in the boxes; this replaces what is in them.
 - If the AI's product is not PAU-approved, it is not selected under **Product**. Check what the advice text says about it.
 - You can answer by hand at any time, without waiting for the AI. If it could not draft, or needs more from the farmer, it says why; press **Try again** to have it start over.
+- When PAU's weekly bulletin has points for the query's crop, an open query shows them folded under **PAU bulletin this week**, each with the date it is valid until.
 - **How the AI got here** shows its steps, including the research, weather check, critique, fact check and safety check, and the sources it used. Press a step to read more. It stays with the answer under **Replied**. The AI writes these notes in English.
 
 ### Look at the answers sent {#expert-replied}

@@ -216,7 +216,7 @@ Some questions are answered by the **AI Expert**, a computer program, without a 
 
 1. Press **Ask** at the bottom of the screen.
 2. Type a question about your crop, e.g. *Which herbicide for gulli danda in wheat?*
-3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**.
+3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**. It also uses this week's PAU bulletin for your crops, and an answer that does so shows **PAU weekly bulletin**, its date and the crop under **From**; press it to open **Bulletins**.
 4. Where answers are checked before you see them, you first see *Checking the answer against PAU…*, and then the whole answer with its confidence. *Not sure enough, please ask an expert* means the answer is held back. *This answer could not be checked* means you should ask again.
 5. Press **Earlier chats** to read old answers, or **New chat** to start again.
 
