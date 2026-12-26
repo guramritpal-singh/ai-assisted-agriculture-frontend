@@ -19,7 +19,7 @@ import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
-import { isDueNow } from '../model/due';
+import { isDueNow, isHeld } from '../model/due';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
 
@@ -76,7 +76,9 @@ export default function TodayPage() {
         const overdue = c.tasks.filter((x) => x.status === 'overdue'
           || (x.status === 'skipped' && notIrrigated.includes(x.id)));
         const now = open.filter((x) => x.status === 'pending' && isDueNow(x, today));
-        const soon = open.filter((x) => !isDueNow(x, today) && x.windowStart <= addDays(today, 14)).slice(0, 2);
+        const later = open.filter((x) => !isDueNow(x, today) && x.windowStart <= addDays(today, 14));
+        // Every held task stays listed, so it can be undone; then the next two.
+        const soon = [...later.filter((x) => isHeld(x, today)), ...later.filter((x) => !isHeld(x, today)).slice(0, 2)];
         const plot = plotOf(c.plotId);
         return (
           <section key={c.cycleId} className="card stack">

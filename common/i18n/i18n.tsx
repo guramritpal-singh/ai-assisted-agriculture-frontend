@@ -505,8 +505,10 @@ const en = {
   blTaskTag: 'PAU bulletin', blTaskSection: "This week's tasks from PAU's bulletin", taskUntil: 'Until {date}',
   blAsTask: 'Make this a task for farmers', blTaskTitle: 'Task title (English)', blTaskTitlePa: 'Task title (Punjabi)',
   blTaskTitleMissingChip: 'Task title missing',
-  blNoTaskTitleHint: '{n} point(s) made a task need a short title in English and Punjabi, saved.',
+  blNoTaskTitleHint: '{n} point(s) made a task need a short title in English and Punjabi. Save the English one, then Check translation fills the Punjabi.',
   blTaskCounts: 'Done {done} · Skipped {skipped} · Not answered {open}',
+  blHeldBy: 'Held by {n} farmers', blHeldByOne: 'Held by 1 farmer',
+  holdWaitUntil: 'Wait until {date}', holdHeld: 'Held until {date} · PAU bulletin',
 };
 
 export type Key = keyof typeof en;
@@ -1012,8 +1014,10 @@ const pa: Record<Key, string> = {
   blTaskTag: 'PAU ਬੁਲੇਟਿਨ', blTaskSection: 'PAU ਬੁਲੇਟਿਨ ਵਿੱਚੋਂ ਇਸ ਹਫ਼ਤੇ ਦੇ ਕੰਮ', taskUntil: '{date} ਤੱਕ',
   blAsTask: 'ਇਸ ਨੂੰ ਕਿਸਾਨਾਂ ਲਈ ਕੰਮ ਬਣਾਓ', blTaskTitle: 'ਕੰਮ ਦਾ ਨਾਂ (ਅੰਗਰੇਜ਼ੀ)', blTaskTitlePa: 'ਕੰਮ ਦਾ ਨਾਂ (ਪੰਜਾਬੀ)',
   blTaskTitleMissingChip: 'ਕੰਮ ਦਾ ਨਾਂ ਨਹੀਂ ਹੈ',
-  blNoTaskTitleHint: 'ਕੰਮ ਬਣਾਏ {n} ਨੁਕਤਿਆਂ ਨੂੰ ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਪੰਜਾਬੀ ਵਿੱਚ ਛੋਟਾ ਨਾਂ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਸਾਂਭਿਆ ਹੋਵੇ।',
+  blNoTaskTitleHint: 'ਕੰਮ ਬਣਾਏ {n} ਨੁਕਤਿਆਂ ਨੂੰ ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਪੰਜਾਬੀ ਵਿੱਚ ਛੋਟਾ ਨਾਂ ਚਾਹੀਦਾ ਹੈ। ਅੰਗਰੇਜ਼ੀ ਨਾਂ ਸਾਂਭੋ, ਫਿਰ ਅਨੁਵਾਦ ਜਾਂਚੋ ਪੰਜਾਬੀ ਭਰ ਦਿੰਦਾ ਹੈ।',
   blTaskCounts: 'ਹੋ ਗਿਆ {done} · ਛੱਡਿਆ {skipped} · ਜਵਾਬ ਨਹੀਂ {open}',
+  blHeldBy: '{n} ਕਿਸਾਨਾਂ ਨੇ ਰੋਕਿਆ ਹੋਇਆ ਹੈ', blHeldByOne: '1 ਕਿਸਾਨ ਨੇ ਰੋਕਿਆ ਹੋਇਆ ਹੈ',
+  holdWaitUntil: '{date} ਤੱਕ ਉਡੀਕ ਕਰੋ', holdHeld: '{date} ਤੱਕ ਰੋਕਿਆ ਹੋਇਆ · PAU ਬੁਲੇਟਿਨ',
 };
 
 export type Lang = 'en' | 'pa';

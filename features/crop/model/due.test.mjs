@@ -9,7 +9,7 @@ registerHooks({
     ? next(new URL(`../../../${specifier.slice(2)}.ts`, import.meta.url).href, context)
     : next(specifier, context)),
 });
-const { doneFrom, heavyRainFor } = await import('./due.ts');
+const { doneFrom, heavyRainFor, holdableUntil, isDueNow, isHeld } = await import('./due.ts');
 
 const task = (effect) => ({ windowStart: '2026-01-20', weather: effect ? { effect } : null });
 
@@ -60,4 +60,32 @@ test('a pending bulletin task is due now and can be done at once', () => {
   const bulletin = { kind: 'bulletin', status: 'pending', windowStart: '2026-02-20', weather: null };
   assert.deepEqual(dates(bulletin, '2026-01-20'), ['2026-01-20', '2026-01-21']);
   assert.equal(doneFrom(bulletin, '2026-01-20'), null);
+});
+
+const wait = { effect: 'wait', source: 'bulletin', until: '2026-01-23' };
+const waiting = { kind: 'irrigation', status: 'pending', windowStart: '2026-01-20', weather: wait };
+
+test('a held task is not due now until the day after the hold', () => {
+  const held = { ...waiting, heldUntil: '2026-01-23' };
+  assert.equal(isHeld(held, '2026-01-23'), true);
+  assert.equal(isDueNow(held, '2026-01-21'), false);
+  assert.equal(isDueNow({ ...held, status: 'overdue' }, '2026-01-23'), false);
+  assert.equal(isDueNow(held, '2026-01-24'), true);
+  assert.equal(isHeld(waiting, '2026-01-21'), false);
+  assert.deepEqual(dates(held, '2026-01-20'), []);
+});
+
+test('a pending task with a bulletin wait can be held to its last day', () => {
+  assert.equal(holdableUntil(waiting, '2026-01-21'), '2026-01-23');
+  assert.equal(holdableUntil(waiting, '2026-01-23'), '2026-01-23');
+});
+
+test('nothing else can be held', () => {
+  const today = '2026-01-21';
+  for (const other of [
+    { ...waiting, heldUntil: '2026-01-23' }, { ...waiting, status: 'done' }, { ...waiting, status: 'overdue' },
+    { ...waiting, kind: 'bulletin' }, { ...waiting, kind: 'follow_up' }, { ...waiting, weather: null },
+    { ...waiting, weather: { ...wait, effect: 'do_now' } }, { ...waiting, weather: { ...wait, source: null } },
+    { ...waiting, weather: { ...wait, until: null } }, { ...waiting, weather: { ...wait, until: '2026-01-20' } },
+  ]) assert.equal(holdableUntil(other, today), null);
 });

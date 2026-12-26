@@ -114,6 +114,8 @@ Nothing listed? Then nothing is due right now.
 
 A weather notice on a task that says **PAU weekly bulletin**, with its date, comes from Punjab Agricultural University's weekly bulletin. Read all of this week's points under **Bulletins** in the menu.
 
+When the bulletin says to **wait** on a task, you can hold the task with one press of **Wait until** (the date you can do it). The card then says **Held until** that date: it is not counted as due or overdue, and shows under **Coming up** on Today. **Done** and **Skip** stay, and **Undo** beside the held line takes the hold off.
+
 ### Notifications (the bell) {#notifications-bell}
 
 The **bell** at the top of the screen tells you what is new. The red number is how many you have not read.

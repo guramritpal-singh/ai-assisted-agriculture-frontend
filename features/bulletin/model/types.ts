@@ -38,6 +38,8 @@ export type BulletinItem = {
   asTask: boolean; taskTitleEn: string | null; taskTitlePa: string | null;
   /** How farmers answered that task, on a published or archived bulletin. */
   taskDone?: number; taskSkipped?: number; taskOpen?: number;
+  /** How many farmers are holding a task for this "wait" point; may be absent. */
+  heldCount?: number;
 };
 
 export type Bulletin = BulletinSummary & {

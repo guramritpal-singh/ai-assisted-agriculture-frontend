@@ -163,6 +163,9 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil,
           {area('noticeEn', 'blNotice', 'en', NOTICE_MAX)}
           {area('noticePa', 'blNoticePa', 'pa', NOTICE_MAX)}
           {punjabiNote('noticeEn', 'noticePa')}
+          {!editable && item.effect === 'wait' && item.heldCount !== undefined && (
+            <small className="muted">{item.heldCount === 1 ? t('blHeldByOne') : t('blHeldBy', { n: item.heldCount })}</small>
+          )}
           {(editable ? !item.dropped : item.asTask) && (
             <label className="row">
               <input type="checkbox" checked={asTask} disabled={fixed} onChange={(e) => set('asTask', e.target.checked)} />
