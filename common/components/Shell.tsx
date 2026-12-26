@@ -6,7 +6,7 @@ import { type ReactNode, useEffect } from 'react';
 import { useActivityPing } from '@/common/hooks/useActivityPing';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { FARMER_CHANGED, mePath, saveLanguage } from '@/features/profile/api/farmerApi';
+import { FARMER_CHANGED, languageSync, mePath } from '@/features/profile/api/farmerApi';
 import type { FarmerProfile } from '@/features/profile/model/types';
 import { ChatWidget } from '@/features/ask-ai-chat/components/ChatWidget';
 import { useAccount } from '@/features/account/components/AccountProvider';
@@ -50,15 +50,27 @@ function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(FARMER_CHANGED, reload);
   }, [reload]);
   // The language is kept in a cookie in this browser and in the farmer's profile. A browser that has not chosen one
-  // yet (a new phone, cleared cookies) starts in the profile's language.
-  const profileLang = account?.language;
+  // yet (a new phone, cleared cookies) starts in the profile's language, or in a switch still waiting to be saved.
+  // Staff have only the cookie: they cannot save a language, so their account holds just the default.
+  const profileLang = role === 'farmer' ? account?.language : undefined;
+  const accountId = account?.id;
   useEffect(() => {
-    if ((profileLang === 'en' || profileLang === 'pa') && !/(^|;\s*)lang=/.test(document.cookie)) setLang(profileLang);
-  }, [profileLang, setLang]);
+    if (accountId && (profileLang === 'en' || profileLang === 'pa') && !/(^|;\s*)lang=/.test(document.cookie)) {
+      setLang(languageSync.pendingFor(accountId) ?? profileLang);
+    }
+  }, [accountId, profileLang, setLang]);
+  // A switch that did not reach the profile is saved now, and again each time the connection comes back.
+  useEffect(() => {
+    if (!accountId) return;
+    const flush = () => { void languageSync.flush(accountId); };
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, [accountId]);
   const switchLanguage = () => {
     const next = lang === 'en' ? 'pa' : 'en';
     setLang(next);
-    if (role === 'farmer') saveLanguage(next).catch(() => { /* the cookie still holds it in this browser */ });
+    if (account && role === 'farmer') void languageSync.choose(account.id, next);
   };
   const guide = { href: '/', label: t('navGuide'), icon: 'guide', active: path === '/' } as const;
   const on = (prefix: string) => path === prefix || path.startsWith(prefix + '/');

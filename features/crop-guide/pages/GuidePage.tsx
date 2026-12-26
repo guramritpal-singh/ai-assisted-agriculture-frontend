@@ -142,7 +142,7 @@ export default function GuidePage() {
               {myTasks.map((task) => (
                 <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
                           sowingDate={calendar.data!.sowingDate} tasks={calendar.data!.tasks}
-                          closed={calendar.data!.status === 'harvested'} />
+                          heavyRain={calendar.data!.heavyRain} closed={calendar.data!.status === 'harvested'} />
               ))}
             </ul>
           ) : (
@@ -193,7 +193,8 @@ export default function GuidePage() {
               <ul className="tasks">
                 {nextUp.map((task) => (
                   <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
-                            sowingDate={calendar.data!.sowingDate} tasks={calendar.data!.tasks} />
+                            sowingDate={calendar.data!.sowingDate} tasks={calendar.data!.tasks}
+                            heavyRain={calendar.data!.heavyRain} />
                 ))}
               </ul>
             </div>

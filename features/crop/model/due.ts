@@ -1,5 +1,5 @@
 import { addDays } from '@/common/lib/dates';
-import type { Task } from './types';
+import type { HeavyRain, Task } from './types';
 
 /**
  * Whether a task needs doing now: it is overdue, or still pending and its window has started. A task the weather calls
@@ -18,4 +18,13 @@ export function doneFrom(task: Task, today: string): string | null {
   if (task.weather?.effect === 'do_now') return null;
   const from = addDays(task.windowStart, -7);
   return today < from ? from : null;
+}
+
+/**
+ * The heavy-rain days to show on a task: none unless it is still to do and due now (the Today page's "Due now" group).
+ * Days before today are dropped, as the calendar may have been loaded before midnight.
+ */
+export function heavyRainFor(task: Task, rain: HeavyRain | null | undefined, today: string): HeavyRain['days'] {
+  if (!rain || task.status !== 'pending' || !isDueNow(task, today)) return [];
+  return rain.days.filter((d) => d.date >= today);
 }

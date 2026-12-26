@@ -6,12 +6,12 @@ import { ErrorBox, Loading, StatusChip } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
+import { textIn } from '@/common/lib/translation';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
 import { waterKey } from '@/features/irrigation-rule/components/changedKey';
 import { TodayRain } from '@/features/irrigation-rule/components/TodayRain';
 import { alertsPath } from '@/features/crop-guide/api/cropGuideApi';
-import { alertText } from '@/features/crop-guide/model/alertText';
 import type { Alert } from '@/features/crop-guide/model/types';
 import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
@@ -53,7 +53,7 @@ export default function TodayPage() {
     <div className="stack-lg">
       <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
       {relevant.map((a) => {
-        const { title, body } = alertText(a, lang);
+        const { title, body } = textIn(a, lang);
         return (
           <aside key={a.id} className={`alert alert-${a.severity}`}>
             <div className="row between"><strong>{title}</strong><StatusChip status={a.severity} /></div>
@@ -90,7 +90,7 @@ export default function TodayPage() {
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
                       <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
-                                tasks={c.tasks} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
+                                tasks={c.tasks} heavyRain={c.heavyRain} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
                     ))}
                   </ul>
                 </div>

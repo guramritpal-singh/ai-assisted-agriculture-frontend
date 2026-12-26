@@ -142,7 +142,7 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
   };
   const item = (task: Task, label?: string) => (
     <TaskItem key={task.id} task={task} cycleId={cycleId} cropCode={calendar.cropCode} sowingDate={calendar.sowingDate}
-              onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded}
+              onChange={onChange ?? (() => {})} tasks={calendar.tasks} onRecorded={onRecorded} heavyRain={calendar.heavyRain}
               readOnly={readOnly} closed={closed} recordButton stageName={label}
               onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
   );

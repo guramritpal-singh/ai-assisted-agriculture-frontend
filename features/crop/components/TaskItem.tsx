@@ -15,10 +15,11 @@ import { ReportProblemDialog } from '@/features/problem-report/components/Report
 import { refreshProblems, useCycleProblems } from '@/features/problem-report/components/useCycleProblems';
 import { updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { heavyRainFor } from '../model/due';
 import { isFollowUp } from '../model/followUp';
 import { cropRefusal } from '../model/refusal';
 import { taskButtons } from '../model/taskButtons';
-import type { Calendar, Task } from '../model/types';
+import type { Calendar, HeavyRain, Task } from '../model/types';
 import { FollowUpTag } from './FollowUpTag';
 import { MissedIrrigationForm } from './MissedIrrigationForm';
 import { TaskQuestionsDialog } from './TaskQuestionsDialog';
@@ -29,7 +30,7 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName, onNotIrrigated }: {
+export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName, onNotIrrigated, heavyRain }: {
   task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
@@ -43,6 +44,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   stageName?: string;
   /** Told when "Did you irrigate?" is answered no, so a list of open tasks can keep the card to show what follows. */
   onNotIrrigated?: (taskId: string) => void;
+  /** The calendar's heavy-rain forecast, shown on the task while it is due now. */
+  heavyRain?: HeavyRain | null;
 }) {
   const { t, pick, date } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -59,6 +62,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
       {waiting > 0 && <span className="task-waiting">{t('questionsWaiting', { n: waiting })}</span>}
     </button>
   );
+  const rainDays = closed ? [] : heavyRainFor(task, heavyRain, todayInPunjab());
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
   // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up, which has no task id.
@@ -129,6 +133,11 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
       {expanded && <>
       {followUp && <FollowUpTag task={task} cycleId={cycleId} tasks={tasks} readOnly={readOnly} />}
       {task.weather && <WeatherNotice weather={task.weather} />}
+      {rainDays.map((d) => (
+        <div key={d.date} className={d.severity === 'danger' ? 'notice notice-bad' : 'notice'}>
+          <p>{t('taskHeavyRain', { date: date(d.date), mm: Math.round(d.rainMm) })}</p>
+        </div>
+      ))}
       {(withheld || task.instructionsMd || task.notes || guideInAdvice) && (
         <details className="task-more" open>
           <summary>

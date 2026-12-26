@@ -6,6 +6,7 @@ import { ApiError } from '@/common/api/client';
 import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
 import { timeInPunjab } from '@/common/lib/dates';
+import { languageSync } from '@/features/profile/api/farmerApi';
 import { cancelDeletion, login } from '../api/accountApi';
 import { useAccount } from '../components/AccountProvider';
 import { HOME, type Account } from '../model/types';
@@ -31,6 +32,12 @@ function LoginForm() {
   const [pending, setPending] = useState<string>();
   // Which of the two submit buttons was pressed.
   const cancelling = useRef(false);
+  // The language picked on this screen, if any.
+  const picked = useRef<'en' | 'pa'>(undefined);
+  const switchLanguage = () => {
+    picked.current = lang === 'en' ? 'pa' : 'en';
+    setLang(picked.current);
+  };
   const form = useSubmit(
     async (f) => {
       const username = (f.elements.namedItem('username') as HTMLInputElement).value.trim();
@@ -46,7 +53,8 @@ function LoginForm() {
       }
     },
     (account: Account) => {
-      if (account.language === 'en' || account.language === 'pa') setLang(account.language);
+      const language = languageSync.atSignIn(account, picked.current);
+      if (language) setLang(language);
       reload();
       router.replace(next ?? HOME[account.role]);
     },
@@ -92,7 +100,7 @@ function LoginForm() {
           </button>
         )}
       </form>
-      <button type="button" className="link" onClick={() => setLang(lang === 'en' ? 'pa' : 'en')} lang={lang === 'en' ? 'pa' : 'en'}>
+      <button type="button" className="link" onClick={switchLanguage} lang={lang === 'en' ? 'pa' : 'en'}>
         {t('switchLanguage')}
       </button>
     </div>

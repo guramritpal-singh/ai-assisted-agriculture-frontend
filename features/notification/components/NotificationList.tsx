@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/common/i18n/i18n';
 import { timeInPunjab } from '@/common/lib/dates';
+import { textIn } from '@/common/lib/translation';
 import type { Notification } from '../api';
 import { severityClass } from './severity';
 
 /** The bell's and the inbox page's list of notifications. */
 export function NotificationList({ items, onSelect }: { items: Notification[]; onSelect: (n: Notification) => void }) {
-  const { t, date } = useI18n();
+  const { t, date, lang } = useI18n();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60_000);
@@ -26,19 +27,22 @@ export function NotificationList({ items, onSelect }: { items: Notification[]; o
 
   return (
     <ul className="notif-list">
-      {items.map((n) => (
-        <li key={n.id}>
-          <button type="button" className={`notif-item alert ${severityClass(n.severity)}${n.readAt ? '' : ' unread'}`}
-                  onClick={() => onSelect(n)}>
-            <span className="notif-title">
-              {!n.readAt && <><span className="notif-dot" aria-hidden /><span className="sr-only">{t('notificationUnread')}: </span></>}
-              <strong>{n.title}</strong>
-            </span>
-            {n.body && <span className="notif-body">{n.body}</span>}
-            <time className="notif-time" dateTime={n.createdAt}>{ago(n.createdAt)}</time>
-          </button>
-        </li>
-      ))}
+      {items.map((n) => {
+        const { title, body, titleLang, bodyLang } = textIn(n, lang);
+        return (
+          <li key={n.id}>
+            <button type="button" className={`notif-item alert ${severityClass(n.severity)}${n.readAt ? '' : ' unread'}`}
+                    onClick={() => onSelect(n)}>
+              <span className="notif-title">
+                {!n.readAt && <><span className="notif-dot" aria-hidden /><span className="sr-only">{t('notificationUnread')}: </span></>}
+                <strong lang={titleLang}>{title}</strong>
+              </span>
+              {body && <span className="notif-body" lang={bodyLang}>{body}</span>}
+              <time className="notif-time" dateTime={n.createdAt}>{ago(n.createdAt)}</time>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -45,6 +45,11 @@ export type CropDetails = {
   previousCrop: string | null; residueHandling: string | null;
 };
 
+/** Heavy rain forecast for the field's district, today and/or tomorrow. */
+export type HeavyRain = {
+  district: string; days: { date: string; rainMm: number; severity: 'warning' | 'danger' }[];
+};
+
 export type Calendar = {
   cycleId: string; plotId: string; cropCode: string; sowingDate: string; expectedHarvest: string | null;
   status: string; daysAfterSowing: number; currentStage: Stage | null; tasks: Task[];
@@ -60,6 +65,7 @@ export type Calendar = {
   shiftDays?: number;
   /** Days the reported stage is behind (+) or ahead (-) of the dates, and whether the tasks can be moved by that. */
   stageGap?: number | null; canShift?: boolean;
+  heavyRain?: HeavyRain | null;
 } & Partial<CropDetails>;
 
 export type CropCycle = {

@@ -11,7 +11,7 @@ import { MyAccount } from '@/features/account/components/MyAccount';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
 import type { Calendar, Crop } from '@/features/crop/model/types';
-import { mePath, updateMe } from '../api/farmerApi';
+import { mePath, updateMe, languageSync } from '../api/farmerApi';
 import { initials } from '../model/initials';
 import type { FarmerCrop, FarmerProfile } from '../model/types';
 import { tehsilName, villageName } from '@/features/location/model/format';
@@ -26,6 +26,8 @@ export default function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const missing = me.error?.status === 404;
   const save = useSubmit((form) => updateMe(formBody(form)), (profile) => {
+    // The language just saved with the profile is newer than a switch still waiting.
+    languageSync.forget();
     if (profile.language === 'en' || profile.language === 'pa') setLang(profile.language);
     me.setData(profile);
     me.reload();
