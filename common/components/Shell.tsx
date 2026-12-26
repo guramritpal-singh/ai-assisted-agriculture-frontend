@@ -89,6 +89,7 @@ function AppShell({ children }: { children: ReactNode }) {
   const expertLinks = [staff('/knowledge'), ask, { ...staff('/expert'), label: t('navPendingQueries') },
     { href: '/irrigation-rule', icon: 'water' as const, label: t('navIrrigationRule'), active: on('/irrigation-rule') },
     { href: '/weather-notices', icon: 'notice' as const, label: t('tabAiWeather'), active: on('/weather-notices') },
+    { href: '/bulletins', icon: 'bulletin' as const, label: t('navBulletin'), active: on('/bulletins') },
     { href: '/problem-reports', icon: 'report' as const, label: t('navProblemReports'), active: on('/problem-reports') },
     { href: '/tips', icon: 'tips' as const, label: t('tabTips'), active: on('/tips') },
     { href: '/advice', icon: 'check' as const, label: t('navAdviceCheck'), active: on('/advice') }];
@@ -127,7 +128,7 @@ function AppShell({ children }: { children: ReactNode }) {
         <UserMenu name={me.data?.name ?? account.name} />
       </header>
       <main className={chatPage ? 'page page-chat'
-        : path === '/' || on('/manage-crops') || on('/knowledge') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
+        : path === '/' || on('/manage-crops') || on('/knowledge') || on('/bulletins') || on('/admin') ? 'page page-wide' : 'page'}>{children}</main>
       {!chatPage && <footer className={on('/admin') ? 'foot foot-wide' : 'foot'}>{t('draftNotice')}
         {role === 'farmer' && path !== '/crop-cycle' && <> <Link href="/crop-cycle" className="link">{t('seeCycle')}</Link></>}
       </footer>}

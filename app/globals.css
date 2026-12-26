@@ -528,6 +528,17 @@ form.stack > .btn { align-self: flex-start; min-width: 9rem; }
 .edition-table .by-sowing-warning { display: block; min-width: 12rem; margin-top: .35rem; }
 .edition-table input.page-no { width: 5rem; }
 
+/* PAU weekly bulletin: the review table scrolls sideways on narrow screens. */
+.bulletin-table td.bulletin-applies { min-width: 12rem; width: 13rem; }
+.bulletin-table td.bulletin-text { min-width: 17rem; }
+.bulletin-table textarea { width: 100%; resize: vertical; }
+.bulletin-table textarea[readonly] { background: var(--paper); }
+.bulletin-table tr.bulletin-dropped td:not(.bulletin-actions) { opacity: .5; }
+.bulletin-table .bulletin-flag { white-space: normal; align-self: flex-start; }
+.bulletin-kinds { border: 0; margin: 0; padding: 0; min-width: 7rem; }
+.bulletin-kinds label { flex-wrap: nowrap; }
+a.edition-item { text-decoration: none; }
+
 /* ---------- sign in ---------- */
 .login-page { max-width: 420px; margin: 0 auto; padding-top: 2.5rem; }
 .login { align-items: stretch; text-align: left; }

@@ -112,6 +112,8 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
+**This week from PAU** lists advice from Punjab Agricultural University's weekly bulletin for your crops. A weather notice on a task that says **PAU weekly bulletin**, with its date, comes from the same bulletin.
+
 ### Notifications (the bell) {#notifications-bell}
 
 The **bell** at the top of the screen tells you what is new. The red number is how many you have not read.
