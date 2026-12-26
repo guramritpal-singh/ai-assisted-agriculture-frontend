@@ -13,7 +13,8 @@ import {
   translateBulletin, withdrawBulletin,
 } from '../api/bulletinApi';
 import {
-  archiveReason, isPunjabiMissing, isTooLong, isUnchecked, VALID_DAYS_MAX, type Bulletin, type BulletinItem, type Id,
+  archiveReason, isPunjabiMissing, isTaskTitleMissing, isTooLong, isUnchecked, VALID_DAYS_MAX, type Bulletin,
+  type BulletinItem, type Id,
 } from '../model/types';
 import { BulletinItemRow } from './BulletinItemRow';
 import { BulletinStatusChip } from './BulletinStatusChip';
@@ -68,6 +69,7 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
   const unchecked = items.filter(isUnchecked).length;
   const tooLong = items.filter(isTooLong).length;
   const noPunjabi = items.filter(isPunjabiMissing).length;
+  const noTaskTitle = items.filter(isTaskTitleMissing).length;
   // Only translating needs the translator.
   const noTranslator = failed === 'translate' && error instanceof ApiError && error.status === 503;
 
@@ -162,6 +164,7 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
         {editable && unchecked > 0 && <p className="notice" role="status">{t('blUncheckedHint', { n: unchecked })}</p>}
         {editable && tooLong > 0 && <p className="notice" role="status">{t('blTooLongHint', { n: tooLong })}</p>}
         {editable && noPunjabi > 0 && <p className="notice" role="status">{t('blNoPunjabiHint', { n: noPunjabi })}</p>}
+        {editable && noTaskTitle > 0 && <p className="notice" role="status">{t('blNoTaskTitleHint', { n: noTaskTitle })}</p>}
         {noTranslator
           ? <p className="error" role="alert">{t('translationUnavailable')}</p>
           : <ErrorBox error={error} />}
@@ -173,7 +176,7 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
                       onClick={() => act('translate', () => translateBulletin(id))}>
                 {t(translating ? 'translating' : 'checkTranslation')}
               </button>
-              <button type="button" className="btn" disabled={waiting || noUntil || unchecked > 0 || tooLong > 0 || noPunjabi > 0} onClick={publish}>{t('publish')}</button>
+              <button type="button" className="btn" disabled={waiting || noUntil || unchecked > 0 || tooLong > 0 || noPunjabi > 0 || noTaskTitle > 0} onClick={publish}>{t('publish')}</button>
               <button type="button" className="btn ghost" disabled={locked} onClick={remove}>{t('blDelete')}</button>
             </>
           )}

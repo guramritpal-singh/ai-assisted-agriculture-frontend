@@ -27,6 +27,8 @@ export type Task = {
   weather?: TaskWeather | null;
   /** On a follow-up task (kind "follow_up"), the question whose answer made it; absent from an older server. */
   answerId?: string | null;
+  /** On a task made from a point of PAU's weekly bulletin (kind "bulletin"), that point; null or absent on others. */
+  bulletinItemId?: string | null;
 };
 
 /** The farmer's answer to "Did you irrigate?". */

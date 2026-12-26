@@ -502,6 +502,11 @@ const en = {
   navBulletins: 'Bulletins', blFarmerIntro: "Advice for your crops from Punjab Agricultural University's weekly bulletin.",
   blNoneForYou: "No bulletin in force right now. New advice appears here when PAU's next bulletin is published.",
   blShowAll: 'Show all ({n})', blShowFewer: 'Show fewer', blAllPoints: 'All bulletin points', blPointCount: '{n} points', blPointCountOne: '1 point',
+  blTaskTag: 'PAU bulletin', blTaskSection: "This week's tasks from PAU's bulletin", taskUntil: 'Until {date}',
+  blAsTask: 'Make this a task for farmers', blTaskTitle: 'Task title (English)', blTaskTitlePa: 'Task title (Punjabi)',
+  blTaskTitleMissingChip: 'Task title missing',
+  blNoTaskTitleHint: '{n} point(s) made a task need a short title in English and Punjabi, saved.',
+  blTaskCounts: 'Done {done} · Skipped {skipped} · Not answered {open}',
 };
 
 export type Key = keyof typeof en;
@@ -1004,6 +1009,11 @@ const pa: Record<Key, string> = {
   navBulletins: 'ਬੁਲੇਟਿਨ', blFarmerIntro: 'ਪੰਜਾਬ ਖੇਤੀਬਾੜੀ ਯੂਨੀਵਰਸਿਟੀ ਦੇ ਹਫ਼ਤਾਵਾਰੀ ਬੁਲੇਟਿਨ ਵਿੱਚੋਂ ਤੁਹਾਡੀਆਂ ਫ਼ਸਲਾਂ ਲਈ ਸਲਾਹ।',
   blNoneForYou: 'ਇਸ ਵੇਲੇ ਕੋਈ ਬੁਲੇਟਿਨ ਲਾਗੂ ਨਹੀਂ। PAU ਦਾ ਅਗਲਾ ਬੁਲੇਟਿਨ ਪ੍ਰਕਾਸ਼ਿਤ ਹੋਣ ’ਤੇ ਨਵੀਂ ਸਲਾਹ ਇੱਥੇ ਦਿਸੇਗੀ।',
   blShowAll: 'ਸਾਰੇ ਦਿਖਾਓ ({n})', blShowFewer: 'ਘੱਟ ਦਿਖਾਓ', blAllPoints: 'ਬੁਲੇਟਿਨ ਦੇ ਸਾਰੇ ਨੁਕਤੇ', blPointCount: '{n} ਨੁਕਤੇ', blPointCountOne: '1 ਨੁਕਤਾ',
+  blTaskTag: 'PAU ਬੁਲੇਟਿਨ', blTaskSection: 'PAU ਬੁਲੇਟਿਨ ਵਿੱਚੋਂ ਇਸ ਹਫ਼ਤੇ ਦੇ ਕੰਮ', taskUntil: '{date} ਤੱਕ',
+  blAsTask: 'ਇਸ ਨੂੰ ਕਿਸਾਨਾਂ ਲਈ ਕੰਮ ਬਣਾਓ', blTaskTitle: 'ਕੰਮ ਦਾ ਨਾਂ (ਅੰਗਰੇਜ਼ੀ)', blTaskTitlePa: 'ਕੰਮ ਦਾ ਨਾਂ (ਪੰਜਾਬੀ)',
+  blTaskTitleMissingChip: 'ਕੰਮ ਦਾ ਨਾਂ ਨਹੀਂ ਹੈ',
+  blNoTaskTitleHint: 'ਕੰਮ ਬਣਾਏ {n} ਨੁਕਤਿਆਂ ਨੂੰ ਅੰਗਰੇਜ਼ੀ ਅਤੇ ਪੰਜਾਬੀ ਵਿੱਚ ਛੋਟਾ ਨਾਂ ਚਾਹੀਦਾ ਹੈ, ਜੋ ਸਾਂਭਿਆ ਹੋਵੇ।',
+  blTaskCounts: 'ਹੋ ਗਿਆ {done} · ਛੱਡਿਆ {skipped} · ਜਵਾਬ ਨਹੀਂ {open}',
 };
 
 export type Lang = 'en' | 'pa';

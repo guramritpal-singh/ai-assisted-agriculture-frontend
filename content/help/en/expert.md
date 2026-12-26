@@ -414,6 +414,7 @@ While the bulletin is a **Draft**, check every point against **Open the bulletin
 
 - **Not found word for word in the PDF — check it**: the text could not be matched with the PDF, so the AI may have changed or made up something. Compare it with the bulletin, then correct it, press **I have checked this**, or **Drop** it. You cannot publish until every such point is dealt with.
 - **Stored only**: no farmers grow this crop in the app yet.
+- Tick **Make this a task for farmers** to give farmers the point as a task of this week, which they mark done or skipped. Write a short title in English and in Punjabi (at most 120 characters each) and press **Save**. The bulletin cannot be published while such a point lacks either title. After publishing, the point shows how many farmers answered **Done**, **Skipped** or have **Not answered**.
 - The **task notice** is the short line shown on a farmer's task. It is at most 300 characters, in each language. Never put a dose or an amount of a product in it: doses never appear on task notices.
 - While it is valid, a bulletin notice takes precedence over weather rules and AI weather notices.
 - **Valid until** is the last day of the whole bulletin. It starts as the latest date of its points; change it while the bulletin is a draft and press **Save**. It may be from the issue date to 31 days after it, and no point can be given a later **Until** date. You cannot publish without a date that is today or later.

@@ -3,11 +3,13 @@ import type { HeavyRain, Task } from './types';
 
 /**
  * Whether a task needs doing now: it is overdue, or still pending and its window has started. A task the weather calls
- * for is today's work, even before its window starts. today is "YYYY-MM-DD" in Punjab.
+ * for is today's work, even before its window starts, and so is a bulletin task for as long as it is listed.
+ * today is "YYYY-MM-DD" in Punjab.
  */
 export function isDueNow(task: Task, today: string): boolean {
   return task.status === 'overdue'
-    || (task.status === 'pending' && (task.windowStart <= today || task.weather?.effect === 'do_now'));
+    || (task.status === 'pending'
+      && (task.kind === 'bulletin' || task.windowStart <= today || task.weather?.effect === 'do_now'));
 }
 
 /**
@@ -15,7 +17,7 @@ export function isDueNow(task: Task, today: string): boolean {
  * the window, unless the weather says to do the task now.
  */
 export function doneFrom(task: Task, today: string): string | null {
-  if (task.weather?.effect === 'do_now') return null;
+  if (task.kind === 'bulletin' || task.weather?.effect === 'do_now') return null;
   const from = addDays(task.windowStart, -7);
   return today < from ? from : null;
 }

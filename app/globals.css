@@ -211,6 +211,7 @@ button.task-report { text-decoration: underline; cursor: pointer; }
 .kind-scout, .kind-photo { background: var(--sarson); border-radius: 50%; }
 .kind-harvest { background: var(--stage-8); }
 .kind-follow_up { background: var(--green); border-radius: 50%; }
+.kind-bulletin { background: var(--green); }
 .follow-up-open { min-height: 44px; }
 
 /* Follow-up tasks: the rows under the answer form, and the list under a sent answer. */

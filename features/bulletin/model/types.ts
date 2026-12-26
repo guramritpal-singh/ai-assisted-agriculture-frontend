@@ -34,6 +34,10 @@ export type BulletinItem = {
   verbatim: boolean;
   /** Changed, or confirmed as checked, by an expert. */
   edited: boolean; dropped: boolean;
+  /** Farmers get this point as a task of this week, under the short title. */
+  asTask: boolean; taskTitleEn: string | null; taskTitlePa: string | null;
+  /** How farmers answered that task, on a published or archived bulletin. */
+  taskDone?: number; taskSkipped?: number; taskOpen?: number;
 };
 
 export type Bulletin = BulletinSummary & {
@@ -60,9 +64,15 @@ export const isTooLong = (i: BulletinItem) =>
 export const isPunjabiMissing = (i: BulletinItem) =>
   !i.dropped && i.cropCode !== 'other' && (!i.textPa?.trim() || (!!i.noticeEn?.trim() && !i.noticePa?.trim()));
 
+/** The longest task title the server takes. */
+export const TASK_TITLE_MAX = 120;
+/** A kept point that is to be a task, without its title in both languages: the server will not publish it. */
+export const isTaskTitleMissing = (i: BulletinItem) =>
+  !i.dropped && i.asTask && (!i.taskTitleEn?.trim() || !i.taskTitlePa?.trim());
+
 /** What the expert may change on an item of a draft. */
 export type ItemChange = Partial<Pick<BulletinItem, 'cropCode' | 'zone' | 'taskKinds' | 'effect' | 'validFrom' | 'validTo'
-  | 'textEn' | 'textPa' | 'noticeEn' | 'noticePa' | 'dropped'>> & { checked?: true };
+  | 'textEn' | 'textPa' | 'noticeEn' | 'noticePa' | 'asTask' | 'taskTitleEn' | 'taskTitlePa' | 'dropped'>> & { checked?: true };
 
 /** A published item as a farmer it applies to gets it. */
 export type BulletinAdvice = {

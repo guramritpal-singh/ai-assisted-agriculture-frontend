@@ -154,6 +154,7 @@ Press **Bulletins** in the menu. It lists the advice for your crops from Punjab 
 - Each bulletin shows its date. Its points are listed beside the crop they are for (below it on a phone), with weather and advice for all crops first.
 - Under the crop's name is how long its points are valid. A point with a different date says so at its end.
 - The page is empty between bulletins: a bulletin's points disappear after its last day, and new ones appear when PAU's next bulletin is published. It is also empty when the bulletin has nothing for your crops.
+- Some points are also a task for this week, marked **PAU bulletin**, on **Today**, the crop's guide and the crop's page. It shows the last day it stays (**Until**). Press **Done** or **Skip**; **Undo** on the crop's guide or page takes that back.
 
 ### Mark a task done or skipped {#mark-task}
 

@@ -13,10 +13,10 @@ import { AskExpertDialog } from '@/features/ask-expert/components/AskExpertDialo
 import type { Observation } from '@/features/ask-expert/model/types';
 import { ReportProblemDialog } from '@/features/problem-report/components/ReportProblemDialog';
 import { refreshProblems, useCycleProblems } from '@/features/problem-report/components/useCycleProblems';
-import { updateTask } from '../api/cropApi';
+import { markBulletinTask, updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
 import { heavyRainFor } from '../model/due';
-import { isFollowUp } from '../model/followUp';
+import { isBulletinTask, isFollowUp } from '../model/followUp';
 import { cropRefusal } from '../model/refusal';
 import { taskButtons } from '../model/taskButtons';
 import type { Calendar, HeavyRain, Task } from '../model/types';
@@ -65,8 +65,13 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   const rainDays = closed ? [] : heavyRainFor(task, heavyRain, todayInPunjab());
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
-  // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up, which has no task id.
-  const reportable = !readOnly && !followUp;
+  const bulletin = isBulletinTask(task);
+  // A bulletin task shows until its last day, not over a window.
+  const when = bulletin ? t('taskUntil', { date: date(task.windowEnd) })
+    : t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) });
+  // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up or a bulletin task,
+  // which have no task id.
+  const reportable = !readOnly && !followUp && !bulletin;
   const [reportOpen, setReportOpen] = useState(false);
   const reported = useCycleProblems(reportable ? cycleId : null)?.some((p) => p.taskId === task.id && p.status === 'open');
   const { askMissed, markable, opensOn, done, skip, undo } = taskButtons(task, todayInPunjab(), { readOnly, closed });
@@ -96,7 +101,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
     setBusy(true);
     setError(undefined);
     try {
-      onChange(await updateTask(task.id, status, doneOn));
+      onChange(bulletin ? await markBulletinTask(task.bulletinItemId!, cycleId, status)
+        : await updateTask(task.id, status, doneOn));
       setAsking(false);
     } catch (e) {
       setError(e);
@@ -119,19 +125,20 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
                   onClick={() => setExpanded((x) => !x)}>
             <strong><span className="task-chevron" aria-hidden>›</span> {pick(task.titleEn, task.titlePa)}</strong>
             {expanded && stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
-            {expanded && <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>}
+            {expanded && <span className="muted">{when}</span>}
           </button>
         ) : (
           <div className="task-title">
             <strong>{pick(task.titleEn, task.titlePa)}</strong>
             {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
-            <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
+            <span className="muted">{when}</span>
           </div>
         )}
         <StatusChip status={task.status} />
       </div>
       {expanded && <>
       {followUp && <FollowUpTag task={task} cycleId={cycleId} tasks={tasks} readOnly={readOnly} />}
+      {bulletin && <div className="row"><span className="chip">{t('blTaskTag')}</span></div>}
       {task.weather && <WeatherNotice weather={task.weather} />}
       {rainDays.map((d) => (
         <div key={d.date} className={d.severity === 'danger' ? 'notice notice-bad' : 'notice'}>
@@ -195,7 +202,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         )}
         {skip && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>}
         {undo && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>}
-        {recordButton ? (
+        {/* Nothing can be asked or recorded about a bulletin task: it has no task id. */}
+        {recordButton && !bulletin ? (
           <span className="task-photo">
             <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>
               <span aria-hidden>📷</span> {t('recordTitle')}

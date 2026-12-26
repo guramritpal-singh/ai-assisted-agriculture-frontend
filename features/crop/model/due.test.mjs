@@ -55,3 +55,9 @@ test('no forecast, or an older server without the field, gives none', () => {
   assert.deepEqual(heavyRainFor(pending, null, '2026-01-20'), []);
   assert.deepEqual(heavyRainFor(pending, undefined, '2026-01-20'), []);
 });
+
+test('a pending bulletin task is due now and can be done at once', () => {
+  const bulletin = { kind: 'bulletin', status: 'pending', windowStart: '2026-02-20', weather: null };
+  assert.deepEqual(dates(bulletin, '2026-01-20'), ['2026-01-20', '2026-01-21']);
+  assert.equal(doneFrom(bulletin, '2026-01-20'), null);
+});

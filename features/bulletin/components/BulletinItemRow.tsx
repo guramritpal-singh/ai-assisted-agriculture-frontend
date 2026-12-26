@@ -6,7 +6,8 @@ import { useI18n, type Key } from '@/common/i18n/i18n';
 import type { Crop } from '@/features/crop/model/types';
 import { changeItem } from '../api/bulletinApi';
 import {
-  EFFECTS, isPunjabiMissing, isTooLong, isUnchecked, NOTICE_MAX, TASK_KINDS, ZONES, type BulletinItem, type Effect, type Id, type ItemChange, type TaskKind, type Zone,
+  EFFECTS, isPunjabiMissing, isTaskTitleMissing, isTooLong, isUnchecked, NOTICE_MAX, TASK_KINDS, TASK_TITLE_MAX, ZONES,
+  type BulletinItem, type Effect, type Id, type ItemChange, type TaskKind, type Zone,
 } from '../model/types';
 
 export const ZONE_KEYS: Record<Zone, Key> = {
@@ -85,6 +86,15 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil,
     </label>
   );
 
+  const asTask = !!value('asTask');
+  const title = (key: 'taskTitleEn' | 'taskTitlePa', label: Key, lang: 'en' | 'pa') => (
+    <label className="field">
+      <span className="field-label">{t(label)}</span>
+      <input lang={lang} maxLength={TASK_TITLE_MAX} readOnly={fixed} value={value(key)}
+             onChange={(e) => set(key, e.target.value)} />
+    </label>
+  );
+
   return (
     <tr className={item.dropped ? 'bulletin-dropped' : undefined}>
       <td className="bulletin-applies">
@@ -94,6 +104,7 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil,
             : <span className="chip chip-warning bulletin-flag">{t('blNotVerbatim')}</span>)}
           {isTooLong(item) && <span className="chip chip-overdue bulletin-flag">{t('blTooLong', { max: NOTICE_MAX })}</span>}
           {editable && isPunjabiMissing(item) && <span className="chip chip-warning bulletin-flag">{t('blPunjabiMissingChip')}</span>}
+          {editable && isTaskTitleMissing(item) && <span className="chip chip-warning bulletin-flag">{t('blTaskTitleMissingChip')}</span>}
           {item.cropCode === 'other' && <span className="chip chip-pending bulletin-flag">{t('blStoredOnly')}</span>}
           {item.dropped && <span className="chip chip-retired bulletin-flag">{t('blDropped')}</span>}
           <label className="field">
@@ -152,6 +163,24 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil,
           {area('noticeEn', 'blNotice', 'en', NOTICE_MAX)}
           {area('noticePa', 'blNoticePa', 'pa', NOTICE_MAX)}
           {punjabiNote('noticeEn', 'noticePa')}
+          {(editable ? !item.dropped : item.asTask) && (
+            <label className="row">
+              <input type="checkbox" checked={asTask} disabled={fixed} onChange={(e) => set('asTask', e.target.checked)} />
+              {t('blAsTask')}
+            </label>
+          )}
+          {asTask && !item.dropped && (
+            <>
+              {title('taskTitleEn', 'blTaskTitle', 'en')}
+              {title('taskTitlePa', 'blTaskTitlePa', 'pa')}
+              {stale('taskTitleEn', 'taskTitlePa') && <small className="notice" role="status">{t('blCheckPunjabi')}</small>}
+              {!editable && item.taskDone !== undefined && (
+                <small className="muted">
+                  {t('blTaskCounts', { done: item.taskDone, skipped: item.taskSkipped ?? 0, open: item.taskOpen ?? 0 })}
+                </small>
+              )}
+            </>
+          )}
         </div>
       </td>
       {editable && (
