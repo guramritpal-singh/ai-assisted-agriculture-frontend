@@ -2,15 +2,19 @@
 
 import { useCallback, useState } from 'react';
 import { ApiError } from '@/common/api/client';
-import { ErrorBox, Loading } from '@/common/components/ui';
+import { ErrorBox, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
+import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
 import {
-  bulletinFileUrl, bulletinPath, deleteBulletin, publishBulletin, retryBulletin, translateBulletin, withdrawBulletin,
+  bulletinFileUrl, bulletinPath, deleteBulletin, publishBulletin, retryBulletin, setBulletinValidUntil,
+  translateBulletin, withdrawBulletin,
 } from '../api/bulletinApi';
-import { isTooLong, isUnchecked, type Bulletin, type BulletinItem, type Id } from '../model/types';
+import {
+  archiveReason, isPunjabiMissing, isTooLong, isUnchecked, VALID_DAYS_MAX, type Bulletin, type BulletinItem, type Id,
+} from '../model/types';
 import { BulletinItemRow } from './BulletinItemRow';
 import { BulletinStatusChip } from './BulletinStatusChip';
 import { useExtractionPoll } from './useExtractionPoll';
@@ -39,6 +43,12 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
     if (ids.includes(itemId) === is) return ids;
     return is ? [...ids, itemId] : ids.filter((x) => x !== itemId);
   }), []);
+  // The date typed and not yet saved.
+  const [until, setUntil] = useState<string>();
+  const saveUntil = useSubmit(() => setBulletinValidUntil(id, until!), (next) => {
+    bulletin.setData(next);
+    setUntil(undefined);
+  });
 
   const b = bulletin.data;
   if (!b) return bulletin.error ? <ErrorBox error={bulletin.error} retry={bulletin.reload} /> : <Loading />;
@@ -51,9 +61,13 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
   const translating = busy === 'translate' || b.translating;
   // Nothing is changed while a request is out or the server is translating.
   const locked = !!busy || b.translating;
-  const waiting = locked || unsettled.length > 0;
+  const untilUnsaved = until !== undefined && until !== (b.validUntil ?? '');
+  const waiting = locked || unsettled.length > 0 || untilUnsaved || saveUntil.busy;
+  const today = todayInPunjab();
+  const noUntil = !b.validUntil || b.validUntil < today;
   const unchecked = items.filter(isUnchecked).length;
   const tooLong = items.filter(isTooLong).length;
+  const noPunjabi = items.filter(isPunjabiMissing).length;
   // Only translating needs the translator.
   const noTranslator = failed === 'translate' && error instanceof ApiError && error.status === 503;
 
@@ -74,7 +88,8 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
     }
   }
   const publish = () => {
-    if (window.confirm(t('blPublishConfirm'))) act('publish', () => publishBulletin(id));
+    const date = b.validUntil ? dateWithYear(b.validUntil) : '';
+    if (window.confirm(t('blPublishConfirm', { date }))) act('publish', () => publishBulletin(id));
   };
   const withdraw = () => {
     if (window.confirm(t('blWithdrawConfirm'))) act('withdraw', () => withdrawBulletin(id));
@@ -97,6 +112,27 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
       {b.status === 'extracting' && <p className="notice" role="status">{t('blReading')}</p>}
       {failedRead && <p className="notice notice-bad" role="alert">{b.error || t('blReadFailed')}</p>}
       {!failedRead && b.error && <p className="notice notice-bad">{b.error}</p>}
+      {b.archived && (
+        <p className="notice" role="status">
+          {archiveReason(b, today) === 'expired' ? t('blExpiredOn', { date: dateWithYear(b.validUntil!) })
+            : t(archiveReason(b, today) === 'withdrawn' ? 'blWasWithdrawn' : 'blReplaced')}
+        </p>
+      )}
+      {unread ? null : editable ? (
+        <form onSubmit={saveUntil.onSubmit} className="stack-sm">
+          <div className="row">
+            <label className="field">
+              <span className="field-label">{t('blValidUntilField')}</span>
+              <input type="date" required value={until ?? b.validUntil ?? ''} disabled={locked}
+                     min={b.issueDate ?? undefined} max={b.issueDate ? addDays(b.issueDate, VALID_DAYS_MAX) : undefined}
+                     onChange={(e) => setUntil(e.target.value)} />
+            </label>
+            <button className="btn" disabled={!untilUnsaved || !until || locked || saveUntil.busy}>{t('save')}</button>
+          </div>
+          {untilUnsaved && <small className="muted" role="status">{t('blUnsaved')}</small>}
+          <ErrorBox error={saveUntil.error} />
+        </form>
+      ) : b.validUntil && <p>{t('blValidUntil', { date: dateWithYear(b.validUntil) })}</p>}
       {unread ? null : items.length === 0 ? <p className="muted">{t('blNoItems')}</p> : (
         <div className="table-wrap">
           <table className="edition-table bulletin-table">
@@ -109,7 +145,7 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
             <tbody>
               {items.map((item) => (
                 <BulletinItemRow key={item.id} bulletinId={b.id} item={item} crops={crops.data ?? []} editable={editable}
-                                 locked={locked} onUnsettled={onUnsettled}
+                                 validUntil={b.validUntil} locked={locked} onUnsettled={onUnsettled}
                                  onSaved={(next) => bulletin.updateData((now) => ({
                                    ...now, items: now.items.map((i) => (i.id === next.id ? next : i)),
                                  }))} />
@@ -120,10 +156,12 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
       )}
       <div className="stack">
         {editable && <p><strong>{t('blPublishSummary', counts)}</strong></p>}
-        {editable && unsettled.length > 0 && <p className="notice" role="status">{t('blSaveFirst')}</p>}
+        {editable && (unsettled.length > 0 || untilUnsaved) && <p className="notice" role="status">{t('blSaveFirst')}</p>}
+        {editable && noUntil && <p className="notice" role="status">{t('blNoValidUntilHint')}</p>}
         {translating && <p className="notice" role="status">{t('blTranslatingWait')}</p>}
         {editable && unchecked > 0 && <p className="notice" role="status">{t('blUncheckedHint', { n: unchecked })}</p>}
         {editable && tooLong > 0 && <p className="notice" role="status">{t('blTooLongHint', { n: tooLong })}</p>}
+        {editable && noPunjabi > 0 && <p className="notice" role="status">{t('blNoPunjabiHint', { n: noPunjabi })}</p>}
         {noTranslator
           ? <p className="error" role="alert">{t('translationUnavailable')}</p>
           : <ErrorBox error={error} />}
@@ -135,7 +173,7 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
                       onClick={() => act('translate', () => translateBulletin(id))}>
                 {t(translating ? 'translating' : 'checkTranslation')}
               </button>
-              <button type="button" className="btn" disabled={waiting || unchecked > 0 || tooLong > 0} onClick={publish}>{t('publish')}</button>
+              <button type="button" className="btn" disabled={waiting || noUntil || unchecked > 0 || tooLong > 0 || noPunjabi > 0} onClick={publish}>{t('publish')}</button>
               <button type="button" className="btn ghost" disabled={locked} onClick={remove}>{t('blDelete')}</button>
             </>
           )}

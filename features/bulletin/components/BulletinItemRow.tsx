@@ -6,7 +6,7 @@ import { useI18n, type Key } from '@/common/i18n/i18n';
 import type { Crop } from '@/features/crop/model/types';
 import { changeItem } from '../api/bulletinApi';
 import {
-  EFFECTS, isTooLong, isUnchecked, NOTICE_MAX, TASK_KINDS, ZONES, type BulletinItem, type Effect, type Id, type ItemChange, type TaskKind, type Zone,
+  EFFECTS, isPunjabiMissing, isTooLong, isUnchecked, NOTICE_MAX, TASK_KINDS, ZONES, type BulletinItem, type Effect, type Id, type ItemChange, type TaskKind, type Zone,
 } from '../model/types';
 
 export const ZONE_KEYS: Record<Zone, Key> = {
@@ -26,8 +26,10 @@ const same = (a: unknown, b: unknown) =>
  * One item of the review table. Only what the expert has changed and not yet saved is kept here, so the rest always
  * shows what the server last answered. onUnsettled says when the row has changes not yet on the server.
  */
-export function BulletinItemRow({ bulletinId, item, crops, editable, locked, onSaved, onUnsettled }: {
+export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil, locked, onSaved, onUnsettled }: {
   bulletinId: Id; item: BulletinItem; crops: Crop[]; editable: boolean;
+  /** The bulletin's last day: no point may be given a later one. */
+  validUntil: string | null;
   /** Set while the whole bulletin is being translated or published: nothing is edited or saved meanwhile. */
   locked: boolean;
   onSaved: (item: BulletinItem) => void; onUnsettled: (itemId: Id, unsettled: boolean) => void;
@@ -91,6 +93,7 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, locked, onS
             ? <small className="muted">{t('blChecked')}</small>
             : <span className="chip chip-warning bulletin-flag">{t('blNotVerbatim')}</span>)}
           {isTooLong(item) && <span className="chip chip-overdue bulletin-flag">{t('blTooLong', { max: NOTICE_MAX })}</span>}
+          {editable && isPunjabiMissing(item) && <span className="chip chip-warning bulletin-flag">{t('blPunjabiMissingChip')}</span>}
           {item.cropCode === 'other' && <span className="chip chip-pending bulletin-flag">{t('blStoredOnly')}</span>}
           {item.dropped && <span className="chip chip-retired bulletin-flag">{t('blDropped')}</span>}
           <label className="field">
@@ -121,7 +124,7 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, locked, onS
           </label>
           <label className="field">
             <span className="field-label">{t('validTo')}</span>
-            <input type="date" value={value('validTo')} disabled={fixed} onChange={(e) => set('validTo', e.target.value)} />
+            <input type="date" value={value('validTo')} max={validUntil ?? undefined} disabled={fixed} onChange={(e) => set('validTo', e.target.value)} />
           </label>
         </div>
       </td>

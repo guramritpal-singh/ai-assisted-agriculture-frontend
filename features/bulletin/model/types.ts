@@ -15,6 +15,10 @@ export type BulletinSummary = {
   /** Null while the PDF is being read, and when reading it failed. */
   issueDate: string | null; status: BulletinStatus; fileName: string; uploadedAt: string; publishedAt: string | null;
   kept: number; dropped: number; unverified: number;
+  /** The last day the bulletin holds; null until it has been read. */
+  validUntil: string | null;
+  /** Withdrawn, or published and either replaced by a newer bulletin or expired. */
+  archived: boolean;
 };
 
 /** One piece of advice read out of the bulletin. */
@@ -38,6 +42,12 @@ export type Bulletin = BulletinSummary & {
   translating: boolean;
 };
 
+/** The most days after its issue date a bulletin may hold. */
+export const VALID_DAYS_MAX = 31;
+/** Why an archived bulletin is there, given today's date in Punjab. */
+export const archiveReason = (b: BulletinSummary, today: string): 'withdrawn' | 'expired' | 'replaced' =>
+  b.status === 'withdrawn' ? 'withdrawn' : b.validUntil && today > b.validUntil ? 'expired' : 'replaced';
+
 /** The longest task notice the server publishes. */
 export const NOTICE_MAX = 300;
 /** Kept text the AI may have changed, which nobody has checked: the server will not publish it. */
@@ -45,6 +55,10 @@ export const isUnchecked = (i: BulletinItem) => !i.dropped && !i.verbatim && !i.
 /** A kept notice over the limit, as a machine-made Punjabi one can be: the server will not publish it either. */
 export const isTooLong = (i: BulletinItem) =>
   !i.dropped && Math.max(i.noticeEn?.length ?? 0, i.noticePa?.length ?? 0) > NOTICE_MAX;
+
+/** A point going to farmers without all its Punjabi: the server will not publish it. */
+export const isPunjabiMissing = (i: BulletinItem) =>
+  !i.dropped && i.cropCode !== 'other' && (!i.textPa?.trim() || (!!i.noticeEn?.trim() && !i.noticePa?.trim()));
 
 /** What the expert may change on an item of a draft. */
 export type ItemChange = Partial<Pick<BulletinItem, 'cropCode' | 'zone' | 'taskKinds' | 'effect' | 'validFrom' | 'validTo'

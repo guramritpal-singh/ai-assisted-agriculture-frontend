@@ -7,6 +7,9 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { textIn } from '@/common/lib/translation';
+import { bulletinAdvicePath } from '@/features/bulletin/api/bulletinApi';
+import { CropBulletinTile } from '@/features/bulletin/components/CropBulletinTile';
+import type { BulletinAdvice } from '@/features/bulletin/model/types';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
 import { waterKey } from '@/features/irrigation-rule/components/changedKey';
@@ -26,6 +29,7 @@ export default function TodayPage() {
   const plots = useLoad<Plot[]>(plotsPath);
   const crops = useLoad<Crop[]>(cropsPath);
   const alerts = useLoad<Alert[]>(alertsPath);
+  const advice = useLoad<BulletinAdvice[]>(bulletinAdvicePath);
   // Irrigations answered "no" on this visit stay listed, so the reason and the advice can be read.
   const [notIrrigated, setNotIrrigated] = useState<string[]>([]);
 
@@ -83,6 +87,7 @@ export default function TodayPage() {
             <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
+            <CropBulletinTile advice={advice.data} cropCode={c.cropCode} collapsible />
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>
               (list as typeof open).length > 0 && (
                 <div key={label as string}>

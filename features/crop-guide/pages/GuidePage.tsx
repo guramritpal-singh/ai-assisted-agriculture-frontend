@@ -7,6 +7,9 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { AdviceHeld } from '@/features/advice-check/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag';
+import { bulletinAdvicePath } from '@/features/bulletin/api/bulletinApi';
+import { CropBulletinTile } from '@/features/bulletin/components/CropBulletinTile';
+import type { BulletinAdvice } from '@/features/bulletin/model/types';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
 import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
@@ -34,6 +37,8 @@ export default function GuidePage() {
   const code = cropCode ?? (meKnown ? me.data?.crops[0]?.cropCode ?? crops.data?.[0]?.code : undefined);
   const guide = useLoad<GuideStage[]>(code ? guidePath(code) : null);
   const edition = useLoad<Edition>(code ? editionPath(code) : null);
+  // No error shown: an older server or a failed load reads the same as no points.
+  const advice = useLoad<BulletinAdvice[]>(bulletinAdvicePath);
   const [sent, setSent] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
   const tip = useSubmit((form) => shareTip({ ...formBody(form), cropCode: code }), (_, form) => {
@@ -135,6 +140,7 @@ export default function GuidePage() {
               </select>
             </label>
           )}
+          {code && <CropBulletinTile key={code} advice={advice.data} cropCode={code} />}
           {mine && calendar.data && <ShiftOffer key={mine.cycleId} calendar={calendar.data} onChange={calendar.setData} />}
 
           {myTasks ? (

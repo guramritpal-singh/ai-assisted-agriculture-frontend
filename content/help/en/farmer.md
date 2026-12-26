@@ -150,9 +150,10 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 
 Press **Bulletins** in the menu. It lists the advice for your crops from Punjab Agricultural University's weekly weather bulletin.
 
-- Each point names the crop and how long it is valid. **Do this now** or **Wait** marks a point that is about timing.
-- Under each group is the date of the bulletin it comes from.
-- Nothing listed? Then there are no bulletin points for your crops this week.
+- The current bulletin's points for a crop also show on that crop's guide, above its tasks, and on each crop on **Today**, where you press the bulletin line to open them.
+- Each bulletin shows its date. Its points are listed beside the crop they are for (below it on a phone), with weather and advice for all crops first.
+- Under the crop's name is how long its points are valid. A point with a different date says so at its end.
+- The page is empty between bulletins: a bulletin's points disappear after its last day, and new ones appear when PAU's next bulletin is published. It is also empty when the bulletin has nothing for your crops.
 
 ### Mark a task done or skipped {#mark-task}
 

@@ -14,6 +14,8 @@ export const uploadBulletin = (file: File) => {
   body.append('file', file);
   return api<Bulletin>(bulletinsPath, { method: 'POST', body });
 };
+/** Sets the last day a draft holds. */
+export const setBulletinValidUntil = (id: Id, validUntil: string) => send<Bulletin>('PUT', bulletinPath(id), { validUntil });
 export const changeItem = (id: Id, itemId: Id, change: ItemChange) =>
   send<BulletinItem>('PUT', `${bulletinPath(id)}/items/${encodeURIComponent(itemId)}`, change);
 /** Starts filling the empty Punjabi fields: 202 with `translating` true. Answers 503 without a translator. */

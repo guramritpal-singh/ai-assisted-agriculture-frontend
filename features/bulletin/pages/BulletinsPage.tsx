@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
-import { timeInPunjab } from '@/common/lib/dates';
+import { timeInPunjab, todayInPunjab } from '@/common/lib/dates';
 import { StaffOnly } from '@/features/expert-desk/components/StaffOnly';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { useAccount } from '@/features/account/components/AccountProvider';
@@ -16,7 +16,7 @@ import { BulletinStatusChip } from '../components/BulletinStatusChip';
 import { BulletinUploadForm } from '../components/BulletinUploadForm';
 import { FarmerBulletins } from '../components/FarmerBulletins';
 import { useExtractionPoll } from '../components/useExtractionPoll';
-import type { BulletinSummary } from '../model/types';
+import { archiveReason, type BulletinSummary } from '../model/types';
 
 /**
  * Farmers read the published points. Experts and admins upload PAU's weekly weather bulletin, check what was read from
@@ -59,17 +59,36 @@ function Bulletins() {
   );
 }
 
+// Current: still being worked on, or the one farmers see. Archive: the rest, newest first.
 function BulletinList() {
   const { t, dateWithYear } = useI18n();
+  const [tab, setTab] = useState<'current' | 'archive'>('current');
   const list = useLoad<BulletinSummary[]>(bulletinsPath, { keepDataOnError: true });
   useExtractionPoll(!!list.data?.some((b) => b.status === 'extracting'), list.reload);
   if (!list.data) return list.error ? <ErrorBox error={list.error} retry={list.reload} /> : <Loading />;
   if (list.data.length === 0) return <p className="muted">{t('blNone')}</p>;
+  const today = todayInPunjab();
+  const newest = (b: BulletinSummary) => `${b.issueDate ?? ''} ${b.uploadedAt}`;
+  const shown = tab === 'current'
+    ? list.data.filter((b) => !b.archived)
+    : list.data.filter((b) => b.archived).sort((x, y) => newest(y).localeCompare(newest(x)));
+  const reason = (b: BulletinSummary) => {
+    const why = archiveReason(b, today);
+    if (why === 'withdrawn') return t('blWasWithdrawn');
+    return why === 'expired' ? t('blExpiredOn', { date: dateWithYear(b.validUntil!) }) : t('blReplaced');
+  };
   return (
     <div className="stack">
     <ErrorBox error={list.error} retry={list.reload} />
+    <div className="tabs" role="tablist">
+      {([['current', t('blTabCurrent')], ['archive', t('blTabArchive')]] as const).map(([key, label]) => (
+        <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'on' : undefined}
+                onClick={() => setTab(key)}>{label}</button>
+      ))}
+    </div>
+    {shown.length === 0 && <p className="muted">{t(tab === 'current' ? 'blNoneCurrent' : 'blNoneArchived')}</p>}
     <ul className="edition-list">
-      {list.data.map((b) => (
+      {shown.map((b) => (
         <li key={b.id} className="stack-sm">
           <Link href={`/bulletins?id=${encodeURIComponent(b.id)}`} className="card edition-item">
             <span className="row between">
@@ -77,6 +96,8 @@ function BulletinList() {
               <BulletinStatusChip status={b.status} />
             </span>
             {b.issueDate && <small className="muted">{b.fileName}</small>}
+            {b.archived && <small><strong>{reason(b)}</strong></small>}
+            {b.validUntil && <small className="muted">{t('blValidUntil', { date: dateWithYear(b.validUntil) })}</small>}
             {b.status !== 'extracting' && b.status !== 'failed' && (
               <small className="muted">
                 {t('blCounts', { kept: b.kept, dropped: b.dropped })}
