@@ -9,15 +9,23 @@ import { useI18n } from '@/common/i18n/i18n';
 import { timeInPunjab } from '@/common/lib/dates';
 import { StaffOnly } from '@/features/expert-desk/components/StaffOnly';
 import { HelpTip } from '@/features/help/components/HelpTip';
+import { useAccount } from '@/features/account/components/AccountProvider';
 import { bulletinsPath } from '../api/bulletinApi';
 import { BulletinReview } from '../components/BulletinReview';
 import { BulletinStatusChip } from '../components/BulletinStatusChip';
 import { BulletinUploadForm } from '../components/BulletinUploadForm';
+import { FarmerBulletins } from '../components/FarmerBulletins';
 import { useExtractionPoll } from '../components/useExtractionPoll';
 import type { BulletinSummary } from '../model/types';
 
-/** Experts and admins: upload PAU's weekly weather bulletin, check what was read from it, and publish it. */
+/**
+ * Farmers read the published points. Experts and admins upload PAU's weekly weather bulletin, check what was read from
+ * it, and publish it.
+ */
 export default function BulletinsPage() {
+  const { account } = useAccount();
+  if (!account) return null;
+  if (account.role === 'farmer') return <FarmerBulletins />;
   return <StaffOnly><Suspense><Bulletins /></Suspense></StaffOnly>;
 }
 

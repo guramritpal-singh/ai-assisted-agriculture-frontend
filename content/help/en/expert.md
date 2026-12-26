@@ -401,7 +401,7 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 
 ### Upload PAU's weekly bulletin {#expert-bulletin}
 
-Open **PAU bulletin** in the menu, choose PAU's weekly weather bulletin (a PDF of up to 5 MB and 20 pages) and press **Upload**. The AI then reads it into a list of advice points, which can take a minute or two: the page updates by itself, and you may leave it and come back. Nothing reaches farmers until you publish.
+Open **PAU bulletin** in the menu, choose PAU's weekly weather bulletin (a PDF of up to 5 MB and 20 pages) and press **Upload**. The AI then reads it into a list of advice points, which can take a minute or two: the page updates by itself, and you may leave it and come back. Nothing reaches farmers until you publish. Farmers then read the points under **Bulletins** in their menu, and see the task notices on their tasks.
 
 - The same file cannot be uploaded twice, and a scanned PDF with no readable text is refused.
 - Press a bulletin in the list to open it.

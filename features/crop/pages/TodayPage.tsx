@@ -7,7 +7,6 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { textIn } from '@/common/lib/translation';
-import { PauThisWeek } from '@/features/bulletin/components/PauThisWeek';
 import { plotsPath } from '@/features/field/api/fieldApi';
 import type { Plot } from '@/features/field/model/types';
 import { waterKey } from '@/features/irrigation-rule/components/changedKey';
@@ -62,7 +61,6 @@ export default function TodayPage() {
           </aside>
         );
       })}
-      <PauThisWeek crops={crops.data} />
       {cycles.data.length === 0 && (
         <div className="card empty">
           <p>{t('noCrops')}</p>

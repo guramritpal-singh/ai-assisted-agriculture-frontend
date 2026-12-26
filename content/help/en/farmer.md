@@ -112,7 +112,7 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
-**This week from PAU** lists advice from Punjab Agricultural University's weekly bulletin for your crops. A weather notice on a task that says **PAU weekly bulletin**, with its date, comes from the same bulletin.
+A weather notice on a task that says **PAU weekly bulletin**, with its date, comes from Punjab Agricultural University's weekly bulletin. Read all of this week's points under **Bulletins** in the menu.
 
 ### Notifications (the bell) {#notifications-bell}
 
@@ -145,6 +145,14 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 - No weather shown? Add a field and choose its district.
 
 > These are weather facts only, not advice on what to do in the field.
+
+### Read PAU's weekly bulletin {#pau-bulletin}
+
+Press **Bulletins** in the menu. It lists the advice for your crops from Punjab Agricultural University's weekly weather bulletin.
+
+- Each point names the crop and how long it is valid. **Do this now** or **Wait** marks a point that is about timing.
+- Under each group is the date of the bulletin it comes from.
+- Nothing listed? Then there are no bulletin points for your crops this week.
 
 ### Mark a task done or skipped {#mark-task}
 

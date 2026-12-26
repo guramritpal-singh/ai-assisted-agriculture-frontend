@@ -48,14 +48,14 @@ New → Web Service → this repository, in the same region as the backend:
 |---|---|---|
 | `/` Crop guide (home) | Farmer | One tile per stage; opens on the stage the farmer's crop is at, where they can report the next stage. Share a tip for experts to check. `/guide` redirects here |
 | `/profile` | Farmer | Name, village, district, language; the crops they grow and the stage each is at. Their name shows at the top right |
-| `/today` | Farmer | Alerts for their districts and crops; this week's advice from PAU's weekly bulletin; what is overdue, due now and coming up on every growing crop |
+| `/today` | Farmer | Alerts for their districts and crops; what is overdue, due now and coming up on every growing crop |
 | `/weather` | Farmer | Weather now and for 7 days in each district the farmer has a field in, rain first. Facts only, no farming advice; data from Open-Meteo, through the backend |
 | `/crops/new` | Farmer | Start a crop on one of your fields, or on a new field named in the same form |
 | `/fields`, `/fields/[id]` | Farmer | Add fields; start a crop (variety, sowing date and method, seed rate, residue) |
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
 | Ask (every farmer page) | Farmer | The round Ask button opens the chat: questions answered from the PAU booklets as they are written, with the booklet pages they come from; earlier chats kept. Full screen on a phone |
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
-| `/bulletins` | Expert, admin | Upload PAU's weekly weather bulletin (PDF), check the advice the AI read from it and its Punjabi, then publish or withdraw it. The server reads the PDF after the upload, and the page checks every 3 s until it is done |
+| `/bulletins` | Farmer, expert, admin | A farmer reads this week's points for their crops from PAU's weekly bulletin. Experts and admins upload PAU's weekly weather bulletin (PDF), check the advice the AI read from it and its Punjabi, then publish or withdraw it. The server reads the PDF after the upload, and the page checks every 3 s until it is done |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
 `common/i18n/i18n.tsx` is a first draft for a native speaker to check.
@@ -75,7 +75,7 @@ features/
   expert-desk/        the Expert desk: tips review, alerts, varieties and products as an expert changes them
   weather-forecast/   the district weather forecast
   ask-ai-chat/        the farmer's chat (answers stream in over server-sent events, read with fetch)
-  bulletin/           PAU's weekly bulletin: the expert's upload and review, and Today's "This week from PAU"
+  bulletin/           PAU's weekly bulletin: the expert's upload and review, and the farmer's Bulletins page
   problem-report/     a farmer's report that something is wrong with a task, and the reports the expert desk reads
 ```
 

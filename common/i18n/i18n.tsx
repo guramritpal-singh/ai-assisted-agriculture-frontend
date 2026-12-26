@@ -491,9 +491,10 @@ const en = {
   blPublishConfirm: 'Publish this bulletin? Farmers will see its advice.',
   blWithdraw: 'Withdraw', blWithdrawConfirm: 'Withdraw this bulletin? Farmers will no longer see its advice. This is final: it cannot be published again, and the same file cannot be uploaded again.',
   blDelete: 'Delete', blDeleteConfirm: 'Delete this bulletin? This cannot be undone.',
-  blNoticeFrom: 'PAU weekly bulletin', blThisWeek: 'This week from PAU', blValidUntil: 'Valid until {date}',
+  blNoticeFrom: 'PAU weekly bulletin', blValidUntil: 'Valid until {date}',
   blSourceLine: 'Source: Punjab Agricultural University weekly bulletin, {date}',
-  blShowAll: 'Show all ({n})', blShowFewer: 'Show fewer',
+  navBulletins: 'Bulletins', blFarmerIntro: "Advice for your crops from Punjab Agricultural University's weekly bulletin.",
+  blNoneForYou: 'No bulletin points for your crops this week.',
 };
 
 export type Key = keyof typeof en;
@@ -985,9 +986,10 @@ const pa: Record<Key, string> = {
   blPublishConfirm: 'ਕੀ ਇਹ ਬੁਲੇਟਿਨ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰਨਾ ਹੈ? ਕਿਸਾਨਾਂ ਨੂੰ ਇਸ ਦੀ ਸਲਾਹ ਦਿਸੇਗੀ।',
   blWithdraw: 'ਵਾਪਸ ਲਓ', blWithdrawConfirm: 'ਕੀ ਇਹ ਬੁਲੇਟਿਨ ਵਾਪਸ ਲੈਣਾ ਹੈ? ਕਿਸਾਨਾਂ ਨੂੰ ਇਸ ਦੀ ਸਲਾਹ ਨਹੀਂ ਦਿਸੇਗੀ। ਇਹ ਪੱਕਾ ਹੈ: ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਪ੍ਰਕਾਸ਼ਿਤ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ, ਅਤੇ ਇਹੀ ਫ਼ਾਈਲ ਦੁਬਾਰਾ ਅੱਪਲੋਡ ਨਹੀਂ ਹੋ ਸਕਦੀ।',
   blDelete: 'ਮਿਟਾਓ', blDeleteConfirm: 'ਕੀ ਇਹ ਬੁਲੇਟਿਨ ਮਿਟਾਉਣਾ ਹੈ? ਇਹ ਵਾਪਸ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
-  blNoticeFrom: 'PAU ਹਫ਼ਤਾਵਾਰੀ ਬੁਲੇਟਿਨ', blThisWeek: 'ਇਸ ਹਫ਼ਤੇ PAU ਵੱਲੋਂ', blValidUntil: '{date} ਤੱਕ ਲਾਗੂ',
+  blNoticeFrom: 'PAU ਹਫ਼ਤਾਵਾਰੀ ਬੁਲੇਟਿਨ', blValidUntil: '{date} ਤੱਕ ਲਾਗੂ',
   blSourceLine: 'ਸਰੋਤ: ਪੰਜਾਬ ਖੇਤੀਬਾੜੀ ਯੂਨੀਵਰਸਿਟੀ ਦਾ ਹਫ਼ਤਾਵਾਰੀ ਬੁਲੇਟਿਨ, {date}',
-  blShowAll: 'ਸਾਰੇ ਵੇਖੋ ({n})', blShowFewer: 'ਘੱਟ ਵੇਖੋ',
+  navBulletins: 'ਬੁਲੇਟਿਨ', blFarmerIntro: 'ਪੰਜਾਬ ਖੇਤੀਬਾੜੀ ਯੂਨੀਵਰਸਿਟੀ ਦੇ ਹਫ਼ਤਾਵਾਰੀ ਬੁਲੇਟਿਨ ਵਿੱਚੋਂ ਤੁਹਾਡੀਆਂ ਫ਼ਸਲਾਂ ਲਈ ਸਲਾਹ।',
+  blNoneForYou: 'ਇਸ ਹਫ਼ਤੇ ਤੁਹਾਡੀਆਂ ਫ਼ਸਲਾਂ ਲਈ ਬੁਲੇਟਿਨ ਦਾ ਕੋਈ ਨੁਕਤਾ ਨਹੀਂ।',
 };
 
 export type Lang = 'en' | 'pa';
