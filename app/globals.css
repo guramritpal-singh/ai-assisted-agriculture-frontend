@@ -550,6 +550,8 @@ form.stack > .btn { align-self: flex-start; min-width: 9rem; }
   border-left: 4px solid var(--green); border-radius: 6px; font-size: .95rem; overflow-wrap: anywhere; }
 .bulletin-tile > .row { align-self: stretch; }
 .bulletin-fold[open] { align-items: flex-start; }
+.bulletin-fold > summary { list-style: none; }
+.bulletin-fold > summary::-webkit-details-marker { display: none; }
 .bulletin-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.1rem; }
 .bulletin-fold .bulletin-foot { margin-top: .4rem; }
 @media (max-width: 640px) { .bulletin-crop { grid-template-columns: minmax(0, 1fr); } }
