@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ErrorBox, useSubmit } from '@/common/components/ui';
 import { useI18n, type Key } from '@/common/i18n/i18n';
+import { CropOptions } from '@/features/crop/components/CropOptions';
 import type { Crop } from '@/features/crop/model/types';
 import { changeItem } from '../api/bulletinApi';
 import {
@@ -111,7 +112,7 @@ export function BulletinItemRow({ bulletinId, item, crops, editable, validUntil,
             <span className="field-label">{t('crop')}</span>
             <select value={cropCode} disabled={fixed} onChange={(e) => set('cropCode', e.target.value)}>
               <option value="all">{t('allCrops')}</option>
-              {crops.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
+              <CropOptions crops={crops} />
               {!known && <option value={cropCode}>{cropCode}</option>}
               <option value="other">{t('blCropOther')}</option>
             </select>

@@ -44,7 +44,7 @@ export default function FarmerPage({ params }: { params: Promise<{ id: string }>
       </div>
       <h2>{t('activeCrops')}</h2>
       {f.crops.length === 0 ? <p className="muted">{t('farmerNoCrop')}</p> : f.crops.map((c) => (
-        <CropStages key={c.cycleId} crop={c} name={cropName(c.cropCode)} />
+        <CropStages key={c.cycleId} crop={c} name={cropName(c.cropCode, c)} />
       ))}
     </div>
   );
@@ -54,9 +54,9 @@ export default function FarmerPage({ params }: { params: Promise<{ id: string }>
 function CropStages({ crop, name }: { crop: FarmerCrop; name: string }) {
   const { t, date } = useI18n();
   const calendar = useLoad<Calendar>(cyclePath(crop.cycleId));
-  const terms = termsFor(crop.cropCode);
   const c = calendar.data;
-  const guide = useLoad<GuideStage[]>(c ? guidePath(c.cropCode) : null);
+  const terms = termsFor(crop.dayZero ?? c?.dayZero);
+  const guide = useLoad<GuideStage[]>(c ? guidePath(c.cropCode, c.growingSeason) : null);
   return (
     <section className="card stack-lg">
       <div className="stack-sm">

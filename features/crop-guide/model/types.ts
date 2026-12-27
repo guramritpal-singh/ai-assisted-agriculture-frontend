@@ -1,4 +1,5 @@
 import type { AdviceState } from '@/features/advice-check/model/types';
+import type { DayZero } from '@/features/crop/model/growingSeason';
 import type { Stage } from '@/features/crop/model/types';
 
 export type Variety = {
@@ -49,6 +50,7 @@ export type Edition = {
   status: 'draft' | 'live' | 'retired'; notes: string | null; liveSince: string | null;
   /** The crop's usual sowing window as "MM-DD"; absent from an older server. */
   sowingFrom?: string | null; sowingTo?: string | null;
+  growingSeason?: string; growingSeasonNameEn?: string; growingSeasonNamePa?: string | null; dayZero?: DayZero;
 };
 
 export type Rule = {

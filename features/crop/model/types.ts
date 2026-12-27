@@ -1,4 +1,5 @@
 import type { AdviceState } from '@/features/advice-check/model/types';
+import type { CropCategory, DayZero, GrowingSeason } from './growingSeason';
 
 export type Stage = {
   code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number;
@@ -77,11 +78,20 @@ export type Calendar = {
   /** Days the reported stage is behind (+) or ahead (-) of the dates, and whether the tasks can be moved by that. */
   stageGap?: number | null; canShift?: boolean;
   heavyRain?: HeavyRain | null;
-} & Partial<CropDetails>;
+} & StartedSeason & Partial<CropDetails>;
 
 export type CropCycle = {
   id: string; plotId: string; cropId: number; varietyId: number | null; sowingDate: string; status: string;
   expectedHarvest: string | null; sowingMethod: string | null;
+} & StartedSeason;
+
+/** The growing season a crop was started in, and what its day 0 is; absent from an older server. */
+export type StartedSeason = {
+  growingSeason?: string; growingSeasonNameEn?: string; growingSeasonNamePa?: string | null; dayZero?: DayZero;
 };
 
-export type Crop = { id: number; code: string; nameEn: string; namePa: string | null };
+export type Crop = {
+  id: number; code: string; nameEn: string; namePa: string | null;
+  /** Both absent from an older server. growingSeasons are those with a live timeline, in order. */
+  category?: CropCategory; growingSeasons?: GrowingSeason[];
+};

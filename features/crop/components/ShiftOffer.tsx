@@ -52,7 +52,7 @@ export function ShiftOffer({ calendar, onChange }: { calendar: Calendar; onChang
         </div>
       )}
       {farOff && (
-        <p className="notice" role="status">{t(termsFor(calendar.cropCode).checkDate, { n: Math.abs(gap) })}</p>
+        <p className="notice" role="status">{t(termsFor(calendar.dayZero).checkDate, { n: Math.abs(gap) })}</p>
       )}
       {!offer && !!shifted && (
         <p className="muted">

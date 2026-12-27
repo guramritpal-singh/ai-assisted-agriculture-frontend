@@ -12,6 +12,7 @@ import { HelpTip } from '@/features/help/components/HelpTip';
 import { cropsPath, cyclesOnPlotPath, removeCycle } from '../api/cropApi';
 import { EditCropDialog } from '../components/EditCropDialog';
 import { termsFor } from '../model/cropTerms';
+import { dayZeroOf, withSeason } from '../model/growingSeason';
 import type { Crop, CropCycle } from '../model/types';
 
 /** Every crop on every one of the farmer's fields, growing ones first. */
@@ -59,8 +60,8 @@ export default function CropsPage() {
           <ul className="list">
             {shown.map((c) => {
               const crop = crops.data?.find((x) => x.id === c.cropId);
-              const name = crop ? pick(crop.nameEn, crop.namePa) : '—';
-              const started = t(termsFor(crop?.code).startedOn, { date: date(c.sowingDate) });
+              const name = crop ? withSeason(pick(crop.nameEn, crop.namePa), crop, c, pick) : '—';
+              const started = t(termsFor(dayZeroOf(crop, c)).startedOn, { date: date(c.sowingDate) });
               return (
                 <li key={c.id} className="list-item crops-card">
                   <div className="crops-card-head">

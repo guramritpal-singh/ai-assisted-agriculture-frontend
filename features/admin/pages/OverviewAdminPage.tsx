@@ -6,6 +6,7 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { activity } from '../model/sessions';
+import { seasonSuffix } from '../model/editionNames';
 import type { EditionSummary, IngestJob, SessionUser } from '../model/types';
 import { listEditions, listJobs, sessionUsersPath } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
@@ -40,9 +41,9 @@ function Overview() {
 
   const attention = [
     ...failedJobs.map((j) => ({ key: 'j' + j.id, href: '/admin/uploads', text: `Reading "${j.title}" stopped. Resume it.` })),
-    ...toReview.map((e) => ({ key: 'r' + e.id, href: `/admin/editions?id=${e.id}`, text: `${cap(e.cropCode)} ${e.season} is drafted and waiting for your review.` })),
-    ...failedDrafts.map((e) => ({ key: 'f' + e.id, href: `/admin/editions?id=${e.id}`, text: `Drafting ${cap(e.cropCode)} ${e.season} failed.` })),
-    ...unchecked.map((e) => ({ key: 'u' + e.id, href: '/admin/editions', text: `${cap(e.cropCode)}'s live edition, ${e.season}, was not drafted from a PAU booklet. Draft one from a booklet.` })),
+    ...toReview.map((e) => ({ key: 'r' + e.id, href: `/admin/editions?id=${e.id}`, text: `${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])} ${e.season} is drafted and waiting for your review.` })),
+    ...failedDrafts.map((e) => ({ key: 'f' + e.id, href: `/admin/editions?id=${e.id}`, text: `Drafting ${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])} ${e.season} failed.` })),
+    ...unchecked.map((e) => ({ key: 'u' + e.id, href: '/admin/editions', text: `${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])}'s live edition, ${e.season}, was not drafted from a PAU booklet. Draft one from a booklet.` })),
   ];
 
   return (

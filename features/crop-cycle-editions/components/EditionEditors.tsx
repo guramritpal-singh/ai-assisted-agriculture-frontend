@@ -7,6 +7,8 @@ import {
   addStage, addTask, addVariety, changeStage, changeTask, changeVariety, deleteStage, deleteTask, deleteVariety,
   deleteTaskWeather, saveTaskWeather, setSowingWindow,
 } from '@/features/admin/api/adminApi';
+import { DAY_ZERO_WORDS } from '@/features/admin/model/editionNames';
+import type { DayZero } from '@/features/crop/model/growingSeason';
 
 /** The forms that edit a hand-made draft. Each save returns the whole edition, which `onSaved` shows; a failure is shown beside the form. */
 const message = (e: unknown) => (e instanceof ApiError ? e.message : String(e));
@@ -124,7 +126,7 @@ const text = (n: number | null | undefined) => (n == null ? '' : String(n));
 const orNull = (s: string) => (s.trim() === '' ? null : Number(s));
 
 /** A task's weather rule, saved by its own request and not with the task. */
-function WeatherRuleForm({ id, task: t, onSaved }: { id: number; task: EditionTask; onSaved: Saved }) {
+function WeatherRuleForm({ id, dayZero, task: t, onSaved }: { id: number; dayZero: DayZero; task: EditionTask; onSaved: Saved }) {
   const r = t.weatherRule;
   const [effect, setEffect] = useState<EditionWeatherRule['effect']>(r?.effect ?? 'do_now');
   const [daysInRow, setDaysInRow] = useState(String(r?.daysInRow ?? 1));
@@ -173,7 +175,7 @@ function WeatherRuleForm({ id, task: t, onSaved }: { id: number; task: EditionTa
         <Field label="Watch from day"><input type="number" value={fromDay} onChange={(e) => setFromDay(e.target.value)} /></Field>
         <Field label="Watch to day"><input type="number" value={toDay} onChange={(e) => setToDay(e.target.value)} /></Field>
       </div>
-      <small className="muted">Days after sowing. Leave empty to watch from just before the task&apos;s window until it ends.</small>
+      <small className="muted">Days after {DAY_ZERO_WORDS[dayZero].noun}. Leave empty to watch from just before the task&apos;s window until it ends.</small>
       <div className="edition-form">
         <Field label="Message to the farmer (English)"><textarea rows={3} value={messageEn} onChange={(e) => setMessageEn(e.target.value)} maxLength={1000} required /></Field>
         <Field label="Message to the farmer (Punjabi)"><textarea rows={3} value={messagePa} onChange={(e) => setMessagePa(e.target.value)} maxLength={1000} /></Field>
@@ -187,8 +189,8 @@ function WeatherRuleForm({ id, task: t, onSaved }: { id: number; task: EditionTa
   );
 }
 
-export function TaskEditForm({ id, task: t, stages, onSaved, onWeatherSaved }: {
-  id: number; task: EditionTask; stages: EditionStage[]; onSaved: Saved; onWeatherSaved: Saved;
+export function TaskEditForm({ id, dayZero = 'sowing', task: t, stages, onSaved, onWeatherSaved }: {
+  id: number; dayZero?: DayZero; task: EditionTask; stages: EditionStage[]; onSaved: Saved; onWeatherSaved: Saved;
 }) {
   const [kind, setKind] = useState(t.kind);
   const [stageCode, setStageCode] = useState(t.stageCode);
@@ -236,12 +238,12 @@ export function TaskEditForm({ id, task: t, stages, onSaved, onWeatherSaved }: {
         <button type="button" className="btn ghost btn-small" disabled={busy} onClick={remove}>Delete task</button>
       </div>
       {/* Keyed on the rule, so that the boxes show what the server kept. */}
-      <WeatherRuleForm key={JSON.stringify(t.weatherRule ?? null)} id={id} task={t} onSaved={onWeatherSaved} />
+      <WeatherRuleForm key={JSON.stringify(t.weatherRule ?? null)} id={id} dayZero={dayZero} task={t} onSaved={onWeatherSaved} />
     </div>
   );
 }
 
-export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: EditionStage[]; onSaved: Saved }) {
+export function AddTaskForm({ id, dayZero = 'sowing', stages, onSaved }: { id: number; dayZero?: DayZero; stages: EditionStage[]; onSaved: Saved }) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
   const [kind, setKind] = useState('other');
@@ -279,7 +281,7 @@ export function AddTaskForm({ id, stages, onSaved }: { id: number; stages: Editi
         <Field label="Stage"><select value={stageCode} onChange={(e) => setStageCode(e.target.value)}>{stages.map((s) => <option key={s.code} value={s.code}>{s.nameEn}</option>)}</select></Field>
         <Field label="Title (English)"><input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} maxLength={200} required /></Field>
         <Field label="Title (Punjabi)"><input value={titlePa} onChange={(e) => setTitlePa(e.target.value)} maxLength={200} /></Field>
-        <Field label="Due day after sowing"><input type="number" value={day} onChange={(e) => setDay(e.target.value)} required /></Field>
+        <Field label={`Due day after ${DAY_ZERO_WORDS[dayZero].noun}`}><input type="number" value={day} onChange={(e) => setDay(e.target.value)} required /></Field>
         <Field label="Days before and after it"><input type="number" min={0} value={win} onChange={(e) => setWin(e.target.value)} required /></Field>
       </div>
       <div className="edition-form">

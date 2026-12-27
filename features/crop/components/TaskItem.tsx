@@ -15,6 +15,7 @@ import { ReportProblemDialog } from '@/features/problem-report/components/Report
 import { refreshProblems, useCycleProblems } from '@/features/problem-report/components/useCycleProblems';
 import { holdTask, markBulletinTask, updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import type { DayZero } from '../model/growingSeason';
 import { heavyRainFor, holdableUntil, isHeld } from '../model/due';
 import { isBulletinTask, isFollowUp } from '../model/followUp';
 import { cropRefusal } from '../model/refusal';
@@ -30,8 +31,8 @@ const SOWN_AT_START = 'Recorded when this crop record was created.';
 const PAST_AT_START = 'Window had already passed when this crop record was created.';
 
 /** One task with its window, what to do, and buttons to mark it. Every change answers with the whole updated calendar. */
-export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName, onNotIrrigated, heavyRain }: {
-  task: Task; cycleId: string; cropCode?: string; sowingDate?: string; onChange: (calendar: Calendar) => void;
+export function TaskItem({ task, cycleId, dayZero, sowingDate, onChange, tasks = [task], onRecorded, readOnly = false, closed = false, recordButton = false, stageName, onNotIrrigated, heavyRain }: {
+  task: Task; cycleId: string; dayZero?: DayZero; sowingDate?: string; onChange: (calendar: Calendar) => void;
   /** The crop's tasks, to choose from in the Ask Expert form, and what to do with the record it sends. */
   tasks?: Task[]; onRecorded?: (o: Observation) => void;
   /** An expert looking at a farmer's crop: no Done / Skip / Ask Expert. */
@@ -182,7 +183,7 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
             {held && hasText && <> <span className="chip chip-warning">{t('farmersNotSee')}</span></>}
           </summary>
           {withheld && <AdviceHeld state={task.adviceState!} onAsk={readOnly ? undefined : () => setAskOpen(true)} />}
-          {task.lateAdvice && task.instructionsMd && <p><span className="chip chip-pending">{t(termsFor(cropCode).lateAdviceLabel)}</span></p>}
+          {task.lateAdvice && task.instructionsMd && <p><span className="chip chip-pending">{t(termsFor(dayZero).lateAdviceLabel)}</span></p>}
           {task.instructionsMd && <p>{pick(task.instructionsMd, task.instructionsPa)}</p>}
           {guideInAdvice && <p><strong>{t('photoGuide')}:</strong> {pick(task.photoGuide!, task.photoGuidePa)}</p>}
           {task.notes && <p className="muted">{noteText(task.notes)}</p>}

@@ -10,6 +10,7 @@ import { useAccount } from '@/features/account/components/AccountProvider';
 import { MyAccount } from '@/features/account/components/MyAccount';
 import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
+import { withSeason } from '@/features/crop/model/growingSeason';
 import type { Calendar, Crop } from '@/features/crop/model/types';
 import { mePath, updateMe, languageSync } from '../api/farmerApi';
 import { initials } from '../model/initials';
@@ -104,7 +105,7 @@ function CropLine({ crop, crops }: { crop: FarmerCrop; crops?: Crop[] }) {
   return (
     <li>
       <Link className="list-item" href={`/crops/${crop.cycleId}`}>
-        <strong>{c ? pick(c.nameEn, c.namePa) : crop.cropCode} · {crop.plotName}</strong>
+        <strong>{c ? withSeason(pick(c.nameEn, c.namePa), c, crop.growingSeason ? crop : calendar.data, pick) : crop.cropCode} · {crop.plotName}</strong>
         <span className="muted">
           {!calendar.data ? (calendar.error ? t('stageNotReported') : t('loading'))
             : reported && since ? t('stageSince', { stage: pick(reported.nameEn, reported.namePa), date: date(since) })

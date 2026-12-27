@@ -1,4 +1,5 @@
-import { api } from '@/common/api/client';
+import { api, ApiError } from '@/common/api/client';
+import type { Crop } from '@/features/crop/model/types';
 import type { AdminStatus, AdminUser, NewUser, UserChange, EditionDetail, EditionSummary, EditionWeatherRule, IngestJob, ActiveSession } from '../model/types';
 
 // The backend checks the signed-in person's role on every /api/admin call (experts and admins; /admin/users is admins only).
@@ -24,11 +25,19 @@ export { knowledgeOutline, sectionText, searchKnowledge } from '@/features/bookl
 const json = (method: string, body?: unknown): RequestInit => ({
   method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body),
 });
+/**
+ * Every crop, offered or not, with all its growing seasons. That list is the admin's only; anyone else, and an older
+ * server, has the farmers' list.
+ */
+export const listAdminCrops = () => admin<Crop[]>('/crops').catch((e) => {
+  if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return api<Crop[]>('/crops');
+  throw e;
+});
 export const listEditions = () => admin<EditionSummary[]>('/editions');
 export const editionDetail = (id: number) => admin<EditionDetail>(`/editions/${id}`);
-export const draftEdition = (body: { cropCode: string; documentId: string; season: string; title: string }) =>
+export const draftEdition = (body: { cropCode: string; growingSeason?: string; documentId: string; season: string; title: string }) =>
   admin<EditionDetail>('/editions/draft', json('POST', body));
-export const copyEdition = (body: { cropCode: string; season: string; title: string }) =>
+export const copyEdition = (body: { cropCode: string; growingSeason?: string; season: string; title: string }) =>
   admin<EditionDetail>('/editions/copy', json('POST', body));
 export type StageChange = { startDay: number; endDay: number; nameEn?: string; namePa?: string };
 export type NewStage = { code: string; nameEn: string; namePa: string | null; startDay: number; endDay: number };

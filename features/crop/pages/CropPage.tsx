@@ -23,6 +23,7 @@ import { PageDialog } from '../components/PageDialog';
 import { ShiftOffer } from '../components/ShiftOffer';
 import { StagePipeline } from '../components/StagePipeline';
 import { termsFor } from '../model/cropTerms';
+import { dayZeroOf, withSeason } from '../model/growingSeason';
 import { cropRefusal } from '../model/refusal';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
@@ -38,7 +39,8 @@ export default function CropPage({ params, searchParams }: {
   const crops = useLoad<Crop[]>(cropsPath);
   const harvested = calendar.data?.status === 'harvested';
   const harvest = useLoad<Harvest>(harvested ? outcomePath(id) : null);
-  const guide = useLoad<GuideStage[]>(calendar.data ? guidePath(calendar.data.cropCode) : null);
+  const guide = useLoad<GuideStage[]>(
+    calendar.data ? guidePath(calendar.data.cropCode, calendar.data.growingSeason) : null);
   const records = useLoad<Observation[]>(observationsPath(id));
 
   // A link with #answers goes to the list once it, and the stages above it, are on the page: they arrive after the
@@ -97,7 +99,7 @@ export default function CropPage({ params, searchParams }: {
   const c = calendar.data;
   const plot = plots.data?.find((p) => p.id === c.plotId);
   const crop = crops.data?.find((x) => x.code === c.cropCode);
-  const terms = termsFor(c.cropCode);
+  const terms = termsFor(dayZeroOf(crop, c));
 
 
   return (
@@ -117,7 +119,7 @@ export default function CropPage({ params, searchParams }: {
           </div>
         </div>
         <div className="row between">
-          <h1>{crop ? pick(crop.nameEn, crop.namePa) : c.cropCode}</h1>
+          <h1>{crop ? withSeason(pick(crop.nameEn, crop.namePa), crop, c, pick) : c.cropCode}</h1>
           <StatusChip status={c.status} />
         </div>
         <p className="muted">

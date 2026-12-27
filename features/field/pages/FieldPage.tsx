@@ -9,6 +9,7 @@ import { useI18n } from '@/common/i18n/i18n';
 import { cropsPath, cyclesOnPlotPath, removeCycle } from '@/features/crop/api/cropApi';
 import { StartCropForm } from '@/features/crop/components/StartCropForm';
 import { termsFor } from '@/features/crop/model/cropTerms';
+import { dayZeroOf, withSeason } from '@/features/crop/model/growingSeason';
 import type { Crop, CropCycle } from '@/features/crop/model/types';
 import { plotsPath } from '../api/fieldApi';
 import type { Plot } from '../model/types';
@@ -66,8 +67,8 @@ export default function FieldPage({ params }: { params: Promise<{ id: string }> 
         <ul className="list">
           {shown?.map((c) => {
             const crop = cropOf(c.cropId);
-            const name = crop ? pick(crop.nameEn, crop.namePa) : '—';
-            const started = t(termsFor(crop?.code).startedOn, { date: date(c.sowingDate) });
+            const name = crop ? withSeason(pick(crop.nameEn, crop.namePa), crop, c, pick) : '—';
+            const started = t(termsFor(dayZeroOf(crop, c)).startedOn, { date: date(c.sowingDate) });
             return (
               <li key={c.id} className="list-item crop-row">
                 <Link href={`/crops/${c.id}`}>
