@@ -23,6 +23,7 @@ import { isDueNow, isHeld } from '../model/due';
 import { withSeason } from '../model/growingSeason';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
+import { TodayWeatherLine } from '@/features/weather-forecast/components/TodayWeatherLine';
 
 export default function TodayPage() {
   const { t, pick, lang } = useI18n();
@@ -56,7 +57,10 @@ export default function TodayPage() {
 
   return (
     <div className="stack-lg">
-      <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
+      <div className="row between">
+        <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
+        <TodayWeatherLine />
+      </div>
       {relevant.map((a) => {
         const { title, body } = textIn(a, lang);
         return (
