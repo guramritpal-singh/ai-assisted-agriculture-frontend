@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
@@ -29,28 +29,34 @@ export default function BulletinsPage() {
   return <StaffOnly><Suspense><Bulletins /></Suspense></StaffOnly>;
 }
 
-// Without ?id= the upload form and the list; with it, that one bulletin and the way back.
-function Bulletins() {
+/**
+ * Without ?id= the upload form and the list; with it, that one bulletin and the way back. It links within the page it is
+ * on, so it also serves inside the admin frame, which has the title already (framed).
+ */
+export function Bulletins({ framed }: { framed?: boolean }) {
   const { t } = useI18n();
   const router = useRouter();
+  const base = usePathname();
   const id = useSearchParams().get('id');
-  const open = (next: BulletinSummary['id']) => router.push(`/bulletins?id=${encodeURIComponent(next)}`);
+  const open = (next: BulletinSummary['id']) => router.push(`${base}?id=${encodeURIComponent(next)}`);
   return (
     <div className="stack-lg">
       {id ? (
         <>
           <div className="row between">
-            <Link href="/bulletins" className="link">← {t('blAll')}</Link>
+            <Link href={base} className="link">← {t('blAll')}</Link>
             <HelpTip id="expert-bulletin-review" />
           </div>
-          <BulletinReview key={id} id={id} onDeleted={() => router.replace('/bulletins')} />
+          <BulletinReview key={id} id={id} onDeleted={() => router.replace(base)} />
         </>
       ) : (
         <>
-          <div className="stack">
-            <h1>{t('blTitle')} <HelpTip id="expert-bulletin" /></h1>
-            <p className="muted">{t('blIntro')}</p>
-          </div>
+          {!framed && (
+            <div className="stack">
+              <h1>{t('blTitle')} <HelpTip id="expert-bulletin" /></h1>
+              <p className="muted">{t('blIntro')}</p>
+            </div>
+          )}
           <BulletinUploadForm onUploaded={(b) => open(b.id)} />
           <BulletinList />
         </>
@@ -62,6 +68,7 @@ function Bulletins() {
 // Current: still being worked on, or the one farmers see. Archive: the rest, newest first.
 function BulletinList() {
   const { t, dateWithYear } = useI18n();
+  const base = usePathname();
   const [tab, setTab] = useState<'current' | 'archive'>('current');
   const list = useLoad<BulletinSummary[]>(bulletinsPath, { keepDataOnError: true });
   useExtractionPoll(!!list.data?.some((b) => b.status === 'extracting'), list.reload);
@@ -90,7 +97,7 @@ function BulletinList() {
     <ul className="edition-list">
       {shown.map((b) => (
         <li key={b.id} className="stack-sm">
-          <Link href={`/bulletins?id=${encodeURIComponent(b.id)}`} className="card edition-item">
+          <Link href={`${base}?id=${encodeURIComponent(b.id)}`} className="card edition-item">
             <span className="row between">
               <strong>{b.issueDate ? t('blBulletinOf', { date: dateWithYear(b.issueDate) }) : b.fileName}</strong>
               <BulletinStatusChip status={b.status} />
