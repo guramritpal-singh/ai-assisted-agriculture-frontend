@@ -35,7 +35,6 @@ function Overview() {
   const failedJobs = jobs?.filter((j) => j.status === 'failed') ?? [];
   const live = editions?.filter((e) => e.status === 'live') ?? [];
   const toReview = editions?.filter((e) => e.status === 'draft' && e.draftingState !== 'running' && e.draftingState !== 'failed') ?? [];
-  const drafting = editions?.filter((e) => e.draftingState === 'running') ?? [];
   const failedDrafts = editions?.filter((e) => e.status === 'draft' && e.draftingState === 'failed') ?? [];
   const unchecked = live.filter((e) => e.sourceDocId === null);
 
@@ -58,11 +57,6 @@ function Overview() {
           <span className="muted">Knowledge base</span>
           <strong>{jobs ? jobs.reduce((n, j) => n + j.sectionCount, 0) : '…'}</strong>
           <small>{jobs ? `sections · ${plural(jobs.filter((j) => j.searchable && j.status === 'done').length, 'booklet')} searched` : 'sections'}</small>
-        </Link>
-        <Link href="/admin/editions" className="card admin-card">
-          <span className="muted">PAU editions</span>
-          <strong>{editions === undefined ? '…' : editions === null ? 'Unavailable' : live.map((e) => e.season).join(', ') || 'None live'}</strong>
-          <small>{editions ? `${toReview.length} to review · ${drafting.length} drafting` : 'live edition per crop'}</small>
         </Link>
         <Link href="/admin/sessions" className="card admin-card">
           <span className="muted">{t('navSessions')}</span>
