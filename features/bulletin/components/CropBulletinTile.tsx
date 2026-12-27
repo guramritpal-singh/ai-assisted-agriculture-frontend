@@ -12,10 +12,11 @@ const FIRST = 3;
 /**
  * The points of PAU's bulletin in force for one crop, its own first and then those for all crops. Renders nothing
  * when there are none. The page loads the advice and passes it in, so moving between crops does not load it again.
- * With `collapsible` it starts as one closed line, for a page that is about something else.
+ * With `collapsible` it can be folded to one line, for a page that is about something else; it starts open.
+ * `askCycleId` is the farmer's crop record the points are shown with: the tile then links to its ask-an-expert form.
  */
-export function CropBulletinTile({ advice, cropCode, collapsible }: {
-  advice: BulletinAdvice[] | undefined; cropCode: string; collapsible?: boolean;
+export function CropBulletinTile({ advice, cropCode, collapsible, askCycleId }: {
+  advice: BulletinAdvice[] | undefined; cropCode: string; collapsible?: boolean; askCycleId?: string;
 }) {
   const { t, pick, date } = useI18n();
   const [all, setAll] = useState(false);
@@ -40,6 +41,7 @@ export function CropBulletinTile({ advice, cropCode, collapsible }: {
           </button>
         )}
         <Link className="link" href="/bulletins">{t('blAllPoints')} →</Link>
+        {askCycleId && <Link className="link" href={`/crops/${askCycleId}#record`}>{t('askAnExpert')} →</Link>}
         {collapsible && validUntil}
       </div>
     </>
@@ -47,7 +49,7 @@ export function CropBulletinTile({ advice, cropCode, collapsible }: {
 
   if (collapsible) {
     return (
-      <details className="task-more bulletin-fold">
+      <details className="task-more bulletin-fold" open>
         <summary>
           {title} · {points.length === 1 ? t('blPointCountOne') : t('blPointCount', { n: points.length })}
         </summary>

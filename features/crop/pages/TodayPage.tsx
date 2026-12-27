@@ -90,7 +90,7 @@ export default function TodayPage() {
             <SeasonRuler cropCode={c.cropCode} growingSeason={c.growingSeason} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
-            <CropBulletinTile advice={advice.data} cropCode={c.cropCode} collapsible />
+            <CropBulletinTile advice={advice.data} cropCode={c.cropCode} collapsible askCycleId={c.cycleId} />
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>
               (list as typeof open).length > 0 && (
                 <div key={label as string}>
