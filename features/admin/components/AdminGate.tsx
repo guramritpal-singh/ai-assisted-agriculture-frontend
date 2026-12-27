@@ -20,6 +20,7 @@ const groups: Group[] = [
     items: [
       { href: '/admin/uploads', label: 'Uploads', hint: 'Add PAU PDFs and follow their reading' },
       { href: '/admin/knowledge', label: 'Knowledge base', hint: 'Browse and search what the PDFs say' },
+      { href: '/bulletins', label: 'Weekly bulletin', hint: 'Upload PAU\'s weekly bulletin and publish its points' },
     ],
   },
   {
