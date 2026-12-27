@@ -7,6 +7,8 @@ import { ErrorBox, Field, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { MONTHS, useI18n } from '@/common/i18n/i18n';
 import { cropsPath } from '@/features/crop/api/cropApi';
+import { CropOptions } from '@/features/crop/components/CropOptions';
+import { seasonsOf } from '@/features/crop/model/growingSeason';
 import type { Crop } from '@/features/crop/model/types';
 import { productsPath, varietiesPath } from '@/features/crop-guide/api/cropGuideApi';
 import { addProduct, addVariety } from '../api/expertDeskApi';
@@ -19,9 +21,13 @@ export function Catalog() {
   const crops = useLoad<Crop[]>(cropsPath);
   const [cropCode, setCropCode] = useState<string>();
   const code = cropCode ?? crops.data?.[0]?.code;
-  const varieties = useLoad<Variety[]>(code ? varietiesPath(code) : null);
+  const [seasonPicked, setSeason] = useState<string>();
+  const seasons = seasonsOf(crops.data?.find((c) => c.code === code));
+  const growingSeason = seasons.length > 1
+    ? seasons.find((s) => s.code === seasonPicked)?.code ?? seasons[0].code : undefined;
+  const varieties = useLoad<Variety[]>(code ? varietiesPath(code, growingSeason) : null);
   const products = useLoad<Product[]>(productsPath);
-  const varietyForm = useSubmit((form) => addVariety(code!, withWindow(formBody(form))), (v, form) => {
+  const varietyForm = useSubmit((form) => addVariety(code!, withWindow(formBody(form)), growingSeason), (v, form) => {
     form.reset();
     varieties.setData([...(varieties.data ?? []), v].sort((a, b) => a.name.localeCompare(b.name)));
   });
@@ -36,8 +42,13 @@ export function Catalog() {
         <div className="row between">
           <h2>{t('varietiesTitle')}</h2>
           {crops.data && crops.data.length > 1 && (
-            <select value={code} onChange={(e) => setCropCode(e.target.value)} aria-label={t('crop')}>
-              {crops.data.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
+            <select value={code} onChange={(e) => { setCropCode(e.target.value); setSeason(undefined); }} aria-label={t('crop')}>
+              <CropOptions crops={crops.data} />
+            </select>
+          )}
+          {growingSeason && (
+            <select value={growingSeason} onChange={(e) => setSeason(e.target.value)} aria-label={t('growingSeason')}>
+              {seasons.map((s) => <option key={s.code} value={s.code}>{pick(s.nameEn, s.namePa)}</option>)}
             </select>
           )}
         </div>

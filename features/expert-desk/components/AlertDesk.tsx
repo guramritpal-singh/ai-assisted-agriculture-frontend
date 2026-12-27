@@ -7,6 +7,7 @@ import { ErrorBox, Field, StatusChip, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
+import { CropOptions } from '@/features/crop/components/CropOptions';
 import { cropsPath } from '@/features/crop/api/cropApi';
 import type { Crop } from '@/features/crop/model/types';
 import { alertsPath } from '@/features/crop-guide/api/cropGuideApi';
@@ -74,7 +75,7 @@ export function AlertDesk() {
           <Field label={t('crop')} help="expert-crop">
             <select name="cropCode" defaultValue="">
               <option value="">{t('allCrops')}</option>
-              {crops.data?.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
+              <CropOptions crops={crops.data} />
             </select>
           </Field>
           <Field label={t('severity')} help="expert-severity">

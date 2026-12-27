@@ -6,6 +6,7 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { todayInPunjab } from '@/common/lib/dates';
 import { activity } from '../model/sessions';
+import { seasonSuffix } from '../model/editionNames';
 import type { EditionSummary, IngestJob, SessionUser } from '../model/types';
 import { listEditions, listJobs, sessionUsersPath } from '../api/adminApi';
 import { AdminGate } from '../components/AdminGate';
@@ -34,15 +35,14 @@ function Overview() {
   const failedJobs = jobs?.filter((j) => j.status === 'failed') ?? [];
   const live = editions?.filter((e) => e.status === 'live') ?? [];
   const toReview = editions?.filter((e) => e.status === 'draft' && e.draftingState !== 'running' && e.draftingState !== 'failed') ?? [];
-  const drafting = editions?.filter((e) => e.draftingState === 'running') ?? [];
   const failedDrafts = editions?.filter((e) => e.status === 'draft' && e.draftingState === 'failed') ?? [];
   const unchecked = live.filter((e) => e.sourceDocId === null);
 
   const attention = [
     ...failedJobs.map((j) => ({ key: 'j' + j.id, href: '/admin/uploads', text: `Reading "${j.title}" stopped. Resume it.` })),
-    ...toReview.map((e) => ({ key: 'r' + e.id, href: `/admin/editions?id=${e.id}`, text: `${cap(e.cropCode)} ${e.season} is drafted and waiting for your review.` })),
-    ...failedDrafts.map((e) => ({ key: 'f' + e.id, href: `/admin/editions?id=${e.id}`, text: `Drafting ${cap(e.cropCode)} ${e.season} failed.` })),
-    ...unchecked.map((e) => ({ key: 'u' + e.id, href: '/admin/editions', text: `${cap(e.cropCode)}'s live edition, ${e.season}, was not drafted from a PAU booklet. Draft one from a booklet.` })),
+    ...toReview.map((e) => ({ key: 'r' + e.id, href: `/admin/editions?id=${e.id}`, text: `${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])} ${e.season} is drafted and waiting for your review.` })),
+    ...failedDrafts.map((e) => ({ key: 'f' + e.id, href: `/admin/editions?id=${e.id}`, text: `Drafting ${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])} ${e.season} failed.` })),
+    ...unchecked.map((e) => ({ key: 'u' + e.id, href: '/admin/editions', text: `${cap(e.cropCode)}${seasonSuffix(e, editions ?? [])}'s live edition, ${e.season}, was not drafted from a PAU booklet. Draft one from a booklet.` })),
   ];
 
   return (
@@ -57,11 +57,6 @@ function Overview() {
           <span className="muted">Knowledge base</span>
           <strong>{jobs ? jobs.reduce((n, j) => n + j.sectionCount, 0) : '…'}</strong>
           <small>{jobs ? `sections · ${plural(jobs.filter((j) => j.searchable && j.status === 'done').length, 'booklet')} searched` : 'sections'}</small>
-        </Link>
-        <Link href="/admin/editions" className="card admin-card">
-          <span className="muted">PAU editions</span>
-          <strong>{editions === undefined ? '…' : editions === null ? 'Unavailable' : live.map((e) => e.season).join(', ') || 'None live'}</strong>
-          <small>{editions ? `${toReview.length} to review · ${drafting.length} drafting` : 'live edition per crop'}</small>
         </Link>
         <Link href="/admin/sessions" className="card admin-card">
           <span className="muted">{t('navSessions')}</span>

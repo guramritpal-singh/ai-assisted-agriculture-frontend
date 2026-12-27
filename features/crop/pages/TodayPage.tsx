@@ -20,8 +20,10 @@ import { activeCyclesPath, cropsPath } from '../api/cropApi';
 import { SeasonRuler } from '../components/SeasonRuler';
 import { TaskItem } from '../components/TaskItem';
 import { isDueNow, isHeld } from '../model/due';
+import { withSeason } from '../model/growingSeason';
 import type { Calendar, Crop } from '../model/types';
 import { HelpTip } from '@/features/help/components/HelpTip';
+import { TodayWeatherLine } from '@/features/weather-forecast/components/TodayWeatherLine';
 
 export default function TodayPage() {
   const { t, pick, lang } = useI18n();
@@ -38,9 +40,9 @@ export default function TodayPage() {
 
   const today = todayInPunjab();
   const plotOf = (id: string) => plots.data!.find((p) => p.id === id);
-  const cropName = (code: string) => {
-    const c = crops.data?.find((x) => x.code === code);
-    return c ? pick(c.nameEn, c.namePa) : code;
+  const cropName = (cycle: Calendar) => {
+    const c = crops.data?.find((x) => x.code === cycle.cropCode);
+    return c ? withSeason(pick(c.nameEn, c.namePa), c, cycle, pick) : cycle.cropCode;
   };
   // An alert matters here if it is for one of the farmer's districts (or all) and one of the crops growing (or all).
   const districts = new Set(plots.data.map((p) => p.district?.trim().toLowerCase()).filter(Boolean));
@@ -55,7 +57,10 @@ export default function TodayPage() {
 
   return (
     <div className="stack-lg">
-      <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
+      <div className="row between">
+        <h1>{t('todayTitle')}<HelpTip id="today" /></h1>
+        <TodayWeatherLine />
+      </div>
       {relevant.map((a) => {
         const { title, body } = textIn(a, lang);
         return (
@@ -83,20 +88,20 @@ export default function TodayPage() {
         return (
           <section key={c.cycleId} className="card stack">
             <div className="row between">
-              <h2>{plot?.name ?? '—'} · {cropName(c.cropCode)}</h2>
+              <h2>{plot?.name ?? '—'} · {cropName(c)}</h2>
               <Link href={`/crops/${c.cycleId}`} className="link">{t('openCrop')} →</Link>
             </div>
-            <SeasonRuler cropCode={c.cropCode} das={c.daysAfterSowing} stages={c.stages} />
+            <SeasonRuler cropCode={c.cropCode} growingSeason={c.growingSeason} das={c.daysAfterSowing} stages={c.stages} />
             {c.cropCode === 'wheat' && <TodayRain cycleId={c.cycleId} changed={waterKey(c)} />}
             {overdue.length + now.length === 0 && <p className="muted">{t('nothingDue')}</p>}
-            <CropBulletinTile advice={advice.data} cropCode={c.cropCode} collapsible />
+            <CropBulletinTile advice={advice.data} cropCode={c.cropCode} collapsible ask={{ cycleId: c.cycleId, tasks: c.tasks }} />
             {[[t('overdue'), overdue], [t('dueNow'), now], [t('comingUp'), soon]].map(([label, list]) =>
               (list as typeof open).length > 0 && (
                 <div key={label as string}>
                   <h3 className="eyebrow">{label as string}</h3>
                   <ul className="tasks">
                     {(list as typeof open).map((task) => (
-                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} cropCode={c.cropCode} sowingDate={c.sowingDate} onChange={replace}
+                      <TaskItem key={task.id} task={task} cycleId={c.cycleId} dayZero={c.dayZero} sowingDate={c.sowingDate} onChange={replace}
                                 tasks={c.tasks} heavyRain={c.heavyRain} onNotIrrigated={(id) => setNotIrrigated((ids) => [...ids, id])} />
                     ))}
                   </ul>

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { ErrorBox, Loading } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
@@ -10,7 +10,7 @@ import { timeInPunjab, todayInPunjab } from '@/common/lib/dates';
 import { StaffOnly } from '@/features/expert-desk/components/StaffOnly';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { useAccount } from '@/features/account/components/AccountProvider';
-import { bulletinsPath } from '../api/bulletinApi';
+import { bulletinsPath, deleteBulletin } from '../api/bulletinApi';
 import { BulletinReview } from '../components/BulletinReview';
 import { BulletinStatusChip } from '../components/BulletinStatusChip';
 import { BulletinUploadForm } from '../components/BulletinUploadForm';
@@ -29,28 +29,34 @@ export default function BulletinsPage() {
   return <StaffOnly><Suspense><Bulletins /></Suspense></StaffOnly>;
 }
 
-// Without ?id= the upload form and the list; with it, that one bulletin and the way back.
-function Bulletins() {
+/**
+ * Without ?id= the upload form and the list; with it, that one bulletin and the way back. It links within the page it is
+ * on, so it also serves inside the admin frame, which has the title already (framed).
+ */
+export function Bulletins({ framed }: { framed?: boolean }) {
   const { t } = useI18n();
   const router = useRouter();
+  const base = usePathname();
   const id = useSearchParams().get('id');
-  const open = (next: BulletinSummary['id']) => router.push(`/bulletins?id=${encodeURIComponent(next)}`);
+  const open = (next: BulletinSummary['id']) => router.push(`${base}?id=${encodeURIComponent(next)}`);
   return (
     <div className="stack-lg">
       {id ? (
         <>
           <div className="row between">
-            <Link href="/bulletins" className="link">← {t('blAll')}</Link>
+            <Link href={base} className="link">← {t('blAll')}</Link>
             <HelpTip id="expert-bulletin-review" />
           </div>
-          <BulletinReview key={id} id={id} onDeleted={() => router.replace('/bulletins')} />
+          <BulletinReview key={id} id={id} onDeleted={() => router.replace(base)} />
         </>
       ) : (
         <>
-          <div className="stack">
-            <h1>{t('blTitle')} <HelpTip id="expert-bulletin" /></h1>
-            <p className="muted">{t('blIntro')}</p>
-          </div>
+          {!framed && (
+            <div className="stack">
+              <h1>{t('blTitle')} <HelpTip id="expert-bulletin" /></h1>
+              <p className="muted">{t('blIntro')}</p>
+            </div>
+          )}
           <BulletinUploadForm onUploaded={(b) => open(b.id)} />
           <BulletinList />
         </>
@@ -62,9 +68,26 @@ function Bulletins() {
 // Current: still being worked on, or the one farmers see. Archive: the rest, newest first.
 function BulletinList() {
   const { t, dateWithYear } = useI18n();
+  const base = usePathname();
   const [tab, setTab] = useState<'current' | 'archive'>('current');
   const list = useLoad<BulletinSummary[]>(bulletinsPath, { keepDataOnError: true });
   useExtractionPoll(!!list.data?.some((b) => b.status === 'extracting'), list.reload);
+  const [deleting, setDeleting] = useState<string>();
+  const [deleteError, setDeleteError] = useState<unknown>();
+  // Only a bulletin no farmer has seen can be deleted: a draft, or one that could not be read.
+  const remove = async (b: BulletinSummary) => {
+    if (!window.confirm(t('blDeleteConfirm'))) return;
+    setDeleting(b.id);
+    setDeleteError(undefined);
+    try {
+      await deleteBulletin(b.id);
+    } catch (e) {
+      setDeleteError(e);
+    } finally {
+      setDeleting(undefined);
+      list.reload();
+    }
+  };
   if (!list.data) return list.error ? <ErrorBox error={list.error} retry={list.reload} /> : <Loading />;
   if (list.data.length === 0) return <p className="muted">{t('blNone')}</p>;
   const today = todayInPunjab();
@@ -80,6 +103,7 @@ function BulletinList() {
   return (
     <div className="stack">
     <ErrorBox error={list.error} retry={list.reload} />
+    <ErrorBox error={deleteError} />
     <div className="tabs" role="tablist">
       {([['current', t('blTabCurrent')], ['archive', t('blTabArchive')]] as const).map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'on' : undefined}
@@ -90,7 +114,7 @@ function BulletinList() {
     <ul className="edition-list">
       {shown.map((b) => (
         <li key={b.id} className="stack-sm">
-          <Link href={`/bulletins?id=${encodeURIComponent(b.id)}`} className="card edition-item">
+          <Link href={`${base}?id=${encodeURIComponent(b.id)}`} className="card edition-item">
             <span className="row between">
               <strong>{b.issueDate ? t('blBulletinOf', { date: dateWithYear(b.issueDate) }) : b.fileName}</strong>
               <BulletinStatusChip status={b.status} />
@@ -110,6 +134,13 @@ function BulletinList() {
                 : t('blUploadedOn', { date: dateWithYear(timeInPunjab(b.uploadedAt).date) })}
             </small>
           </Link>
+          {(b.status === 'draft' || b.status === 'failed') && (
+            <div className="row">
+              <button type="button" className="btn ghost" disabled={!!deleting} onClick={() => remove(b)}>
+                {t('blDelete')}
+              </button>
+            </div>
+          )}
         </li>
       ))}
     </ul>

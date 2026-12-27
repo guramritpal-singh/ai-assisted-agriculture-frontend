@@ -1,9 +1,10 @@
 import type { Key } from '@/common/i18n/i18n';
+import type { DayZero } from './growingSeason';
 
 /**
- * What day 0 means for each crop, and how the start form words it. (Its dropdown options come from the backend.) Paddy counts from transplanting, because
- * PAU times its fertiliser, weedkiller and water in days after transplanting; the nursery comes before day 0.
- * A crop not listed here is treated like wheat.
+ * How the start form and the crop pages word day 0, which each growing season of a crop names (its dayZero). Paddy,
+ * for one, counts from transplanting, because PAU times its fertiliser, weedkiller and water in days after
+ * transplanting; the nursery comes before day 0.
  */
 type Terms = {
   dateLabel: Key; dateHint?: Key; startedOn: Key; correctDate: Key; methodLabel: Key; guideIntro: Key;
@@ -20,15 +21,17 @@ const SOWN: Terms = {
   lateText: 'lateSowing', earlyText: 'earlySowing', checkDate: 'checkSowingDate', lateAdviceLabel: 'lateCropAdvice',
 };
 
-const TERMS: Record<string, Terms> = {
-  rice: {
+const TERMS: Record<DayZero, Terms> = {
+  sowing: SOWN,
+  transplanting: {
     dateLabel: 'transplantDate', dateHint: 'transplantDateHint', startedOn: 'transplanted', correctDate: 'changeTransplant',
     methodLabel: 'transplantMethod', guideIntro: 'guideIntroTransplant',
     lateText: 'lateTransplant', earlyText: 'earlyTransplant', checkDate: 'checkTransplantDate', lateAdviceLabel: 'lateCropAdviceTransplanted',
   },
-  potato: { ...SOWN, lateText: 'latePlanting', earlyText: 'earlyPlanting', checkDate: 'checkPlantingDate', lateAdviceLabel: 'lateCropAdvicePlanted' },
+  planting: { ...SOWN, lateText: 'latePlanting', earlyText: 'earlyPlanting', checkDate: 'checkPlantingDate', lateAdviceLabel: 'lateCropAdvicePlanted' },
 };
 
-export function termsFor(cropCode: string | undefined): Terms {
-  return (cropCode && TERMS[cropCode]) || SOWN;
+/** Sowing wording where day 0 is not known, as from an older server. */
+export function termsFor(dayZero: DayZero | null | undefined): Terms {
+  return (dayZero && TERMS[dayZero]) || SOWN;
 }

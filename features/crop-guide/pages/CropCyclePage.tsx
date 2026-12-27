@@ -6,8 +6,11 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { cropsPath, cyclePath } from '@/features/crop/api/cropApi';
+import { CropOptions } from '@/features/crop/components/CropOptions';
 import { termsFor } from '@/features/crop/model/cropTerms';
+import { guideList, pickGrowingSeason, seasonsOf } from '@/features/crop/model/growingSeason';
 import type { Calendar, Crop } from '@/features/crop/model/types';
+import { useAccount } from '@/features/account/components/AccountProvider';
 import { mePath } from '@/features/profile/api/farmerApi';
 import type { FarmerProfile } from '@/features/profile/model/types';
 import { editionPath, guidePath, varietiesPath } from '../api/cropGuideApi';
@@ -30,20 +33,42 @@ export default function CropCyclePage() {
   const me = useLoad<FarmerProfile>(mePath);
   const meKnown = me.data !== undefined || me.error !== undefined; // a 404 just means no profile yet
   const [cropCode, setCropCode] = useState<string>();
-  // Open on the farmer's own crop when they have one.
-  const code = cropCode ?? (meKnown ? me.data?.crops[0]?.cropCode ?? crops.data?.[0]?.code : undefined);
-  const guide = useLoad<GuideStage[]>(code ? guidePath(code) : null);
-  const edition = useLoad<Edition>(code ? editionPath(code) : null);
-  const varieties = useLoad<Variety[]>(code ? varietiesPath(code) : null);
+  // As on the guide: farmers see what is in season, and what they are growing; staff see everything.
+  const { account, loading: accountLoading } = useAccount();
+  const [showAll, setShowAll] = useState(false);
+  const view = guideList(crops.data ?? [], {
+    today: todayInPunjab(), staff: !!account && account.role !== 'farmer', showAll, growing: me.data?.crops ?? [],
+  });
+  // Open on the farmer's own crop when they have one. A crop the restored filter hides gives way to the first listed.
+  const code = meKnown && !accountLoading
+    ? (view.crops.some((c) => c.code === cropCode) ? cropCode : undefined) ?? me.data?.crops[0]?.cropCode ?? view.crops[0]?.code
+    : undefined;
   const crop = crops.data?.find((c) => c.code === code);
-  // Dates count from the farmer's own sowing date, else from today, until another day is chosen.
-  const own = me.data?.crops.find((c) => c.cropCode === code);
+  // Whether a season must be asked for goes by all the crop has; the picker lists those on view.
+  const multi = seasonsOf(crop).length > 1;
+  const seasons = seasonsOf(view.crops.find((c) => c.code === code));
+  const mine = me.data?.crops.find((c) => c.cropCode === code);
   const [pickedDate, setPickedDate] = useState<string>();
-  const sown = pickedDate ?? own?.sowingDate ?? todayInPunjab();
   // A crop keeps the calendar it started with, which may be older than the one on this page.
-  const calendar = useLoad<Calendar>(own ? cyclePath(own.cycleId) : null);
-  const startedOn = calendar.data?.editionSeason;
-  const shifted = calendar.data?.shiftDays ?? 0;
+  const calendar = useLoad<Calendar>(mine ? cyclePath(mine.cycleId) : null);
+  // The season chosen here, else the farmer's own crop's, else the one for the date.
+  const [seasonPicked, setSeason] = useState<string>();
+  const season = seasons.find((s) => s.code === (seasonPicked ?? mine?.growingSeason ?? calendar.data?.growingSeason))
+    ?? pickGrowingSeason(seasons, pickedDate ?? todayInPunjab());
+  const growingSeason = multi ? season?.code : undefined;
+  // Their own crop's date and calendar say nothing about another season.
+  const own = !multi || (mine?.growingSeason ?? calendar.data?.growingSeason) === growingSeason ? mine : undefined;
+  // Dates count from the farmer's own sowing date, else from today, until another day is chosen.
+  const sown = pickedDate ?? own?.sowingDate ?? todayInPunjab();
+  // Nothing is asked for until it is known which season to ask for.
+  const ready = !!code && (!!crops.data || !!crops.error)
+    && !(multi && mine && !mine.growingSeason && !calendar.data && !calendar.error);
+  const guide = useLoad<GuideStage[]>(ready ? guidePath(code!, growingSeason) : null);
+  const edition = useLoad<Edition>(ready ? editionPath(code!, growingSeason) : null);
+  const varieties = useLoad<Variety[]>(ready ? varietiesPath(code!, growingSeason) : null);
+  const terms = termsFor(edition.data?.dayZero ?? season?.dayZero);
+  const startedOn = own ? calendar.data?.editionSeason : undefined;
+  const shifted = own ? calendar.data?.shiftDays ?? 0 : 0;
   const stages = guide.data;
   const tasks = stages?.flatMap((stage) => stage.tasks.map((task) => ({ stage, task }))) ?? [];
   const hasPages = tasks.some(({ task }) => task.sourcePage);
@@ -80,24 +105,39 @@ export default function CropCyclePage() {
       <div className="stack">
         <h1>{t('cycleTitle')}</h1>
         <p className="muted">{t('cycleIntro')}</p>
-        {crops.data && crops.data.length > 1 && (
+        {view.crops.length > 1 && (
           <label className="field">
             <span className="field-label">{t('crop')}</span>
-            <select value={code ?? ''} onChange={(e) => { setCropCode(e.target.value); setPickedDate(undefined); }}>
-              {crops.data.map((c) => <option key={c.code} value={c.code}>{pick(c.nameEn, c.namePa)}</option>)}
+            <select value={code ?? ''} onChange={(e) => { setCropCode(e.target.value); setPickedDate(undefined); setSeason(undefined); }}>
+              <CropOptions crops={view.crops} />
             </select>
           </label>
         )}
+        {growingSeason && (
+          <label className="field">
+            <span className="field-label">{t('chooseGrowingSeason')}</span>
+            <select value={growingSeason} onChange={(e) => setSeason(e.target.value)}>
+              {seasons.map((s) => <option key={s.code} value={s.code}>{pick(s.nameEn, s.namePa)}</option>)}
+            </select>
+          </label>
+        )}
+        {view.filtering && (
+          <div>
+            <button type="button" className="link" onClick={() => { if (showAll) setSeason(undefined); setShowAll(!showAll); }}>
+              {t(showAll ? 'showCropsInSeason' : 'showAllCrops')}
+            </button>
+          </div>
+        )}
         {code && (
           <label className="field">
-            <span className="field-label">{t(termsFor(code).dateLabel)}</span>
+            <span className="field-label">{t(terms.dateLabel)}</span>
             <input type="date" value={sown} onChange={(e) => { if (e.target.value) setPickedDate(e.target.value); }} />
             <small className="muted">{own && sown === own.sowingDate ? t('cycleOwnDate', { field: own.plotName }) : t('cycleExampleDate')}</small>
           </label>
         )}
         {crop && (
           <p className="muted">
-            {pick(crop.nameEn, crop.namePa)}{edition.data && <> · {t(edition.data.sourceDocId ? 'followsEdition' : 'followsOwnEdition', { season: edition.data.season })}</>}
+            {pick(crop.nameEn, crop.namePa)}{growingSeason && season && ` · ${pick(season.nameEn, season.namePa)}`}{edition.data && <> · {t(edition.data.sourceDocId ? 'followsEdition' : 'followsOwnEdition', { season: edition.data.season })}</>}
           </p>
         )}
       </div>

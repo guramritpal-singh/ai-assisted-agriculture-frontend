@@ -27,12 +27,11 @@ export function useChoices() {
     return () => { live = false; };
   }, []);
 
-  /** The options of a list, for a crop if given. A crop with no options of its own gets wheat's. */
+  /** The options of a list; for a crop if given, those tagged for it and those for no crop in particular. */
   const options = useCallback((list: ChoiceList, cropCode?: string) => {
     const inList = (all ?? []).filter((c) => c.list === list);
     if (!cropCode) return inList;
-    const forCrop = (crop: string) => inList.filter((c) => c.crops.length === 0 || c.crops.includes(crop));
-    return inList.some((c) => c.crops.includes(cropCode)) ? forCrop(cropCode) : forCrop('wheat');
+    return inList.filter((c) => c.crops.length === 0 || c.crops.includes(cropCode));
   }, [all]);
 
   /** An option's label in the current language; text that is not a code is shown as it is. */
@@ -42,7 +41,11 @@ export function useChoices() {
     return c ? pick(c.labelEn, c.labelPa) : code;
   }, [all, pick]);
 
-  return { options, label };
+  /** True once the lists have arrived and this one has nothing for the crop: its field is then left out. */
+  const none = useCallback((list: ChoiceList, cropCode?: string) => !!all && options(list, cropCode).length === 0,
+    [all, options]);
+
+  return { options, label, none };
 }
 
 /** A select of one list's options, sending the chosen code. */

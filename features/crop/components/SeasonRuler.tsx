@@ -9,15 +9,15 @@ import type { Stage } from '../model/types';
  * The season as one bar, coloured from bare soil through green growth to ripe grain, with a marker at today.
  * Stage widths follow their length in days, so the farmer sees how far through the season the crop is.
  */
-export function SeasonRuler({ cropCode, das, stages: own }: {
-  cropCode: string; das: number;
+export function SeasonRuler({ cropCode, growingSeason, das, stages: own }: {
+  cropCode: string; growingSeason?: string; das: number;
   /** The crop's own stages; without them (an older server) the live guide's are used. */
   stages?: Stage[];
 }) {
   const { t, pick } = useI18n();
   const [guide, setGuide] = useState<Stage[]>();
   const hasOwn = !!own?.length;
-  useEffect(() => { if (!hasOwn) guideOf(cropCode).then(setGuide).catch(() => setGuide([])); }, [cropCode, hasOwn]);
+  useEffect(() => { if (!hasOwn) guideOf(cropCode, growingSeason).then(setGuide).catch(() => setGuide([])); }, [cropCode, growingSeason, hasOwn]);
   const stages = hasOwn ? own : guide;
   if (!stages?.length) return <div className="ruler ruler-empty" aria-hidden />;
 

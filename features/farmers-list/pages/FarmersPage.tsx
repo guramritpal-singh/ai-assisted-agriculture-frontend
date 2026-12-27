@@ -48,7 +48,9 @@ export default function FarmersPage() {
                 <span>
                   {f.crops.length === 0 ? <span className="muted">{t('noActiveCrops')}</span> : f.crops.map((c) => (
                     <span key={c.cycleId} className="block">
-                      <CropStage cropCode={c.cropCode} stageCode={c.stageCode} cropName={cropName(c.cropCode)} />
+                      <CropStage cropCode={c.cropCode} growingSeason={c.growingSeason} stageCode={c.stageCode}
+                                 stageNameEn={c.stageNameEn} stageNamePa={c.stageNamePa}
+                                 cropName={cropName(c.cropCode, c)} />
                     </span>
                   ))}
                 </span>

@@ -1,3 +1,4 @@
+import type { DayZero } from '@/features/crop/model/growingSeason';
 import type { SowingDay } from '@/features/crop-guide/model/types';
 import type { VillageDetail } from '@/features/location/model/types';
 
@@ -70,6 +71,7 @@ export type EditionSummary = {
   sourceDocId: string | null; createdAt: string; liveSince: string | null; cropRecords: number;
   /** The crop's usual sowing window as "MM-DD"; absent from an older server. */
   sowingFrom?: string | null; sowingTo?: string | null;
+  growingSeason?: string; growingSeasonNameEn?: string; growingSeasonNamePa?: string | null; dayZero?: DayZero;
 };
 
 /** A stage as the edition has it, beside the live edition's days (null when this is the live one). */

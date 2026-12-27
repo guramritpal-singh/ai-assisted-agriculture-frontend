@@ -1,17 +1,18 @@
 'use client';
 
 import { formBody } from '@/common/api/client';
-import { useChoices } from '@/common/choices/choices';
+import { type ChoiceList, useChoices } from '@/common/choices/choices';
 import { ErrorBox, Field, Loading, useSubmit } from '@/common/components/ui';
 import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import type { Variety } from '@/features/crop-guide/model/types';
-import { changeCropDetails, changeSowingDate, cyclePath, cycleVarietiesPath } from '../api/cropApi';
+import { changeCropDetails, changeSowingDate, cropsPath, cyclePath, cycleVarietiesPath } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
+import { seasonsOf } from '../model/growingSeason';
 import { cropRefusal } from '../model/refusal';
 import { sowingDateLimits, sowingError } from '../model/sowingDate';
-import type { Calendar, CropDetails } from '../model/types';
+import type { Calendar, Crop, CropDetails } from '../model/types';
 import { CropDetailInputs, VarietyOptions } from './CropDetailInputs';
 import { PageDialog } from './PageDialog';
 
@@ -28,7 +29,10 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
   const varieties = useLoad<Variety[]>(cycleVarietiesPath(cycleId));
   const { options } = useChoices();
   const c = calendar.data;
-  const terms = termsFor(c?.cropCode);
+  const terms = termsFor(c?.dayZero);
+  // How far ahead the date may be is that of the growing season the crop was started in.
+  const crops = useLoad<Crop[]>(cropsPath);
+  const season = seasonsOf(crops.data?.find((x) => x.code === c?.cropCode)).find((s) => s.code === c?.growingSeason);
   // Until its dropdowns have their options a detail would read as cleared, so none is shown as editable or sent.
   const ready = !!varieties.data && options('sowing_method').length > 0;
 
@@ -42,19 +46,22 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
     };
     if (sowingDate !== current.sowingDate) keep(await changeSowingDate(cycleId, { sowingDate }));
     if (ready) {
+      // A field the crop has no options for is not on the form: what the record has is kept.
+      const chosen = (name: 'sowingMethod' | 'previousCrop' | 'residueHandling', list: ChoiceList) =>
+        options(list, current.cropCode).length ? (entered[name] as string) ?? null : current[name] ?? null;
       const details: CropDetails = {
         varietyId: entered.varietyId ? Number(entered.varietyId) : null,
-        sowingMethod: (entered.sowingMethod as string) ?? null,
+        sowingMethod: chosen('sowingMethod', 'sowing_method'),
         seedRateKgAcre: (entered.seedRateKgAcre as number) ?? null,
-        previousCrop: (entered.previousCrop as string) ?? null,
-        residueHandling: (entered.residueHandling as string) ?? null,
+        previousCrop: chosen('previousCrop', 'previous_crop'),
+        residueHandling: chosen('residueHandling', 'residue_handling'),
       };
       const changed = (Object.keys(details) as (keyof CropDetails)[]).some((k) => details[k] !== (current[k] ?? null));
       if (changed) keep(await changeCropDetails(cycleId, details));
     }
   }, onClose);
   const error = cropRefusal(sowingError(edit.error, t), t);
-  const limits = sowingDateLimits();
+  const limits = sowingDateLimits(season?.maxDaysAhead);
 
   return (
     <PageDialog title={t('editCrop')} onClose={onClose}>
@@ -77,7 +84,7 @@ export function EditCropDialog({ cycleId, onClose, onSaved }: {
                 <VarietyOptions varieties={varieties.data} sowingDate={c.sowingDate} />
               </select>
             </Field>
-            <CropDetailInputs cropCode={c.cropCode} errors={edit.fields} defaults={c} />
+            <CropDetailInputs cropCode={c.cropCode} dayZero={c.dayZero} errors={edit.fields} defaults={c} />
           </fieldset>
           <ErrorBox error={error} />
           <button className="btn" disabled={edit.busy}>{edit.busy ? t('saving') : t('save')}</button>

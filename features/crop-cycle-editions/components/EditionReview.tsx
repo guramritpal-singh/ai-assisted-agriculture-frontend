@@ -8,6 +8,8 @@ import type { EditionDetail, EditionStage, EditionSummary, EditionTask } from '@
 import {
   changeStage, changeTask, discardEdition, editionDetail, listEditions, publishEdition,
 } from '@/features/admin/api/adminApi';
+import { byCropAndSeason, DAY_ZERO_WORDS, seasonSuffix } from '@/features/admin/model/editionNames';
+import type { DayZero } from '@/features/crop/model/growingSeason';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { AddStageForm, AddTaskForm, SowingWindowForm, StageEditForm, TaskEditForm, VarietyEditRow } from './EditionEditors';
 
@@ -61,10 +63,10 @@ function Editions({ basePath, knowledge, showList, top }: {
           {error && <p className="error" role="alert">{error}</p>}
           {!editions ? <p className="muted">Loading…</p> : (
             <div className="edition-list">
-              {editions.map((e) => (
+              {[...editions].sort(byCropAndSeason).map((e) => (
                 <button key={e.id} type="button" className={`card edition-item${e.id === selected ? ' on' : ''}`} onClick={() => open(e.id)}>
                   <span className="row between">
-                    <strong>{cap(e.cropCode)} · {e.season}</strong>
+                    <strong>{cap(e.cropCode)}{seasonSuffix(e, editions)} · {e.season}</strong>
                     <StatusBadge edition={e} />
                   </span>
                   <small className="muted">
@@ -77,7 +79,7 @@ function Editions({ basePath, knowledge, showList, top }: {
           )}
         </section>
       )}
-      {selected && <Review key={selected} id={selected} knowledge={knowledge} reveal={shown?.id === selected ? shown.n : 0} onChanged={refresh} onGone={() => { refresh(); open(); }} />}
+      {selected && <Review key={selected} id={selected} editions={editions} knowledge={knowledge} reveal={shown?.id === selected ? shown.n : 0} onChanged={refresh} onGone={() => { refresh(); open(); }} />}
     </div>
   );
 }
@@ -90,8 +92,8 @@ export function StatusBadge({ edition: e }: { edition: EditionSummary }) {
   return <span className="badge">Retired</span>;
 }
 
-function Review({ id, knowledge, reveal, onChanged, onGone }: {
-  id: number; knowledge: boolean; reveal: number; onChanged: () => void; onGone: () => void;
+function Review({ id, editions, knowledge, reveal, onChanged, onGone }: {
+  id: number; editions: EditionSummary[] | undefined; knowledge: boolean; reveal: number; onChanged: () => void; onGone: () => void;
 }) {
   const [detail, setDetail] = useState<EditionDetail>();
   const [error, setError] = useState<string>();
@@ -115,16 +117,18 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
   if (!detail) return error ? <p className="error" role="alert">{error}</p> : <p className="muted">Loading…</p>;
   const e = detail.edition;
   const editable = e.status === 'draft' && e.draftingState !== 'running' && e.draftingState !== 'failed';
+  const name = `${cap(e.cropCode)}${seasonSuffix(e, editions)}`;
+  const day0 = DAY_ZERO_WORDS[e.dayZero ?? 'sowing'];
   const act = async (fn: () => Promise<unknown>, after: () => void) => {
     setError(undefined);
     try { await fn(); after(); } catch (x) { setError(message(x)); }
   };
   const publish = () => {
-    if (!window.confirm(`Publish ${cap(e.cropCode)} ${e.season}? New crop records and the crop guide will use its days. Crops already sown keep theirs.`)) return;
+    if (!window.confirm(`Publish ${name} ${e.season}? New crop records and the crop guide will use its days. Crops already sown keep theirs.`)) return;
     act(() => publishEdition(id), () => { load(); onChanged(); });
   };
   const discard = () => {
-    if (!window.confirm(`Discard the draft ${cap(e.cropCode)} ${e.season}? This cannot be undone.`)) return;
+    if (!window.confirm(`Discard the draft ${name} ${e.season}? This cannot be undone.`)) return;
     act(() => discardEdition(id), onGone);
   };
   const stageNames = new Map(detail.stages.map((s) => [s.code, s.nameEn]));
@@ -136,7 +140,7 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
     <section className="card stack-lg edition-review" ref={section}>
       <header className="row between wrap">
         <div className="stack-sm">
-          <h2>{cap(e.cropCode)} · {e.season} <HelpTip id="admin-review" /></h2>
+          <h2>{name} · {e.season} <HelpTip id="admin-review" /></h2>
           <small className="muted">
             {e.title ?? 'No title'}
             {e.status === 'draft' && e.draftingState === null && ' · Made by hand'}
@@ -165,13 +169,13 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
       {!running && e.draftingState !== 'failed' && (
         <>
           <section className="stack">
-            <h3>Sowing window <small className="muted">· when the crop is usually sown; later than this counts as late</small></h3>
+            <h3>{cap(day0.noun)} window <small className="muted">· when the crop is usually {day0.done}; later than this counts as late</small></h3>
             {editable ? (
               <SowingWindowForm key={`${e.sowingFrom}-${e.sowingTo}`} id={id} from={e.sowingFrom ?? null} to={e.sowingTo ?? null} onSaved={setDetail} />
             ) : e.sowingFrom && e.sowingTo ? <p>{monthDay(e.sowingFrom)} – {monthDay(e.sowingTo)}</p> : <p className="muted">Not set for this edition.</p>}
           </section>
           <section className="stack">
-            <h3>Stages <small className="muted">· days after sowing</small> <HelpTip id="admin-stages" /></h3>
+            <h3>Stages <small className="muted">· days after {day0.noun}</small> <HelpTip id="admin-stages" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
                 <thead><tr><th>Stage</th>{detail.comparedWith && <th>Live</th>}<th>This edition</th><th>Page</th><th>Claude&apos;s note</th></tr></thead>
@@ -181,19 +185,19 @@ function Review({ id, knowledge, reveal, onChanged, onGone }: {
             {editable && <AddStageForm id={id} onSaved={setDetail} />}
           </section>
           <section className="stack">
-            <h3>Tasks <small className="muted">· due day after sowing, and days allowed before and after it</small> <HelpTip id="admin-tasks" /></h3>
+            <h3>Tasks <small className="muted">· due day after {day0.noun}, and days allowed before and after it</small> <HelpTip id="admin-tasks" /></h3>
             <div className="table-wrap">
               <table className="edition-table">
                 <thead><tr><th>Task</th>{detail.comparedWith && <th>Live</th>}<th>Day</th><th>Window<HelpTip id="admin-window" /></th><th>Page<HelpTip id="admin-source-page" /></th><th>Claude&apos;s note<HelpTip id="admin-note" /></th></tr></thead>
                 <tbody>
                   {detail.tasks.map((t) => (
                     <TaskLine key={t.code} id={id} task={t} stages={detail.stages} stageName={stageNames.get(t.stageCode) ?? t.stageCode} docId={e.sourceDocId} knowledge={knowledge}
-                              editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} />
+                              editable={editable} compare={!!detail.comparedWith} onSaved={setDetail} onError={setError} dayZero={e.dayZero} />
                   ))}
                 </tbody>
               </table>
             </div>
-            {editable && <AddTaskForm id={id} stages={detail.stages} onSaved={setDetail} />}
+            {editable && <AddTaskForm id={id} dayZero={e.dayZero} stages={detail.stages} onSaved={setDetail} />}
           </section>
           <section className="stack">
             <h3>Varieties <HelpTip id="admin-varieties" /></h3>
@@ -253,7 +257,7 @@ function StageLine({ id, stage: s, editable, compare, onSaved, onError }: LinePr
   );
 }
 
-function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, compare, onSaved, onError }: LineProps & { task: EditionTask; stages: EditionStage[]; stageName: string; docId: string | null; knowledge: boolean }) {
+function TaskLine({ id, dayZero = 'sowing', task: t, stages, stageName, docId, knowledge, editable, compare, onSaved, onError }: LineProps & { dayZero?: DayZero; task: EditionTask; stages: EditionStage[]; stageName: string; docId: string | null; knowledge: boolean }) {
   const [day, setDay] = useState(String(t.offsetDay));
   const [win, setWin] = useState(String(t.windowDays));
   const [page, setPage] = useState(t.sourcePage ?? '');
@@ -271,7 +275,7 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
       <td>{t.titleEn}{editable && <button type="button" className="btn ghost btn-small" onClick={() => setEditing(!editing)}>{editing ? 'Close' : 'Edit'}</button>}<small className="muted block">{stageName}</small>
         {t.weatherRule && <small className="muted block">Weather rule: {t.weatherRule.effect === 'wait' ? 'wait' : 'do now'}</small>}
         {bySowing.map((r) => (
-          <small key={r.sownFrom} className="block">Sown {monthDay(r.sownFrom)} to {monthDay(r.sownTo)}: day {r.offsetDay} ±{r.windowDays}</small>
+          <small key={r.sownFrom} className="block">{DAY_ZERO_WORDS[dayZero].Done} {monthDay(r.sownFrom)} to {monthDay(r.sownTo)}: day {r.offsetDay} ±{r.windowDays}</small>
         ))}
       </td>
       {compare && <td className="muted live">{t.liveOffsetDay === null ? '—' : `day ${t.liveOffsetDay} ±${t.liveWindowDays}`}</td>}
@@ -284,13 +288,13 @@ function TaskLine({ id, task: t, stages, stageName, docId, knowledge, editable, 
       ) : t.sourcePage ?? '—'}
         {editable && dirty && <button type="button" className="btn btn-small" onClick={save}>Save</button>}
         {editable && replacesBySowing && (
-          <small className="notice by-sowing-warning" role="status">Saving this day replaces the days by sowing date: it will apply to every sowing date.</small>
+          <small className="notice by-sowing-warning" role="status">Saving this day replaces the days by {DAY_ZERO_WORDS[dayZero].noun} date: it will apply to every {DAY_ZERO_WORDS[dayZero].noun} date.</small>
         )}
         {editable && !dirty && t.sourceSectionId && docId && knowledge && <Link className="block small" href={`/knowledge?doc=${docId}&section=${t.sourceSectionId}`}>Open section</Link>}
       </td>
       <td className="note">{t.note}</td>
     </tr>
-    {editing && editable && <tr><td colSpan={6}><TaskEditForm id={id} task={t} stages={stages} onSaved={(d) => { setEditing(false); onSaved(d); }} onWeatherSaved={onSaved} /></td></tr>}
+    {editing && editable && <tr><td colSpan={6}><TaskEditForm id={id} dayZero={dayZero} task={t} stages={stages} onSaved={(d) => { setEditing(false); onSaved(d); }} onWeatherSaved={onSaved} /></td></tr>}
     </Fragment>
   );
 }
