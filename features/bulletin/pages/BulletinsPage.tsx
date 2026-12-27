@@ -10,7 +10,7 @@ import { timeInPunjab, todayInPunjab } from '@/common/lib/dates';
 import { StaffOnly } from '@/features/expert-desk/components/StaffOnly';
 import { HelpTip } from '@/features/help/components/HelpTip';
 import { useAccount } from '@/features/account/components/AccountProvider';
-import { bulletinsPath } from '../api/bulletinApi';
+import { bulletinsPath, deleteBulletin } from '../api/bulletinApi';
 import { BulletinReview } from '../components/BulletinReview';
 import { BulletinStatusChip } from '../components/BulletinStatusChip';
 import { BulletinUploadForm } from '../components/BulletinUploadForm';
@@ -72,6 +72,22 @@ function BulletinList() {
   const [tab, setTab] = useState<'current' | 'archive'>('current');
   const list = useLoad<BulletinSummary[]>(bulletinsPath, { keepDataOnError: true });
   useExtractionPoll(!!list.data?.some((b) => b.status === 'extracting'), list.reload);
+  const [deleting, setDeleting] = useState<string>();
+  const [deleteError, setDeleteError] = useState<unknown>();
+  // Only a bulletin no farmer has seen can be deleted: a draft, or one that could not be read.
+  const remove = async (b: BulletinSummary) => {
+    if (!window.confirm(t('blDeleteConfirm'))) return;
+    setDeleting(b.id);
+    setDeleteError(undefined);
+    try {
+      await deleteBulletin(b.id);
+    } catch (e) {
+      setDeleteError(e);
+    } finally {
+      setDeleting(undefined);
+      list.reload();
+    }
+  };
   if (!list.data) return list.error ? <ErrorBox error={list.error} retry={list.reload} /> : <Loading />;
   if (list.data.length === 0) return <p className="muted">{t('blNone')}</p>;
   const today = todayInPunjab();
@@ -87,6 +103,7 @@ function BulletinList() {
   return (
     <div className="stack">
     <ErrorBox error={list.error} retry={list.reload} />
+    <ErrorBox error={deleteError} />
     <div className="tabs" role="tablist">
       {([['current', t('blTabCurrent')], ['archive', t('blTabArchive')]] as const).map(([key, label]) => (
         <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'on' : undefined}
@@ -117,6 +134,13 @@ function BulletinList() {
                 : t('blUploadedOn', { date: dateWithYear(timeInPunjab(b.uploadedAt).date) })}
             </small>
           </Link>
+          {(b.status === 'draft' || b.status === 'failed') && (
+            <div className="row">
+              <button type="button" className="btn ghost" disabled={!!deleting} onClick={() => remove(b)}>
+                {t('blDelete')}
+              </button>
+            </div>
+          )}
         </li>
       ))}
     </ul>

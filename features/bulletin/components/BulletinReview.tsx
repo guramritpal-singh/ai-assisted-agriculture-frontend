@@ -108,7 +108,12 @@ export function BulletinReview({ id, onDeleted }: { id: Id; onDeleted: () => voi
           <small className="muted">{b.source} · {b.fileName}</small>
           <a className="link" href={bulletinFileUrl(b.id)} target="_blank" rel="noreferrer">{t('blOpenPdf')}</a>
         </div>
-        <BulletinStatusChip status={b.status} />
+        <div className="row">
+          <BulletinStatusChip status={b.status} />
+          {(editable || failedRead) && (
+            <button type="button" className="btn ghost" disabled={editable ? locked : !!busy} onClick={remove}>{t('blDelete')}</button>
+          )}
+        </div>
       </header>
       <ErrorBox error={bulletin.error} retry={bulletin.reload} />
       {b.status === 'extracting' && <p className="notice" role="status">{t('blReading')}</p>}
