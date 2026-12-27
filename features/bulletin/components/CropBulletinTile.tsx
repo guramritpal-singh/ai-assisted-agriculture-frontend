@@ -46,7 +46,7 @@ export function CropBulletinTile({ advice, cropCode, collapsible, ask }: {
           </button>
         )}
         <Link className="link" href="/bulletins">{t('blAllPoints')} →</Link>
-        {ask && <button type="button" className="link" onClick={() => setAsking(true)}>{t('askAnExpert')} →</button>}
+        {ask && <button type="button" className="link" onClick={() => setAsking(true)}>{t('askAnExpert')}</button>}
         {collapsible && validUntil}
       </div>
       {ask && asking && (
