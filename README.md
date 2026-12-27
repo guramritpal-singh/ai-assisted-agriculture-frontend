@@ -55,6 +55,7 @@ New → Web Service → this repository, in the same region as the backend:
 | `/crops/[id]` | Farmer | Season bar, task calendar, photo and note records, expert answers, advice feedback, sowing date correction, harvest result |
 | Ask (every farmer page) | Farmer | The round Ask button opens the chat: questions answered from the PAU booklets as they are written, with the booklet pages they come from; earlier chats kept. Full screen on a phone |
 | `/expert` | Expert | Answer photos waiting for review; approve or retire tips; publish alerts; manage varieties and products |
+| `/bulletins` | Farmer, expert, admin | A farmer reads this week's points for their crops from PAU's weekly bulletin. Experts and admins upload PAU's weekly weather bulletin (PDF), check the advice the AI read from it and its Punjabi, then publish or withdraw it. The server reads the PDF after the upload, and the page checks every 3 s until it is done |
 
 English and Punjabi: the button in the header switches, and the choice is kept in a cookie. The Punjabi wording in
 `common/i18n/i18n.tsx` is a first draft for a native speaker to check.
@@ -74,6 +75,7 @@ features/
   expert-desk/        the Expert desk: tips review, alerts, varieties and products as an expert changes them
   weather-forecast/   the district weather forecast
   ask-ai-chat/        the farmer's chat (answers stream in over server-sent events, read with fetch)
+  bulletin/           PAU's weekly bulletin: the expert's upload and review, and the farmer's Bulletins page
   problem-report/     a farmer's report that something is wrong with a task, and the reports the expert desk reads
 ```
 

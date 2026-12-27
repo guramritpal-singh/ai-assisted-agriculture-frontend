@@ -22,6 +22,11 @@ export const reportStage = (cycleId: string, stageCode: string) => send<Calendar
 /** doneOn is the day a wheat irrigation was done. */
 export const updateTask = (taskId: string, status: 'pending' | 'done' | 'skipped', doneOn?: string) =>
   send<Calendar>('PATCH', `/tasks/${taskId}`, { status, doneOn });
+/** Holds a task while PAU's bulletin says to wait; false takes the hold off. */
+export const holdTask = (taskId: string, hold: boolean) => send<Calendar>('PUT', `/tasks/${taskId}/hold`, { hold });
+/** Marks a task made from a bulletin point, which updateTask cannot; 'pending' undoes. */
+export const markBulletinTask = (itemId: string, cycleId: string, status: 'pending' | 'done' | 'skipped') =>
+  send<Calendar>('PUT', `/bulletin-tasks/${encodeURIComponent(itemId)}`, { cycleId, status });
 /** Answers "Did you irrigate?" on an overdue wheat irrigation; the dates go with 'irrigated' and 'rained', the note with 'other'. */
 export const answerMissedIrrigation = (taskId: string, body: { answer: MissedAnswer; irrigatedOn?: string; rainedOn?: string; note?: string }) =>
   send<Calendar>('PUT', `/tasks/${taskId}/missed-irrigation`, body);

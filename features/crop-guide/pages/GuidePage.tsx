@@ -7,10 +7,13 @@ import { useLoad } from '@/common/hooks/useLoad';
 import { useI18n } from '@/common/i18n/i18n';
 import { AdviceHeld } from '@/features/advice-check/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag';
+import { bulletinAdvicePath } from '@/features/bulletin/api/bulletinApi';
+import { CropBulletinTile } from '@/features/bulletin/components/CropBulletinTile';
+import type { BulletinAdvice } from '@/features/bulletin/model/types';
 import { cropsPath, cyclePath, reportStage } from '@/features/crop/api/cropApi';
 import { ShiftOffer } from '@/features/crop/components/ShiftOffer';
 import { TaskItem } from '@/features/crop/components/TaskItem';
-import { isStageTask } from '@/features/crop/model/followUp';
+import { isBulletinTask, isStageTask } from '@/features/crop/model/followUp';
 import { termsFor } from '@/features/crop/model/cropTerms';
 import { cropRefusal } from '@/features/crop/model/refusal';
 import type { Calendar, Crop } from '@/features/crop/model/types';
@@ -34,6 +37,8 @@ export default function GuidePage() {
   const code = cropCode ?? (meKnown ? me.data?.crops[0]?.cropCode ?? crops.data?.[0]?.code : undefined);
   const guide = useLoad<GuideStage[]>(code ? guidePath(code) : null);
   const edition = useLoad<Edition>(code ? editionPath(code) : null);
+  // No error shown: an older server or a failed load reads the same as no points.
+  const advice = useLoad<BulletinAdvice[]>(bulletinAdvicePath);
   const [sent, setSent] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
   const tip = useSubmit((form) => shareTip({ ...formBody(form), cropCode: code }), (_, form) => {
@@ -64,6 +69,8 @@ export default function GuidePage() {
   const index = selected && stages ? stages.indexOf(selected) : -1;
   // Follow-up tasks from experts' answers are not the guide's: the crop's own page and Today show them.
   const myTasks = mine ? calendar.data?.tasks.filter((x) => isStageTask(x) && x.stage === selected?.code) : undefined;
+  // This week's tasks from PAU's bulletin belong to no stage, so they show whichever stage is picked.
+  const bulletinTasks = mine ? calendar.data?.tasks.filter(isBulletinTask) ?? [] : [];
   const isOpen = (x: { status: string }) => x.status === 'pending' || x.status === 'overdue';
   // At the farmer's own stage with nothing left to do: show what comes next, so there is always an action in view.
   const nextUp = mine && selected && selected.code === myStage && myTasks && !myTasks.some(isOpen)
@@ -135,7 +142,20 @@ export default function GuidePage() {
               </select>
             </label>
           )}
+          {code && <CropBulletinTile key={code} advice={advice.data} cropCode={code} />}
           {mine && calendar.data && <ShiftOffer key={mine.cycleId} calendar={calendar.data} onChange={calendar.setData} />}
+          {bulletinTasks.length > 0 && (
+            <div>
+              <h3 className="eyebrow">{t('blTaskSection')}</h3>
+              <ul className="tasks">
+                {bulletinTasks.map((task) => (
+                  <TaskItem key={task.id} task={task} cycleId={mine!.cycleId} cropCode={code} onChange={calendar.setData}
+                            tasks={calendar.data!.tasks} heavyRain={calendar.data!.heavyRain}
+                            closed={calendar.data!.status === 'harvested'} />
+                ))}
+              </ul>
+            </div>
+          )}
 
           {myTasks ? (
             <ul className="tasks">

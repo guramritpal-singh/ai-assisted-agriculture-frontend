@@ -112,6 +112,10 @@ Open **Today**. For each crop you see:
 
 Nothing listed? Then nothing is due right now.
 
+A weather notice on a task that says **PAU weekly bulletin**, with its date, comes from Punjab Agricultural University's weekly bulletin. Read all of this week's points under **Bulletins** in the menu.
+
+When the bulletin says to **wait** on a task, you can hold the task with one press of **Wait until** (the date you can do it). The card then says **Held until** that date: it is not counted as due or overdue, and shows under **Coming up** on Today. **Done** and **Skip** stay, and **Undo** beside the held line takes the hold off.
+
 ### Notifications (the bell) {#notifications-bell}
 
 The **bell** at the top of the screen tells you what is new. The red number is how many you have not read.
@@ -143,6 +147,16 @@ Press **Weather**. It shows the weather now and for the next 7 days, for each di
 - No weather shown? Add a field and choose its district.
 
 > These are weather facts only, not advice on what to do in the field.
+
+### Read PAU's weekly bulletin {#pau-bulletin}
+
+Press **Bulletins** in the menu. It lists the advice for your crops from Punjab Agricultural University's weekly weather bulletin.
+
+- The current bulletin's points for a crop also show on that crop's guide, above its tasks, and on each crop on **Today**, where you press the bulletin line to open them.
+- Each bulletin shows its date. Its points are listed beside the crop they are for (below it on a phone), with weather and advice for all crops first.
+- Under the crop's name is how long its points are valid. A point with a different date says so at its end.
+- The page is empty between bulletins: a bulletin's points disappear after its last day, and new ones appear when PAU's next bulletin is published. It is also empty when the bulletin has nothing for your crops.
+- Some points are also a task for this week, marked **PAU bulletin**, on **Today**, the crop's guide and the crop's page. It shows the last day it stays (**Until**). Press **Done** or **Skip**; **Undo** on the crop's guide or page takes that back.
 
 ### Mark a task done or skipped {#mark-task}
 
@@ -205,7 +219,7 @@ Some questions are answered by the **AI Expert**, a computer program, without a 
 
 1. Press **Ask** at the bottom of the screen.
 2. Type a question about your crop, e.g. *Which herbicide for gulli danda in wheat?*
-3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**.
+3. The answer comes from PAU's Package of Practices booklets, with the page it is on under **From**. It also uses this week's PAU bulletin for your crops, and an answer that does so shows **PAU weekly bulletin**, its date and the crop under **From**; press it to open **Bulletins**.
 4. Where answers are checked before you see them, you first see *Checking the answer against PAU…*, and then the whole answer with its confidence. *Not sure enough, please ask an expert* means the answer is held back. *This answer could not be checked* means you should ask again.
 5. Press **Earlier chats** to read old answers, or **New chat** to start again.
 

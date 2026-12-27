@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError } from '@/common/api/client';
 import { ErrorBox, StatusChip } from '@/common/components/ui';
 import { useI18n } from '@/common/i18n/i18n';
-import { todayInPunjab } from '@/common/lib/dates';
+import { addDays, todayInPunjab } from '@/common/lib/dates';
 import { WHEAT_IRRIGATION_CODES } from '@/features/irrigation-rule/model/types';
 import { AdviceHeld } from '@/features/advice-check/components/AdviceHeld';
 import { ConfidenceTag } from '@/features/advice-check/components/ConfidenceTag';
@@ -13,10 +13,10 @@ import { AskExpertDialog } from '@/features/ask-expert/components/AskExpertDialo
 import type { Observation } from '@/features/ask-expert/model/types';
 import { ReportProblemDialog } from '@/features/problem-report/components/ReportProblemDialog';
 import { refreshProblems, useCycleProblems } from '@/features/problem-report/components/useCycleProblems';
-import { updateTask } from '../api/cropApi';
+import { holdTask, markBulletinTask, updateTask } from '../api/cropApi';
 import { termsFor } from '../model/cropTerms';
-import { heavyRainFor } from '../model/due';
-import { isFollowUp } from '../model/followUp';
+import { heavyRainFor, holdableUntil, isHeld } from '../model/due';
+import { isBulletinTask, isFollowUp } from '../model/followUp';
 import { cropRefusal } from '../model/refusal';
 import { taskButtons } from '../model/taskButtons';
 import type { Calendar, HeavyRain, Task } from '../model/types';
@@ -65,12 +65,20 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
   const rainDays = closed ? [] : heavyRainFor(task, heavyRain, todayInPunjab());
   const irrigation = WHEAT_IRRIGATION_CODES.includes(task.code);
   const followUp = isFollowUp(task);
-  // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up, which has no task id.
-  const reportable = !readOnly && !followUp;
+  const bulletin = isBulletinTask(task);
+  // A bulletin task shows until its last day, not over a window.
+  const when = bulletin ? t('taskUntil', { date: date(task.windowEnd) })
+    : t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) });
+  // Reporting something wrong with the task in the app: the farmer only, and not on a follow-up or a bulletin task,
+  // which have no task id.
+  const reportable = !readOnly && !followUp && !bulletin;
   const [reportOpen, setReportOpen] = useState(false);
   const reported = useCycleProblems(reportable ? cycleId : null)?.some((p) => p.taskId === task.id && p.status === 'open');
   const { askMissed, markable, opensOn, done, skip, undo } = taskButtons(task, todayInPunjab(), { readOnly, closed });
   const refused = cropRefusal(error, t);
+  // Waiting on PAU's bulletin: offered while the task is pending, then said on the card until the last day held.
+  const holdTo = readOnly || closed ? null : holdableUntil(task, todayInPunjab());
+  const onHold = (task.status === 'pending' || task.status === 'overdue') && isHeld(task, todayInPunjab());
   const reason = task.status === 'skipped' ? task.missedReason : null;
   // Rain needs no follow-up; the other reasons offer an expert.
   const needsExpert = !readOnly && (reason === 'no_water' || reason === 'other');
@@ -96,8 +104,22 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
     setBusy(true);
     setError(undefined);
     try {
-      onChange(await updateTask(task.id, status, doneOn));
+      onChange(bulletin ? await markBulletinTask(task.bulletinItemId!, cycleId, status)
+        : await updateTask(task.id, status, doneOn));
       setAsking(false);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function hold(on: boolean) {
+    setBusy(true);
+    setError(undefined);
+    setAsking(false);
+    try {
+      onChange(await holdTask(task.id, on));
     } catch (e) {
       setError(e);
     } finally {
@@ -119,20 +141,34 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
                   onClick={() => setExpanded((x) => !x)}>
             <strong><span className="task-chevron" aria-hidden>›</span> {pick(task.titleEn, task.titlePa)}</strong>
             {expanded && stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
-            {expanded && <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>}
+            {expanded && <span className="muted">{when}</span>}
           </button>
         ) : (
           <div className="task-title">
             <strong>{pick(task.titleEn, task.titlePa)}</strong>
             {stageName && <span className="muted">{t('taskStage', { stage: stageName })}</span>}
-            <span className="muted">{t('windowRange', { from: date(task.windowStart), to: date(task.windowEnd) })}</span>
+            <span className="muted">{when}</span>
           </div>
         )}
         <StatusChip status={task.status} />
       </div>
       {expanded && <>
       {followUp && <FollowUpTag task={task} cycleId={cycleId} tasks={tasks} readOnly={readOnly} />}
+      {bulletin && <div className="row"><span className="chip">{t('blTaskTag')}</span></div>}
       {task.weather && <WeatherNotice weather={task.weather} />}
+      {holdTo && (
+        <div className="task-actions">
+          <button type="button" className="btn" disabled={busy} onClick={() => hold(true)}>
+            {t('holdWaitUntil', { date: date(addDays(holdTo, 1)) })}
+          </button>
+        </div>
+      )}
+      {onHold && (
+        <p className="muted">
+          {t('holdHeld', { date: date(addDays(task.heldUntil!, 1)) })}
+          {!readOnly && !closed && <>{' '}<button type="button" className="link" disabled={busy} onClick={() => hold(false)}>{t('taskUndo')}</button></>}
+        </p>
+      )}
       {rainDays.map((d) => (
         <div key={d.date} className={d.severity === 'danger' ? 'notice notice-bad' : 'notice'}>
           <p>{t('taskHeavyRain', { date: date(d.date), mm: Math.round(d.rainMm) })}</p>
@@ -195,7 +231,8 @@ export function TaskItem({ task, cycleId, cropCode, sowingDate, onChange, tasks 
         )}
         {skip && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('skipped')}>{t('taskSkip')}</button>}
         {undo && <button type="button" className="btn ghost" disabled={busy} onClick={() => mark('pending')}>{t('taskUndo')}</button>}
-        {recordButton ? (
+        {/* Nothing can be asked or recorded about a bulletin task: it has no task id. */}
+        {recordButton && !bulletin ? (
           <span className="task-photo">
             <button type="button" className="btn ghost" onClick={() => setAskOpen(true)}>
               <span aria-hidden>📷</span> {t('recordTitle')}

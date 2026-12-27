@@ -14,13 +14,14 @@ Experts read what the PAU booklets say, ask questions of them, update each crop'
 
 ### The menus {#expert-menu}
 
-The menu at the top has eight items:
+The menu at the top has nine items:
 
 - **Knowledge base**: browse and search what the PAU booklets say.
 - **Ask AI**: ask a question and get an answer written from the booklets.
 - **Pending queries**: the Expert desk. It opens on the farmers' photos waiting for an answer.
 - **Irrigation rule**: the wheat irrigation and rain rule, and what it says for each wheat crop.
 - **Weather notices**: the AI Expert's do now and wait notices, for you to approve or reject.
+- **PAU bulletin**: upload PAU's weekly weather bulletin, check the advice and publish it.
 - **Problems**: tasks farmers say are wrong. Fix the crop cycle by hand, then mark the reports **Fixed**, or **Dismiss** them.
 - **Tips**: tips farmers shared, for you to check.
 - **Advice check**: the confidence of the app's advice, and hiding advice from farmers.
@@ -353,6 +354,7 @@ An AI prepares a draft answer for each farmer's query. It can be wrong. When you
 - If the draft is ready or changes while the query is open, nothing you typed is touched. Press **Use AI draft** to put it in the boxes; this replaces what is in them.
 - If the AI's product is not PAU-approved, it is not selected under **Product**. Check what the advice text says about it.
 - You can answer by hand at any time, without waiting for the AI. If it could not draft, or needs more from the farmer, it says why; press **Try again** to have it start over.
+- When PAU's weekly bulletin has points for the query's crop, an open query shows them folded under **PAU bulletin this week**, each with the date it is valid until.
 - **How the AI got here** shows its steps, including the research, weather check, critique, fact check and safety check, and the sources it used. Press a step to read more. It stays with the answer under **Replied**. The AI writes these notes in English.
 
 ### Look at the answers sent {#expert-replied}
@@ -395,6 +397,31 @@ The **Replied** tab lists the answers already sent, newest first. Each row shows
 > Farmers get the alert in their own language. If you publish without checking, it is translated automatically. If translation is not available, the alert is sent as you wrote it.
 
 > A farmer sees an alert on **Today** once its **From** date has come, if it is for one of their districts and one of the crops they are growing. The **Until** date must not be before the **From** date. A published alert cannot be changed or removed on this page, so check it before you press **Publish**.
+
+## PAU weekly bulletin {#expert-bulletin-section}
+
+### Upload PAU's weekly bulletin {#expert-bulletin}
+
+Open **PAU bulletin** in the menu, choose PAU's weekly weather bulletin (a PDF of up to 5 MB and 20 pages) and press **Upload**. The AI then reads it into a list of advice points, which can take a minute or two: the page updates by itself, and you may leave it and come back. Nothing reaches farmers until you publish. Farmers then read the points under **Bulletins** in their menu, and see the task notices on their tasks.
+
+- The same file cannot be uploaded twice, and a scanned PDF with no readable text is refused.
+- Press a bulletin in the list to open it.
+- If reading it **Failed**, the reason is shown: press **Try again**, or **Delete**.
+
+### Review and publish it {#expert-bulletin-review}
+
+While the bulletin is a **Draft**, check every point against **Open the bulletin**, correct it and press **Save** on its row. **Drop** leaves a point out, and **Restore** brings it back. Saving changed English clears its Punjabi. Then press **Check translation** to fill in missing Punjabi, read it, and press **Publish**. A bulletin cannot be published until every point going to farmers has Punjabi.
+
+- **Not found word for word in the PDF — check it**: the text could not be matched with the PDF, so the AI may have changed or made up something. Compare it with the bulletin, then correct it, press **I have checked this**, or **Drop** it. You cannot publish until every such point is dealt with.
+- **Stored only**: no farmers grow this crop in the app yet.
+- Tick **Make this a task for farmers** to give farmers the point as a task of this week, which they mark done or skipped. Write a short title in English (at most 120 characters) and press **Save**; **Check translation** then fills in the Punjabi title, which you can edit (you may also write it yourself). The bulletin cannot be published while such a point lacks either title. After publishing, the point shows how many farmers answered **Done**, **Skipped** or have **Not answered**.
+- On a **Wait** point of a published or archived bulletin, **Held by … farmers** says how many farmers are holding a task because of it.
+- The **task notice** is the short line shown on a farmer's task. It is at most 300 characters, in each language. Never put a dose or an amount of a product in it: doses never appear on task notices.
+- While it is valid, a bulletin notice takes precedence over weather rules and AI weather notices.
+- **Valid until** is the last day of the whole bulletin. It starts as the latest date of its points; change it while the bulletin is a draft and press **Save**. It may be from the issue date to 31 days after it, and no point can be given a later **Until** date. You cannot publish without a date that is today or later.
+- After that date farmers stop seeing the bulletin's points and task notices. Publishing a new bulletin replaces the one shown before at once, even if that one had not expired.
+- The list has two tabs. **Current** holds uploads and drafts you are working on and the bulletin in force. **Archive** holds the rest, with the reason: expired, replaced by a newer bulletin, or withdrawn.
+- A published bulletin cannot be edited. **Withdraw** takes its advice away from farmers. It is final: it cannot be published again, and the same file cannot be uploaded again. A draft or a failed upload can be deleted.
 
 ## Varieties & products {#expert-catalog}
 

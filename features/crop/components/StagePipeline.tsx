@@ -9,7 +9,7 @@ import type { Observation } from '@/features/ask-expert/model/types';
 import { isDueNow } from '../model/due';
 import { isStageTask } from '../model/followUp';
 import type { Calendar, Stage, Task } from '../model/types';
-import { FollowUpSection } from './FollowUpSection';
+import { BulletinTaskSection, FollowUpSection } from './FollowUpSection';
 import { TaskItem } from './TaskItem';
 
 const isOpen = (task: Task) => task.status === 'pending' || task.status === 'overdue';
@@ -196,6 +196,8 @@ export function StagePipeline({ calendar, guide, cycleId, onChange, onRecorded, 
           {inStage.length === 0 && <p className="muted">{t('pipeNoTasks')}</p>}
         </section>
       )}
+      {/* A bulletin task still to do is in "To do now" already. */}
+      <BulletinTaskSection tasks={calendar.tasks.filter((x) => !due.includes(x))} item={item} />
       <FollowUpSection tasks={calendar.tasks} item={item} />
     </div>
   );

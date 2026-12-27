@@ -11,7 +11,7 @@ import type { Crop } from '@/features/crop/model/types';
 import { productsPath } from '@/features/crop-guide/api/cropGuideApi';
 import type { Product } from '@/features/crop-guide/model/types';
 import { reviewDiagnosis, waitingReviewsPath } from '../api/recordApi';
-import type { AiDraft, Returned, ReviewItem } from '../model/types';
+import type { AiDraft, BulletinPoint, Returned, ReviewItem } from '../model/types';
 import { AiDraftNotice, AiMarker, answerFields, draftFields, draftKey } from './AiDraftStatus';
 import { AiTrail } from './AiTrail';
 import { ExpandRow } from './ExpandRow';
@@ -57,6 +57,7 @@ export function ReviewQueue() {
                        {!(item.returned && item.aiDraft?.autoSent) && <AiMarker draft={item.aiDraft} />}
                      </>}>
             {item.observation.text && <blockquote>{item.observation.text}</blockquote>}
+            <WeekBulletin points={item.bulletin ?? []} />
             <Answer item={item} products={approved} productsLoaded={!!products.data}
                     onDraft={(draft) => setDraft(item.diagnosisId, draft)}
                     onDone={() => {
@@ -153,6 +154,25 @@ function Answer({ item, products, productsLoaded, onDraft, onDone }: {
         <button className="btn" disabled={answer.busy}>{answer.busy ? t('saving') : t('sendAnswer')}</button>
       </form>
     </>
+  );
+}
+
+/** This week's points of PAU's bulletin for the question's crop, folded. */
+function WeekBulletin({ points }: { points: BulletinPoint[] }) {
+  const { t, pick, date } = useI18n();
+  if (!points.length) return null;
+  return (
+    <details className="ai-trail">
+      <summary>{t('blWeekPoints', { n: points.length })}</summary>
+      <ul className="ai-sources">
+        {points.map((p) => (
+          <li key={p.id}>
+            <strong>{p.cropLabel}:</strong> {pick(p.textEn, p.textPa)}{' '}
+            <span className="muted">· {t('blValidUntil', { date: date(p.validTo) })}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

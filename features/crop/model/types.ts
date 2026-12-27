@@ -27,6 +27,13 @@ export type Task = {
   weather?: TaskWeather | null;
   /** On a follow-up task (kind "follow_up"), the question whose answer made it; absent from an older server. */
   answerId?: string | null;
+  /** On a task made from a point of PAU's weekly bulletin (kind "bulletin"), that point; null or absent on others. */
+  bulletinItemId?: string | null;
+  /**
+   * The last day the farmer is holding the task because PAU's bulletin said to wait; until then it is not overdue or
+   * due. Null when not held; absent from an older server.
+   */
+  heldUntil?: string | null;
 };
 
 /** The farmer's answer to "Did you irrigate?". */
@@ -37,6 +44,10 @@ export type TaskWeather = {
   effect: 'do_now' | 'wait'; messageEn: string; messagePa: string | null; days: string[]; district: string;
   /** True for a notice from the AI Expert, not an expert's rule; absent from an older server. */
   byAi?: boolean;
+  /** 'bulletin' for a notice from PAU's weekly bulletin, with the day it was issued; absent from an older server. */
+  source?: 'bulletin' | null; issued?: string | null;
+  /** The last day a bulletin's "wait" holds; bulletin notices only, absent from an older server. */
+  until?: string | null;
 };
 
 /** What the farmer entered about a crop besides its sowing date; null where left out. */

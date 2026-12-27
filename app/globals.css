@@ -211,6 +211,7 @@ button.task-report { text-decoration: underline; cursor: pointer; }
 .kind-scout, .kind-photo { background: var(--sarson); border-radius: 50%; }
 .kind-harvest { background: var(--stage-8); }
 .kind-follow_up { background: var(--green); border-radius: 50%; }
+.kind-bulletin { background: var(--green); }
 .follow-up-open { min-height: 44px; }
 
 /* Follow-up tasks: the rows under the answer form, and the list under a sent answer. */
@@ -527,6 +528,32 @@ form.stack > .btn { align-self: flex-start; min-width: 9rem; }
 .edition-table input.day { width: 4.5rem; }
 .edition-table .by-sowing-warning { display: block; min-width: 12rem; margin-top: .35rem; }
 .edition-table input.page-no { width: 5rem; }
+
+/* PAU weekly bulletin: the review table scrolls sideways on narrow screens. */
+.bulletin-table td.bulletin-applies { min-width: 12rem; width: 13rem; }
+.bulletin-table td.bulletin-text { min-width: 17rem; }
+.bulletin-table textarea { width: 100%; resize: vertical; }
+.bulletin-table textarea[readonly] { background: var(--paper); }
+.bulletin-table tr.bulletin-dropped td:not(.bulletin-actions) { opacity: .5; }
+.bulletin-table .bulletin-flag { white-space: normal; align-self: flex-start; }
+.bulletin-kinds { border: 0; margin: 0; padding: 0; min-width: 7rem; }
+.bulletin-kinds label { flex-wrap: nowrap; }
+/* The farmer's reading page, laid out like PAU's sheet: one ruled row per crop, its name beside its points. */
+.bulletin-issued { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.bulletin-crop { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .4rem 1rem; padding: .9rem 0;
+  border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.bulletin-crop h3 { color: var(--green); margin-bottom: .2rem; }
+.bulletin-points { list-style: disc; padding-left: 1.2rem; }
+.bulletin-points li + li { margin-top: .5rem; }
+/* The bulletin's points for one crop, on its guide: quieter than the task cards. Long product lists wrap. */
+.bulletin-tile { display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; padding: .7rem .9rem; background: var(--paper);
+  border-left: 4px solid var(--green); border-radius: 6px; font-size: .95rem; overflow-wrap: anywhere; }
+.bulletin-tile > .row { align-self: stretch; }
+.bulletin-fold[open] { align-items: flex-start; }
+.bulletin-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1.1rem; }
+.bulletin-fold .bulletin-foot { margin-top: .4rem; }
+@media (max-width: 640px) { .bulletin-crop { grid-template-columns: minmax(0, 1fr); } }
+a.edition-item { text-decoration: none; }
 
 /* ---------- sign in ---------- */
 .login-page { max-width: 420px; margin: 0 auto; padding-top: 2.5rem; }

@@ -14,7 +14,7 @@ const STEP_STATUS = {
 } as const;
 const KINDS = {
   booklet: 'aiSourceBooklet', web: 'aiSourceWeb', weather: 'aiSourceWeather', records: 'aiSourceRecords',
-  catalogue: 'aiSourceCatalogue',
+  catalogue: 'aiSourceCatalogue', bulletin: 'navBulletin',
 } as const;
 
 /** A stage's name for the expert; a stage this app does not know shows its code. */
@@ -64,10 +64,13 @@ export function AiTrail({ draft }: { draft: AiDraft | null | undefined }) {
             {sources.map((source, i) => (
               <li key={i}>
                 <span className="muted">{KINDS[source.kind] ? t(KINDS[source.kind]) : source.kind}:</span>{' '}
-                {/* Only web addresses become links: the address comes from pages the AI read. */}
+                {/* Only web addresses become links: the address comes from pages the AI read. The bulletin's link is
+                    this app's own page, in a new tab so that an answer being typed stays. */}
                 {source.kind === 'web' && source.url && /^https?:\/\//i.test(source.url)
                   ? <a href={source.url} target="_blank" rel="noopener noreferrer">{source.title || source.url}</a>
-                  : source.title}
+                  : source.kind === 'bulletin'
+                    ? <a href="/bulletins" target="_blank" rel="noopener">{source.title || t('blTitle')}</a>
+                    : source.title}
                 {source.page && ` · ${t('aiPage', { page: source.page })}`}
               </li>
             ))}

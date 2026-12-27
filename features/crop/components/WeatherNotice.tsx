@@ -8,6 +8,8 @@ export function WeatherNotice({ weather }: { weather: TaskWeather }) {
   const { label } = useChoices();
   const first = weather.days[0];
   const last = weather.days[weather.days.length - 1];
+  const days = first === last ? date(first) : t('windowRange', { from: date(first), to: date(last) });
+  const bulletin = weather.source === 'bulletin';
   return (
     <div className="notice">
       <p><span className={`chip ${weather.effect === 'do_now' ? 'chip-warning' : 'chip-pending'}`}>
@@ -15,12 +17,11 @@ export function WeatherNotice({ weather }: { weather: TaskWeather }) {
       </span></p>
       <p>{pick(weather.messageEn, weather.messagePa)}</p>
       <p className="muted">
-        {t('weatherForecastFor', {
-          district: label('district', weather.district),
-          days: first === last ? date(first) : t('windowRange', { from: date(first), to: date(last) }),
-        })}
+        {bulletin
+          ? <>{t('blNoticeFrom')}{weather.issued && `, ${date(weather.issued)}`} · {days}</>
+          : t('weatherForecastFor', { district: label('district', weather.district), days })}
       </p>
-      {weather.byAi && <p className="muted">{t('weatherByAi')}</p>}
+      {weather.byAi && !bulletin && <p className="muted">{t('weatherByAi')}</p>}
     </div>
   );
 }
