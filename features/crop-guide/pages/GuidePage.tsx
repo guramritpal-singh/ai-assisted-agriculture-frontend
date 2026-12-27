@@ -199,7 +199,8 @@ export default function GuidePage() {
               </select>
             </label>
           )}
-          {code && <CropBulletinTile key={code} advice={advice.data} cropCode={code} askCycleId={mine?.cycleId} />}
+          {code && <CropBulletinTile key={code} advice={advice.data} cropCode={code} 
+                                     ask={mine && calendar.data ? { cycleId: mine.cycleId, tasks: calendar.data.tasks } : undefined} />}
           {mine && calendar.data && <ShiftOffer key={mine.cycleId} calendar={calendar.data} onChange={calendar.setData} />}
           {bulletinTasks.length > 0 && (
             <div>
